@@ -11,9 +11,10 @@ from typing import Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, status, Request
 
 from api.schemas import AuditRequest, AuditResponse, ChatRequest, ChatResponse
-from api.auth import get_current_user, check_pillar_permission, APIUserProfile
+from api.auth import get_current_user, check_pillar_permission, APIUserProfile, UserRole
 from src.auditor import LexiAuditEngine
 from src.config import settings
+from src.monitoring import metrics_registry
 
 router = APIRouter(prefix="", tags=["LexiAudit v1 (Protected)"])
 
@@ -114,6 +115,14 @@ async def predict_v1(
             target_pillar=request.target_pillar,
             similarity_threshold=request.similarity_threshold
         )
+        metrics_registry.record_audit_result(
+            pillar=request.target_pillar.value,
+            verdicts={
+                "CONFORME": response.summary.compliant_count,
+                "NON_CONFORME": response.summary.non_compliant_count,
+                "INDETERMINE": response.summary.undetermined_count,
+            },
+        )
         return response
     except HTTPException:
         raise
@@ -177,3 +186,20 @@ async def chat_v1(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Erreur lors du traitement conversationnel : {str(e)}"
         )
+
+
+@router.get(
+    "/metrics",
+    summary="Métriques d'observabilité JSON protégées par RBAC (TP 6)",
+    status_code=status.HTTP_200_OK,
+)
+async def get_metrics_v1(
+    current_user: APIUserProfile = Depends(get_current_user),
+) -> Dict[str, Any]:
+    """Renvoie l'instantané JSON des métriques HTTP et RAG (réservé ADMIN / AUDITEUR_GLOBAL)."""
+    if current_user.role not in (UserRole.ADMIN, UserRole.AUDITEUR_GLOBAL):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Accès refusé : les métriques globales sont réservées aux rôles ADMIN ou AUDITEUR_GLOBAL.",
+        )
+    return metrics_registry.snapshot()

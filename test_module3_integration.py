@@ -62,7 +62,12 @@ def test_suite_module_3():
             ]
         }
 
-        resp_audit = client.post("/predict", json=payload)
+        from src.config import settings
+        resp_audit = client.post(
+            "/predict",
+            json=payload,
+            headers={"X-API-Key": settings.api_key_admin},
+        )
         assert resp_audit.status_code == 200, f"Erreur Predict: {resp_audit.text}"
         audit_data = resp_audit.json()
 

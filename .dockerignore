@@ -1,0 +1,31 @@
+# Git & IDE
+.git/
+.gitignore
+.vscode/
+.idea/
+LexiAudit.code-workspace
+
+# Environnement & secrets
+.env
+.env.*
+!.env.example
+
+# Caches Python & tests
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+dist/
+build/
+
+# Autres modules / docs non nécessaires au runtime Python
+interop-java/
+sujet_recap/
+*.pdf
+*.tex
+test.pdf

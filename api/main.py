@@ -15,6 +15,7 @@ Endpoints :
 import sys
 import os
 import time
+import uuid
 from contextlib import asynccontextmanager
 from typing import Dict, Any
 
@@ -28,10 +29,12 @@ if ROOT_DIR not in sys.path:
 
 from fastapi import FastAPI, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.config import settings
 from src.auditor import LexiAuditEngine
+from src.monitoring import metrics_registry, log_http_event
 from api.schemas import AuditRequest, AuditResponse
 from api.auth import get_current_user, APIUserProfile
 from api.v1.router import router as v1_router
@@ -95,6 +98,32 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def observability_middleware(request: Request, call_next):
+    """Middleware TP 6 : traçabilité X-Request-ID, latence, métriques et logs JSON."""
+    request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+    start = time.perf_counter()
+    response = await call_next(request)
+    duration_ms = (time.perf_counter() - start) * 1000.0
+
+    metrics_registry.record_http_request(
+        method=request.method,
+        path=request.url.path,
+        status_code=response.status_code,
+        duration_ms=duration_ms,
+    )
+    log_http_event(
+        request_id=request_id,
+        method=request.method,
+        path=request.url.path,
+        status_code=response.status_code,
+        duration_ms=duration_ms,
+    )
+    response.headers["X-Request-ID"] = request_id
+    response.headers["X-Process-Time-Ms"] = f"{duration_ms:.2f}"
+    return response
+
+
 # =====================================================================
 # MONTAGE DU ROUTEUR VERSIONNÉ (/api/v1)
 # =====================================================================
@@ -105,6 +134,20 @@ app.include_router(v1_router, prefix=settings.api_v1_prefix)
 # =====================================================================
 # ROUTES RACINES (RÉTROCOMPATIBILITÉ & DIAGNOSTIC)
 # =====================================================================
+
+@app.get(
+    "/metrics",
+    summary="Exposition des métriques Prometheus (TP 6)",
+    tags=["Observability"],
+    response_class=PlainTextResponse,
+)
+async def prometheus_metrics() -> PlainTextResponse:
+    """Expose les métriques système et RAG au format Prometheus text v0.0.4."""
+    return PlainTextResponse(
+        content=metrics_registry.to_prometheus(),
+        media_type="text/plain; version=0.0.4; charset=utf-8",
+    )
+
 
 @app.get(
     "/health",

@@ -85,7 +85,8 @@ ROLES_MAP = {
 }
 
 if "api_client" not in st.session_state:
-    st.session_state.api_client = LexiAuditClient(base_url="http://127.0.0.1:8000")
+    api_base_url = os.getenv("LEXIAUDIT_API_URL", "http://127.0.0.1:8000")
+    st.session_state.api_client = LexiAuditClient(base_url=api_base_url)
 
 if "contract_text" not in st.session_state:
     st.session_state.contract_text = ""

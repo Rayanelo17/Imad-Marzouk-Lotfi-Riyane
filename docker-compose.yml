@@ -1,0 +1,58 @@
+# ==============================================================================
+# LEXIAUDIT MAROC - ORCHESTRATION DOCKER COMPOSE (TP 5)
+# ==============================================================================
+# Lance simultanément le backend FastAPI (port 8000) et le dashboard Streamlit (port 8501).
+# Utilisation : docker compose up --build
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lexiaudit-api
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - DEBUG=${DEBUG:-false}
+      - API_V1_PREFIX=${API_V1_PREFIX:-/api/v1}
+      - API_KEY_ADMIN=${API_KEY_ADMIN:-lexi-admin-secret-key-2026}
+      - API_KEY_SOCIAL=${API_KEY_SOCIAL:-lexi-social-rh-key-2026}
+      - API_KEY_NUMERIQUE=${API_KEY_NUMERIQUE:-lexi-dpo-numerique-key-2026}
+      - API_KEY_GLOBAL=${API_KEY_GLOBAL:-lexi-audit-global-key-2026}
+      - CHROMA_PERSIST_DIRECTORY=chroma_db
+      - MASTER_LEGAL_JSON=data/lexiaudit_master_legal_corpus.json
+      - OLLAMA_URL=${OLLAMA_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:1b}
+      - OLLAMA_TIMEOUT_SECONDS=${OLLAMA_TIMEOUT_SECONDS:-25}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lexiaudit-ui
+    command: ["streamlit", "run", "ui/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    ports:
+      - "8501:8501"
+    environment:
+      - LEXIAUDIT_API_URL=http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped

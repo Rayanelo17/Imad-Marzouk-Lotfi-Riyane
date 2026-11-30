@@ -9,6 +9,7 @@ Standard Larhlimi (Slide 65) :
 ========================================================================================
 """
 
+import os
 import httpx
 import logging
 from typing import Dict, Any, Optional
@@ -27,8 +28,9 @@ MSG_ERREUR_INTERNE = "Erreur interne du moteur d'audit (Ollama/ChromaDB)."
 class LexiAuditClient:
     """Client HTTP dédié consommant l'API LexiAudit sans exposer de codes HTTP bruts."""
 
-    def __init__(self, base_url: str = "http://127.0.0.1:8000", api_key: str = "lexi-admin-secret-key-2026"):
-        self.base_url = base_url.rstrip("/")
+    def __init__(self, base_url: Optional[str] = None, api_key: str = "lexi-admin-secret-key-2026"):
+        resolved_url = base_url or os.getenv("LEXIAUDIT_API_URL", "http://127.0.0.1:8000")
+        self.base_url = resolved_url.rstrip("/")
         self.headers = {"X-API-Key": api_key}
 
     def update_key(self, new_key: str) -> None:
