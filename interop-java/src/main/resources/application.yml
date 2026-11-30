@@ -1,0 +1,22 @@
+# =====================================================================
+# LEXIAUDIT ENTERPRISE GATEWAY - CONFIGURATION MICROSERVICE (TP 4)
+# =====================================================================
+server:
+  port: 8085
+
+spring:
+  application:
+    name: lexiaudit-enterprise-gateway
+
+# Paramètres de connexion au moteur Python FastAPI
+lexiaudit:
+  fastapi:
+    base-url: http://127.0.0.1:8000
+    api-key: lexi-admin-secret-key-2026
+    timeout-ms: 30000
+
+# Métadonnées institutionnelles de l'entreprise cliente
+enterprise:
+  system-id: "CORP-LEGAL-GATEWAY-MAROC"
+  organization: "Grand Cabinet d'Audit & Conseil - Casablanca"
+  security-seal-enabled: true

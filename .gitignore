@@ -1,0 +1,29 @@
+# Environment & secrets
+.env
+.env.*
+
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# Java / Maven build
+interop-java/target/
+
+# OS
+.DS_Store
+Thumbs.db

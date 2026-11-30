@@ -1,0 +1,1319 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  11pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+\usepackage[bidi=basic]{babel}
+\else
+\usepackage[bidi=default]{babel}
+\fi
+\babelprovide[main,import]{french}
+% get rid of language-specific shorthands (see #6817):
+\let\LanguageShortHands\languageshorthands
+\def\languageshorthands#1{}
+\usepackage{fancyvrb}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{teal}{RGB}{11,127,120}
+\newcommand{\answerbox}[1]{\par\medskip\noindent\fbox{\parbox[t][#1][t]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\textit{Réponse :}}}\par\medskip}
+\newcommand{\answercontent}[1]{\par\medskip\noindent\fbox{\parbox[t]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\textbf{Réponse :}\par\vspace{0.15cm}\small #1}}\par\medskip}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdflang={fr},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\hypertarget{devoir-duxe9veloppement-et-duxe9ploiement-dapplications-intelligentes}{%
+\section{Devoir : Développement et déploiement d'applications
+intelligentes}\label{devoir-duxe9veloppement-et-duxe9ploiement-dapplications-intelligentes}}
+
+\textbf{Atelier 0 à TP 4 · Projet fil rouge : sentiment-app}
+
+\textbf{Total : 150 points} · \textbf{Durée indicative :} 2 h 30
+
+Nom : \textbf{Abdelkader / Imad} \qquad Prénom : \textbf{Riyane / Imad} \quad \textit{(Binôme EMSI 5 -- LexiAudit)}
+
+\textbf{Consignes.} Répondez directement dans l'espace prévu après
+chaque question. Justifiez vos affirmations, et ne recopiez pas le
+support : reformulez avec vos mots.
+
+\hypertarget{partie-a-compruxe9hension-questions-1-uxe0-6}{%
+\subsection{Partie A : Compréhension (questions 1 à
+6)}\label{partie-a-compruxe9hension-questions-1-uxe0-6}}
+
+\hypertarget{question-1.-pourquoi-un-environnement-virtuel}{%
+\subsubsection{Question 1. Pourquoi un environnement virtuel
+?}\label{question-1.-pourquoi-un-environnement-virtuel}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Expliquez le rôle de \texttt{venv} et de
+  \texttt{pip} dans le projet sentiment-app. Dites ce qui se passe si
+  l'environnement virtuel n'est pas activé avant
+  \texttt{pip\ install\ -r\ requirements.txt}.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-2.-un-duxe9puxf4t-partaguxe9-qui-grandit}{%
+\subsubsection{Question 2. Un dépôt partagé qui
+grandit}\label{question-2.-un-duxe9puxf4t-partaguxe9-qui-grandit}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Le manuel indique que tous les TP travaillent sur le
+  même dépôt et que « rien n'est jeté d'une semaine à l'autre ».
+  Expliquez ce choix. Quel est l'intérêt, pour l'équipe, de conserver la
+  suite de tests de chaque TP ?
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-3.-les-bigrammes}{%
+\subsubsection{Question 3. Les
+bigrammes}\label{question-3.-les-bigrammes}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Le vectoriseur TF-IDF de \texttt{src/train.py}
+  utilise \texttt{ngram\_range=(1,\ 2)}. Expliquez ce que représente un
+  bigramme, et pourquoi l'expression « pas déçu » illustre l'intérêt de
+  cette option par rapport à un vocabulaire d'un seul mot.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-4.-le-classifieur-et-luxe9quilibre-des-classes}{%
+\subsubsection{Question 4. Le classifieur et l'équilibre des
+classes}\label{question-4.-le-classifieur-et-luxe9quilibre-des-classes}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Le modèle de sentiment-app est une régression
+  logistique avec \texttt{class\_weight="balanced"} et
+  \texttt{random\_state=42}. Expliquez le rôle de chacun de ces deux
+  paramètres.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-5.-pourquoi-sauvegarder-le-pipeline-complet}{%
+\subsubsection{Question 5. Pourquoi sauvegarder le pipeline complet
+?}\label{question-5.-pourquoi-sauvegarder-le-pipeline-complet}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Dans \texttt{src/train.py}, le fichier
+  \texttt{models/sentiment.joblib} contient un \texttt{Pipeline} qui
+  regroupe le vectoriseur TF-IDF et le classifieur. Expliquez pourquoi
+  sauvegarder seulement le classifieur serait une erreur.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-6.-lire-les-muxe9triques}{%
+\subsubsection{Question 6. Lire les
+métriques}\label{question-6.-lire-les-muxe9triques}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Le modèle obtient un F1 macro de 0,879 sur le jeu de
+  test, pour un seuil d'acceptation de 0,85. Définissez précision,
+  rappel et F1 macro. Expliquez pourquoi le F1 macro est la mesure
+  retenue, et ce qu'un score global ne dit pas sur les erreurs
+  individuelles.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{partie-b-justification-questions-7-uxe0-12}{%
+\subsection{Partie B : Justification (questions 7 à
+31)}\label{partie-b-justification-questions-7-uxe0-12}}
+
+\hypertarget{question-7.-duxe9couper-avant-de-transformer}{%
+\subsubsection{Question 7. Découper avant de
+transformer}\label{question-7.-duxe9couper-avant-de-transformer}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Le script \texttt{src/train.py} découpe les données
+  en apprentissage et test avant de construire et d'apprendre le
+  pipeline. Justifiez ce choix. Décrivez le biais qui apparaîtrait si le
+  vocabulaire était appris sur l'ensemble des avis.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-8.-deux-codes-pour-deux-refus}{%
+\subsubsection{Question 8. Deux codes pour deux
+refus}\label{question-8.-deux-codes-pour-deux-refus}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} L'API renvoie 401 si la clé est absente ou inconnue,
+  et 403 si l'appelant est identifié mais que son rôle est insuffisant.
+  Justifiez la séparation de ces deux codes. Donnez un exemple de route
+  qui devrait refuser un appel de rôle \texttt{client}.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-9.-indetermine-nest-pas-une-classe}{%
+\subsubsection{Question 9. INDETERMINE n'est pas une
+classe}\label{question-9.-indetermine-nest-pas-une-classe}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Dans \texttt{api/main.py}, un score inférieur à
+  \texttt{SEUIL\_ABSTENTION\ =\ 0.60} produit le verdict
+  \texttt{INDETERMINE}. Expliquez pourquoi ce n'est pas une troisième
+  classe apprise par le modèle. Décrivez la conséquence de relever ce
+  seuil, à la fois sur la couverture et sur le nombre d'erreurs
+  conservées.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \fill[red!12] (0,-0.35) rectangle (7.2,0.35);
+  \fill[green!12] (7.2,-0.35) rectangle (12,0.35);
+  \draw[thick] (0,0) -- (12,0);
+  \draw[red!60!black,dashed,thick] (7.2,-0.8) -- (7.2,0.8);
+  \node[above] at (7.2,0.8) {\textbf{seuil = 0,60}};
+  \node[below] at (0,-0.4) {0};
+  \node[below] at (12,-0.4) {1};
+  \node[below] at (6,-0.4) {score de confiance};
+  \node[align=center] at (3.6,-1.5) {\textbf{INDETERMINE}\\[-2pt]{\footnotesize score $<$ seuil}};
+  \node[align=center] at (9.6,-1.5) {\textbf{classe prédite}\\[-2pt]{\footnotesize score $\ge$ seuil}};
+\end{tikzpicture}
+\caption{Seuil d'abstention}
+\end{figure}
+
+
+\answerbox{6cm}
+
+\hypertarget{question-10.-un-contrat-stable}{%
+\subsubsection{Question 10. Un contrat
+stable}\label{question-10.-un-contrat-stable}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Les routes de l'API sont préfixées par \texttt{/v1},
+  et les erreurs suivent un format unique avec un code stable. Expliquez
+  pourquoi un client doit réagir au code et non au message. Que se
+  passerait-il pour un client si le texte d'un message changeait sans
+  que le code change ?
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-11.-cors-nest-pas-une-protection}{%
+\subsubsection{Question 11. CORS n'est pas une
+protection}\label{question-11.-cors-nest-pas-une-protection}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Un appel à l'API réussit avec \texttt{curl}, mais il
+  est bloqué par le navigateur depuis le client web. Expliquez ce
+  phénomène. Dites ce que CORS vérifie, et ce qu'il ne vérifie pas, en
+  particulier au regard de l'identité de l'appelant.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-12.-tester-le-paquet-pas-le-duxe9puxf4t}{%
+\subsubsection{Question 12. Tester le paquet, pas le
+dépôt}\label{question-12.-tester-le-paquet-pas-le-duxe9puxf4t}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Le manuel demande d'installer la roue dans un
+  environnement neuf, hors des sources, puis de tester le paquet
+  installé. Expliquez le risque qu'un test lancé depuis le dépôt fait
+  courir. Donnez un exemple de défaut que seul ce test révélerait.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 13. Ce qui entre dans le dépôt}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Le manuel versionne \texttt{models/metrics.json} mais
+  exclut \texttt{models/sentiment.joblib}, \texttt{.venv/} et
+  \texttt{.env}. Justifiez cette différence de traitement.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 14. Ce que signifie le score}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} La fonction \texttt{predict()} de \texttt{src/predict.py}
+  renvoie comme \texttt{score} le maximum de \texttt{predict\_proba}. Le
+  manuel précise qu'un score de confiance n'est pas une garantie de justesse
+  sans étude de calibration. Expliquez ce que ce score indique, et ce qu'il ne
+  permet pas de conclure.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 15. Régler le seuil sans fausser l'évaluation}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Le seuil \texttt{SEUIL\_ABSTENTION = 0.60} a été choisi
+  sur les 58 avis de test. Expliquez pourquoi ce jeu ne sert plus à évaluer
+  honnêtement le modèle après ce choix, et décrivez la démarche qui permettrait
+  une évaluation finale rigoureuse.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 16. Un score égal au seuil}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Dans \texttt{ui/app.py}, \texttt{pd.cut} classe un score
+  exactement égal à 0,60 dans la tranche « 0,6 à 0,7 ». Or l'abstention
+  utilise $\texttt{score} < 0{,}60$. Expliquez ce décalage, puis proposez une
+  façon de compter les abstentions qui ne dépend pas des tranches.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 17. Séparer le client de l'interface}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Dans le TP 3, \texttt{ui/client.py} traduit les codes
+  d'erreur en messages, alors que \texttt{ui/app.py} ne fait qu'afficher ces
+  messages. Justifiez cette séparation, et expliquez ce qu'elle change lorsque
+  le texte d'un message côté API est reformulé.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 18. Tester une page sans navigateur}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Le test \texttt{tests/test\_interface.py} remplace
+  \texttt{creer\_session} par une fonction qui renvoie un client branché sur
+  l'API en mémoire. Justifiez ce choix, puis dites ce que ce test ne vérifie
+  pas.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 19. Une liste par défaut}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Dans \texttt{api/schemas.py}, le champ \texttt{champs}
+  utilise \texttt{default\_factory=list}. Expliquez le risque d'une liste
+  partagée entre plusieurs appels, et ce que cette écriture évite.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 20. Comparer une clé sans la révéler}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Dans \texttt{api/securite.py}, la clé est comparée avec
+  \texttt{secrets.compare\_digest} et non avec \texttt{==}. Expliquez ce que
+  cette comparaison évite, et pourquoi la clé ne doit jamais apparaître dans
+  un message d'erreur.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 21. Échouer au démarrage}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Dans \texttt{api/main.py}, une valeur \texttt{API\_KEYS}
+  mal formée arrête l'API au démarrage, avant la première requête. Justifiez
+  ce choix par rapport à une erreur qui ne serait levée qu'au premier appel
+  d'une route protégée.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 22. Lire une ressource installée}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Dans le paquet \texttt{sentiment\_app} du TP 4, le modèle
+  est lu avec \texttt{importlib.resources.files} plutôt qu'avec un chemin
+  relatif au dossier courant. Expliquez pourquoi, en vous appuyant sur ce que
+  le manuel dit du paquet installé.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 23. La régression logistique}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Le classifieur de \texttt{src/train.py} est une
+  \texttt{LogisticRegression} avec \texttt{max\_iter=1000} et
+  \texttt{class\_weight="balanced"}. Expliquez ce que la régression logistique
+  apprend sur un vecteur TF-IDF, puis le rôle de \texttt{max\_iter} et de
+  \texttt{class\_weight}.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 24. La vectorisation TF-IDF}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Le vectoriseur utilise \texttt{min\_df=2} et
+  \texttt{sublinear\_tf=True}. Expliquez quel type de terme \texttt{min\_df=2}
+  écarte, et pourquoi un mot répété dix fois ne pèse pas dix fois plus avec
+  \texttt{sublinear\_tf=True}.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 25. Deux seuils, deux rôles}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Le projet utilise \texttt{SEUIL\_F1 = 0.85} dans
+  \texttt{src/train.py} et \texttt{SEUIL\_ABSTENTION = 0.60} dans
+  \texttt{api/model.py}. Expliquez à quel moment chacun s'applique, ce qu'il
+  décide, et pourquoi les confondre serait une erreur.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 26. Un test marqué xfailed}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Le test du jeu d'or renvoie \texttt{xfailed}. Expliquez ce
+  que signifie ce statut, pourquoi il ne constitue pas une erreur du TP, et ce
+  qui le distingue d'un test \texttt{skipped}.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 27. Démarrer l'API une seule fois}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Dans \texttt{tests/test\_api.py}, la fixture \texttt{client}
+  est de portée \texttt{module} et utilise \texttt{with TestClient(app)}.
+  Expliquez pourquoi l'API n'est démarrée qu'une fois pour les six tests, et ce
+  que déclenche précisément le \texttt{with}.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 28. Ignorer ou échouer ?}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Les tests de l'API portent \texttt{pytest.mark.skipif(not
+  MODELE.exists())}. Expliquez pourquoi les tests sont ignorés plutôt qu'en
+  échec lorsque le modèle n'a pas été produit, et quel risque cette conception
+  fait courir à l'équipe.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 29. L'autorisation avant la route}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Dans \texttt{api/v1.py}, la route \texttt{/v1/predict}
+  déclare \texttt{dependencies=[Depends(exiger("client", "admin"))]}, tandis
+  que le modèle est injecté par \texttt{Depends(classifier)}. Expliquez pourquoi
+  l'autorisation s'exécute avant le corps de la route, et ce qu'elle garantit.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 30. Un format d'erreur réservé à /v1}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Dans \texttt{api/main.py}, le gestionnaire d'erreurs
+  n'applique le format unique que si le chemin commence par \texttt{/v1}.
+  Expliquez pourquoi ce choix protège les anciens clients, et ce qui se
+  passerait sans cette condition.
+\end{itemize}
+
+\answerbox{6cm}
+
+\subsubsection{Question 31. Journaliser sans fuir de données}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} La route \texttt{predire} journalise le verdict et la
+  confiance, mais pas le texte de l'avis. Expliquez pourquoi, puis expliquez
+  pourquoi une erreur du modèle devient une réponse 500 au message neutre, avec
+  \texttt{raise HTTPException(...) from None}.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{partie-c-schuxe9mas-figures-et-code-questions-13-uxe0-16}{%
+\subsection{Partie C : Schémas, figures et code (questions 32 à
+35)}\label{partie-c-schuxe9mas-figures-et-code-questions-13-uxe0-16}}
+
+\hypertarget{question-13.-lire-le-schuxe9ma-des-deux-parcours}{%
+\subsubsection{Question 32. Lire le schéma des deux
+parcours}\label{question-13.-lire-le-schuxe9ma-des-deux-parcours}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Figure visée :} « Deux parcours : entraînement et utilisation
+  », TP 1 du support (carte des deux parcours).
+\item
+  \textbf{Énoncé :} Décrivez le parcours d'entraînement et le parcours
+  d'utilisation. Indiquez à quelle étape le fichier
+  \texttt{models/sentiment.joblib} est produit, et à quelle étape il est
+  chargé. Expliquez pourquoi le modèle ne se réentraîne pas à chaque
+  requête.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,
+  box/.style={draw, rounded corners=3pt, minimum width=2.7cm, minimum height=1.1cm, align=center, text width=2.6cm},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+  \node[anchor=west,font=\small\bfseries] at (-0.9,1.3) {Entraînement (une fois)};
+  \node[box] (a1) at (0,0) {Données\\étiquetées};
+  \node[box] (a2) at (3.5,0) {Découpage\\stratifié};
+  \node[box] (a3) at (7,0) {Apprentissage\\\texttt{fit()}};
+  \node[box] (a4) at (10.5,0) {Évaluation\\F1 macro};
+  \node[box, fill=teal!12] (a5) at (14,0) {Fichier du\\modèle};
+  \draw[arr] (a1) -- (a2); \draw[arr] (a2) -- (a3); \draw[arr] (a3) -- (a4); \draw[arr] (a4) -- (a5);
+  \node[anchor=west,font=\small\bfseries] at (-0.9,-2.2) {Utilisation (à chaque demande)};
+  \node[box] (b1) at (0,-3.6) {Avis saisi\\ou fichier};
+  \node[box] (b2) at (3.5,-3.6) {Client\\web, Streamlit};
+  \node[box] (b3) at (7,-3.6) {API\\\texttt{/v1/predict}};
+  \node[box, fill=teal!12] (b4) at (10.5,-3.6) {Modèle chargé\\en mémoire};
+  \node[box] (b5) at (14,-3.6) {Réponse\\affichée};
+  \draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3); \draw[arr] (b3) -- (b4); \draw[arr] (b4) -- (b5);
+  \draw[arr, red!70!black, dashed] (a5.south) -- (b4.north) node[midway, left, font=\scriptsize, text=red!70!black] {chargé une fois};
+\end{tikzpicture}
+\caption{Deux parcours : entraînement et utilisation}
+\end{figure}
+
+
+\answerbox{6cm}
+
+\hypertarget{question-14.-repuxe9rer-une-fuite-de-donnuxe9es}{%
+\subsubsection{Question 33. Repérer une fuite de
+données}\label{question-14.-repuxe9rer-une-fuite-de-donnuxe9es}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Lisez l'extrait suivant, tiré de
+  \texttt{src/train.py}, puis répondez aux questions.
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{X\_train, X\_test, y\_train, y\_test }\OperatorTok{=}\NormalTok{ train\_test\_split(}
+\NormalTok{    df[}\StringTok{"review"}\NormalTok{], df[}\StringTok{"label"}\NormalTok{],}
+\NormalTok{    test\_size}\OperatorTok{=}\FloatTok{0.2}\NormalTok{, random\_state}\OperatorTok{=}\DecValTok{42}\NormalTok{,}
+\NormalTok{    stratify}\OperatorTok{=}\NormalTok{df[}\StringTok{"label"}\NormalTok{])}
+
+\NormalTok{pipeline }\OperatorTok{=}\NormalTok{ construire\_pipeline()}
+\NormalTok{pipeline.fit(X\_train, y\_train)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{enumerate}
+\def\labelenumi{\alph{enumi})}
+\tightlist
+\item
+  Quel rôle joue \texttt{stratify=df{[}"label"{]}} ?
+\item
+  Imaginez que l'on applique
+  \texttt{TfidfVectorizer().fit(df{[}"review"{]})} avant le découpage.
+  Quelle information le test recevrait-il ? Pourquoi le score serait-il
+  trop optimiste ?
+\end{enumerate}
+
+\answerbox{9cm}
+
+\hypertarget{question-15.-charger-une-fois-refuser-tuxf4t}{%
+\subsubsection{Question 34. Charger une fois, refuser
+tôt}\label{question-15.-charger-une-fois-refuser-tuxf4t}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Lisez l'extrait suivant, tiré de
+  \texttt{src/predict.py}.
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\AttributeTok{@lru\_cache}\NormalTok{(maxsize}\OperatorTok{=}\DecValTok{1}\NormalTok{)}
+\KeywordTok{def}\NormalTok{ charger\_modele():}
+    \ControlFlowTok{if} \KeywordTok{not}\NormalTok{ MODELE.exists():}
+        \ControlFlowTok{raise} \PreprocessorTok{FileNotFoundError}\NormalTok{(}\StringTok{"models/sentiment.joblib absent : lancez python src/train.py"}\NormalTok{)}
+    \ControlFlowTok{return}\NormalTok{ joblib.load(MODELE)}
+
+\KeywordTok{def}\NormalTok{ predict(texte: }\BuiltInTok{str}\NormalTok{) }\OperatorTok{{-}\textgreater{}}\NormalTok{ Resultat:}
+    \ControlFlowTok{if} \KeywordTok{not} \BuiltInTok{isinstance}\NormalTok{(texte, }\BuiltInTok{str}\NormalTok{) }\KeywordTok{or} \KeywordTok{not}\NormalTok{ texte.strip():}
+        \ControlFlowTok{raise} \PreprocessorTok{ValueError}\NormalTok{(}\StringTok{"texte vide"}\NormalTok{)}
+\NormalTok{    pipeline }\OperatorTok{=}\NormalTok{ charger\_modele()}
+\NormalTok{    ...}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{enumerate}
+\def\labelenumi{\alph{enumi})}
+\tightlist
+\item
+  Expliquez ce que fait \texttt{@lru\_cache(maxsize=1)} et ce qui serait
+  différent sans ce décorateur.
+\item
+  Pourquoi le texte vide est-il refusé avant l'appel à
+  \texttt{charger\_modele()} ?
+\end{enumerate}
+
+\answerbox{9cm}
+
+\hypertarget{question-16.-ce-que-la-roue-doit-contenir}{%
+\subsubsection{Question 35. Ce que la roue doit
+contenir}\label{question-16.-ce-que-la-roue-doit-contenir}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Lisez l'extrait suivant, tiré du
+  \texttt{pyproject.toml} de sentiment-app.
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{[project]}
+\DataTypeTok{name} \OperatorTok{=} \StringTok{"sentiment{-}app"}
+\DataTypeTok{version} \OperatorTok{=} \StringTok{"1.0.0"}
+\DataTypeTok{requires{-}python} \OperatorTok{=} \StringTok{"\textgreater{}=3.11"}
+\DataTypeTok{dependencies} \OperatorTok{=} \OperatorTok{[}\StringTok{"scikit{-}learn==1.5.*"}\OperatorTok{,} \StringTok{"joblib\textgreater{}=1.4"}\OperatorTok{]}
+
+\KeywordTok{[project.scripts]}
+\DataTypeTok{sentiment} \OperatorTok{=} \StringTok{"sentiment\_app.cli:main"}
+
+\KeywordTok{[tool.setuptools.package{-}data]}
+\DataTypeTok{sentiment\_app} \OperatorTok{=} \OperatorTok{[}\StringTok{"modele/*.joblib"}\OperatorTok{]}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{enumerate}
+\def\labelenumi{\alph{enumi})}
+\tightlist
+\item
+  Que représente la ligne
+  \texttt{sentiment\ =\ "sentiment\_app.cli:main"} pour l'utilisateur
+  qui installe le paquet ?
+\item
+  Pourquoi la section \texttt{package-data} est-elle nécessaire, alors
+  que le fichier \texttt{models/} existe déjà sur le poste du
+  développeur ?
+\end{enumerate}
+
+\answerbox{9cm}
+
+\hypertarget{partie-d-production-de-code-et-de-commandes-questions-17-uxe0-20}{%
+\subsection{Partie D : Production de code et de commandes (questions 36
+à
+39)}\label{partie-d-production-de-code-et-de-commandes-questions-17-uxe0-20}}
+
+\hypertarget{question-17.-une-chauxeene-de-commandes}{%
+\subsubsection{Question 36. Une chaîne de
+commandes}\label{question-17.-une-chauxeene-de-commandes}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Écrivez la suite de commandes qui, depuis la racine
+  du dépôt sentiment-app, crée un environnement virtuel nommé
+  \texttt{.venv}, l'active sous Linux ou macOS, installe les dépendances
+  de \texttt{requirements.txt}, lance l'entraînement, puis vérifie que
+  \texttt{models/sentiment.joblib} existe. Ajoutez un commentaire par
+  ligne. Indiquez la commande PowerShell équivalente pour l'activation.
+\end{itemize}
+
+\answerbox{7cm}
+
+\hypertarget{question-18.-un-verdict-sous-le-seuil}{%
+\subsubsection{Question 37. Un verdict sous le
+seuil}\label{question-18.-un-verdict-sous-le-seuil}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Écrivez une fonction
+  \texttt{verdict(label:\ str,\ score:\ float,\ seuil:\ float\ =\ 0.60)\ -\textgreater{}\ str}
+  qui renvoie \texttt{INDETERMINE} si \texttt{score} est strictement
+  inférieur à \texttt{seuil}, et \texttt{label} sinon. Ajoutez une
+  docstring courte. Donnez deux appels d'exemple, l'un qui renvoie
+  \texttt{INDETERMINE} et l'autre qui renvoie \texttt{label}.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-19.-un-appel-protuxe9guxe9}{%
+\subsubsection{Question 38. Un appel
+protégé}\label{question-19.-un-appel-protuxe9guxe9}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :}
+
+  \begin{enumerate}
+  \def\labelenumi{\alph{enumi})}
+  \tightlist
+  \item
+    Écrivez la commande \texttt{curl} qui envoie un avis à
+    \texttt{POST\ /v1/predict} sur \texttt{http://127.0.0.1:8000}, avec
+    l'en-tête \texttt{X-API-Key} lu dans la variable d'environnement
+    \texttt{API\_KEY}, un corps JSON contenant le champ \texttt{text},
+    et l'en-tête \texttt{Content-Type:\ application/json}.
+  \item
+    Décrivez la réponse attendue si la variable \texttt{API\_KEY} est
+    vide. Donnez le code HTTP et le code d'erreur correspondant, tels
+    que définis dans le support.
+  \end{enumerate}
+\end{itemize}
+
+\answerbox{7cm}
+
+\hypertarget{question-20.-un-test-de-non-ruxe9gression}{%
+\subsubsection{Question 39. Un test de
+non-régression}\label{question-20.-un-test-de-non-ruxe9gression}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Écrivez un test pytest qui vérifie que
+  \texttt{predict("\ \ \ ")} lève une \texttt{ValueError}. Le test doit
+  être placé dans un fichier \texttt{tests/test\_predict.py} et importer
+  \texttt{predict} depuis \texttt{src/predict.py}. Expliquez en deux
+  phrases pourquoi ce test protège le projet contre une régression.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{partie-e-questions-de-cours-questions-21-uxe0-30}{%
+\subsection{Partie E : Questions de cours (questions 40 à
+49)}\label{partie-e-questions-de-cours-questions-21-uxe0-30}}
+
+Ces questions portent sur les notions du cours. Elles ne demandent pas
+de connaître le projet sentiment-app.
+
+\hypertarget{question-21.-muxe9thodes-http}{%
+\subsubsection{Question 40. Méthodes
+HTTP}\label{question-21.-muxe9thodes-http}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Expliquez la différence entre une requête GET et une
+  requête POST. Donnez un cas concret où chacune est appropriée, et
+  dites pourquoi une requête POST transporte généralement un corps.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,
+  node/.style={draw, rounded corners=3pt, minimum width=3cm, minimum height=1cm},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+  \node[anchor=west,font=\small\bfseries] at (0,2.4) {GET : lire une ressource};
+  \node[node] (c1) at (1.5,0.6) {Client};
+  \node[node] (s1) at (11.5,0.6) {Serveur};
+  \draw[arr] (c1.east |- 0,1.0) -- node[above] {GET /ressource} (s1.west |- 0,1.0);
+  \draw[arr] (s1.west |- 0,0.2) -- node[below] {réponse : la ressource} (c1.east |- 0,0.2);
+  \node[anchor=west,font=\small\bfseries] at (0,-0.9) {POST : envoyer des données à traiter};
+  \node[node] (c2) at (1.5,-2.4) {Client};
+  \node[node] (s2) at (11.5,-2.4) {Serveur};
+  \draw[arr] (c2.east |- 0,-2.0) -- node[above] {POST /ressource + corps JSON} (s2.west |- 0,-2.0);
+  \draw[arr] (s2.west |- 0,-2.8) -- node[below] {réponse : résultat ou code de statut} (c2.east |- 0,-2.8);
+\end{tikzpicture}
+\caption{GET et POST}
+\end{figure}
+
+
+\answerbox{6cm}
+
+\hypertarget{question-22.-codes-de-statut-http}{%
+\subsubsection{Question 41. Codes de statut
+HTTP}\label{question-22.-codes-de-statut-http}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Expliquez la différence entre une réponse de classe
+  4xx et une réponse de classe 5xx. Pour chacune, donnez un exemple de
+  situation et dites qui, du client ou du serveur, doit corriger le
+  problème.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-23.-le-format-json}{%
+\subsubsection{Question 42. Le format
+JSON}\label{question-23.-le-format-json}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Décrivez les types de valeurs que le format JSON
+  peut représenter. Expliquez pourquoi un service web échange souvent du
+  JSON plutôt qu'un fichier binaire, et donnez un avantage et une limite
+  de ce choix.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-24.-deux-branches-qui-divergent}{%
+\subsubsection{Question 43. Deux branches qui
+divergent}\label{question-24.-deux-branches-qui-divergent}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Dessinez, ou décrivez précisément, l'historique de
+  deux branches Git : une branche principale \texttt{main} et une
+  branche \texttt{feature}, créée à partir d'un commit commun. Indiquez
+  où se trouve le commit de fusion, et expliquez ce qui se passe si les
+  deux branches ont modifié la même ligne d'un même fichier.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \draw[thick] (0,0) -- (12,0);
+  \draw[thick, teal!70!black] (4,0) -- (5.3,-2) -- (7.7,-2) -- (12,0);
+  \foreach \x/\l in {0/A, 4/B, 8/E, 12/M} {
+    \fill[white, draw=black, thick] (\x,0) circle (0.2);
+    \node[above] at (\x,0.35) {\l};
+  }
+  \foreach \x/\l in {5.3/C, 7.7/D} {
+    \fill[white, draw=teal!70!black, thick] (\x,-2) circle (0.2);
+    \node[below, teal!70!black] at (\x,-2.35) {\l};
+  }
+  \node[anchor=east] at (-0.4,0) {\textbf{main}};
+  \node[anchor=east, teal!70!black] at (3.6,-2) {\textbf{feature}};
+  \node[below, align=center, font=\scriptsize] at (0,-0.35) {commit\\initial};
+  \node[below left, align=right, font=\scriptsize] at (4,-0.25) {point de\\divergence};
+  \node[below, align=center, font=\scriptsize] at (8,-0.35) {nouveau commit\\sur main};
+  \node[below, align=center, font=\scriptsize] at (12,-0.35) {commit de\\fusion};
+\end{tikzpicture}
+\caption{Deux branches Git}
+\end{figure}
+
+
+\answerbox{6cm}
+
+\hypertarget{question-25.-uxe0-quoi-sert-lintuxe9gration-continue}{%
+\subsubsection{Question 44. À quoi sert l'intégration
+continue}\label{question-25.-uxe0-quoi-sert-lintuxe9gration-continue}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Expliquez ce qu'est l'intégration continue et ce
+  qu'elle garantit lorsqu'elle est verte. Précisez ce qu'elle ne
+  garantit pas, en particulier au sujet de la qualité d'un modèle
+  d'apprentissage automatique.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-26.-tests-unitaires-et-tests-dintuxe9gration}{%
+\subsubsection{Question 45. Tests unitaires et tests
+d'intégration}\label{question-26.-tests-unitaires-et-tests-dintuxe9gration}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Définissez un test unitaire et un test
+  d'intégration. Pour une même fonction qui lit un fichier puis calcule
+  une moyenne, donnez un exemple de test unitaire et un exemple de test
+  d'intégration, et expliquez lequel est le plus rapide et le plus
+  fragile.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-27.-analyse-statique-et-tests}{%
+\subsubsection{Question 46. Analyse statique et
+tests}\label{question-27.-analyse-statique-et-tests}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Expliquez la différence entre une analyse statique
+  (sans exécuter le code) et un test (qui exécute le code). Donnez un
+  défaut que l'analyse statique détecte mieux qu'un test, et un défaut
+  que seul un test peut révéler.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-28.-valider-des-donnuxe9es-avec-pydantic}{%
+\subsubsection{Question 47. Valider des données avec
+Pydantic}\label{question-28.-valider-des-donnuxe9es-avec-pydantic}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Écrivez un modèle Pydantic (version 2) nommé
+  \texttt{Utilisateur} qui contient un champ \texttt{nom} de type chaîne
+  non vide, un champ \texttt{age} de type entier supérieur ou égal à 0,
+  et un champ \texttt{courriel} de type chaîne. Donnez un exemple de
+  création valide, puis un exemple qui lève une erreur de validation et
+  expliquez pourquoi.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{question-29.-construire-et-inspecter-un-paquet}{%
+\subsubsection{Question 48. Construire et inspecter un
+paquet}\label{question-29.-construire-et-inspecter-un-paquet}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :}
+
+  \begin{enumerate}
+  \def\labelenumi{\alph{enumi})}
+  \tightlist
+  \item
+    Écrivez la commande qui construit les distributions d'un projet
+    Python à partir de son \texttt{pyproject.toml}, à l'aide du module
+    \texttt{build}.
+  \item
+    Donnez la commande qui liste le contenu d'une roue (\texttt{.whl})
+    sans l'installer.
+  \item
+    Expliquez la différence entre une roue et une archive source.
+  \end{enumerate}
+\end{itemize}
+
+\answerbox{7cm}
+
+\hypertarget{question-30.-pourquoi-charger-un-fichier-suxe9rialisuxe9-peut-uxeatre-dangereux}{%
+\subsubsection{Question 49. Pourquoi charger un fichier sérialisé peut
+être
+dangereux}\label{question-30.-pourquoi-charger-un-fichier-suxe9rialisuxe9-peut-uxeatre-dangereux}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Expliquez pourquoi la désérialisation d'un fichier
+  de modèle sauvegardé avec Joblib ou pickle peut exécuter du code
+  arbitraire. Dites quelle règle doit appliquer une équipe qui échange
+  des modèles entre plusieurs postes ou services.
+\end{itemize}
+
+\answerbox{6cm}
+
+\hypertarget{partie-f-projet-ia-questions-50-uxe0-59}{%
+\subsection{Partie F : Projet IA, phase de lancement (questions 50 à 59)}\label{partie-f-projet-ia-questions-50-uxe0-59}}
+
+Ces questions portent sur le projet d'agent IA que vous avez choisi dans la feuille « Projets agents IA ». Indiquez le numéro et le nom du projet dans votre réponse à la Question 50.
+
+\subsubsection{Question 50. Choix et problématique}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Indiquez le numéro et le nom du projet retenu, puis formulez sa problématique en une question précise à laquelle l'agent doit répondre.
+\end{itemize}
+
+
+\answercontent{%
+\textbf{Numéro et nom du projet :} Projet n\textdegree{} 4 -- \textbf{LexiAudit Maroc} (Agent IA LegalTech pour l'audit de conformité contractuelle bilingue).
+
+\medskip\noindent
+\textbf{Problématique :}
+\og \textit{Comment automatiser de manière fiable, explicable et rigoureusement exempte d'hallucinations l'audit de conformité juridique de contrats bilingues (français/arabe) au regard des dispositions d'ordre public du droit positif marocain (Code du Travail 65-99, Loi 09-08 sur les données personnelles et Dahir des Obligations et Contrats), tout en restituant des verdicts motivés, le chiffrage précis des non-conformités et des recommandations d'amendements contractuels ?} \fg
+}
+
+\subsubsection{Question 51. Contexte et enjeux}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Décrivez la situation de départ : qui est concerné, quelle tâche est aujourd'hui manuelle ou coûteuse, et ce qui se passe si la tâche est mal faite.
+\end{itemize}
+
+
+\answercontent{%
+\begin{itemize}
+  \item \textbf{Acteurs concernés :} Les Directions des Ressources Humaines (DRH), juristes d'entreprise, délégués à la protection des données (DPO), avocats d'affaires et dirigeants de PME marocaines dépourvues de pôle juridique interne.
+  \item \textbf{Tâche manuelle et coûteuse :} L'analyse exhaustive clause par clause des contrats avant signature (embauche, prestation de services, accords de confidentialité NDA, chartes informatiques). Cette revue oblige les juristes à croiser manuellement chaque clause avec des centaines d'articles dispersés dans les Bulletins Officiels (SGG) et décrets d'application, rédigés en arabe et français juridique. Le processus mobilise plusieurs heures par contrat et génère un goulet d'étranglement opérationnel.
+  \item \textbf{Conséquences en cas de mauvaise exécution (risques majeurs) :}
+  \begin{itemize}
+    \item \textit{Risque financier et pénal :} Sanctions de l'inspection du travail en cas de rémunération sous le SMIG légal (Art. 356 Loi 65-99) ou heures supplémentaires forfaitaires illicites ; lourdes amendes infligées par la CNDP pour transfert de données non déclaré à l'étranger ou défaut de consentement (Loi 09-08).
+    \item \textit{Risque civil et nullité :} Requalification de ruptures contractuelles en licenciements abusifs avec dommages et intérêts substantiels ; nullité absolue de plein droit des clauses illicites ou léonines en vertu des articles 62 et 109 du DOC.
+    \item \textit{Risque de réputation :} Dégradation de l'image de marque employeur et contentieux prud'homaux longs et coûteux.
+  \end{itemize}
+\end{itemize}
+}
+
+\subsubsection{Question 52. Questions principales}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Donnez trois questions principales auxquelles le projet doit répondre, et une question secondaire. Pour chacune, indiquez le critère qui permettra de dire qu'elle a reçu une réponse acceptable.
+\end{itemize}
+
+
+\answercontent{%
+\begin{enumerate}
+  \item \textbf{Question principale 1 (Détection et qualification légale) :} \textit{Une clause contractuelle soumise viole-t-elle une disposition impérative ou d'ordre public du droit marocain ?}
+  \begin{itemize}
+    \item \textbf{Critère d'acceptabilité :} Émission d'un verdict formel parmi un schéma typé (\texttt{CONFORME}, \texttt{NON\_CONFORME}, \texttt{VIGILANCE}) avec une précision $\ge 95\%$ sur un banc de test étiqueté, et $0\%$ de faux négatifs sur les infractions critiques d'ordre public (SMIG, CNDP).
+  \end{itemize}
+
+  \item \textbf{Question principale 2 (Grounding et justification juridique bilingue) :} \textit{Quels articles exacts du droit positif marocain fondent le constat d'infraction ?}
+  \begin{itemize}
+    \item \textbf{Critère d'acceptabilité :} Citation systématique de la référence canonique exacte (ex: Loi 65-99 Art. 356, Loi 09-08 Art. 4, DOC Art. 109) avec restitution bilingue intégrale (FR et AR) du texte officiel issu du SGG, et un taux d'hallucination d'articles strictement nul ($0\%$).
+  \end{itemize}
+
+  \item \textbf{Question principale 3 (Scoring et hiérarchisation du risque) :} \textit{Quel est le niveau de risque global et pondéré du contrat audité ?}
+  \begin{itemize}
+    \item \textbf{Critère d'acceptabilité :} Calcul mathématique déterministe d'un score de risque sur 100 et attribution d'un code couleur (Vert $[0-25[$, Orange $[25-60[$, Rouge $[60-100]$), pondéré selon la sévérité de chaque violation (Faible, Moyenne, Critique).
+  \end{itemize}
+
+  \item \textbf{Question secondaire (Génération d'amendements contractuels) :} \textit{Quelle formulation alternative permet de rendre la clause conforme tout en respectant l'intention initiale des parties ?}
+  \begin{itemize}
+    \item \textbf{Critère d'acceptabilité :} Production d'une clause révisée validée par un juriste ou requalifiée \texttt{CONFORME} (score de risque nul) lors d'un second passage dans le moteur d'audit.
+  \end{itemize}
+\end{enumerate}
+}
+
+\subsubsection{Question 53. Objectif mesurable}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Formulez l'objectif du projet avec une valeur cible, un seuil et une échéance. Expliquez pourquoi cet objectif découle de la problématique.
+\end{itemize}
+
+
+\answercontent{%
+\textbf{Formulation de l'objectif mesurable :}
+Atteindre un \textbf{taux de précision d'audit juridique de $95\%$} sur la détection des non-conformités, avec un \textbf{F1-score macro $\ge 0{,}90$}, un \textbf{taux d'hallucination d'articles de loi de $0\%$} (garanti par un seuil d'abstention de similarité $\ge 0{,}65$ renvoyant le statut \texttt{INDETERMINE}), et un \textbf{temps de réponse inférieur à 2 secondes par clause}, d'ici l'échéance de livraison finale du projet (soutenance EMSI 5, 2026).
+
+\medskip\noindent
+\textbf{Justification découlant de la problématique :}
+Dans le domaine LegalTech, le coût d'une fausse alerte (faux positif) est bénin (simple relecture), tandis qu'une infraction non détectée (faux négatif) ou l'invention d'un article fictif par le LLM (hallucination) expose directement l'entreprise à des condamnations judiciaires réelles. La fixation d'un seuil F1 élevé ($\ge 0{,}90$) couplé à une abstention stricte ($0\%$ d'hallucinations) découle directement de l'impératif de sécurité juridique et de conformité à l'ordre public marocain.
+}
+
+\subsubsection{Question 54. Descriptif du dataset}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Décrivez le dataset nécessaire au projet : source, format (texte, tableau, séries temporelles, documents, images), volume approximatif, fréquence de mise à jour, et colonnes ou champs principaux.
+\end{itemize}
+
+
+\answercontent{%
+\begin{itemize}
+  \item \textbf{Source :} Bulletins Officiels du Royaume du Maroc publiés par le Secrétariat Général du Gouvernement (SGG), délibérations officielles de la CNDP et textes réglementaires du Ministère de l'Emploi.
+  \item \textbf{Format :} Corpus textuel bilingue semi-structuré compilé en un fichier maître JSON normalisé (\texttt{lexiaudit\_master\_legal\_corpus.json}) puis converti en index vectoriel dense persistant (ChromaDB).
+  \item \textbf{Volume approximatif :} $1\,896$ articles officiels structurés et $3\,736$ fragments (chunks) vectorisés couvrant l'intégralité des 3 piliers :
+  \begin{itemize}
+    \item \textit{Pilier Social :} Code du Travail (Loi 65-99, $\sim 589$ articles).
+    \item \textit{Pilier Numérique :} Protection des données personnelles (Loi 09-08 CNDP, $\sim 74$ articles).
+    \item \textit{Pilier Civil :} Dahir des Obligations et des Contrats (D.O.C, $\sim 1\,250$ articles).
+  \end{itemize}
+  \item \textbf{Fréquence de mise à jour :} Mensuelle ou lors de toute parution d'un nouveau texte législatif ou réglementaire modificatif au Bulletin Officiel (ex: décret de revalorisation du SMIG horaire/mensuel, révision des formulaires CNDP).
+  \item \textbf{Champs principaux du schéma JSON :}
+  \begin{itemize}
+    \item \texttt{canonical\_id} : Identifiant universel (ex: \texttt{"Loi\_65\_99\_Art\_356"}).
+    \item \texttt{pillar} : Domaine (\texttt{"social"}, \texttt{"numerique"}, \texttt{"civil"}).
+    \item \texttt{law\_code} \& \texttt{article\_no} : Référence légale et numéro d'article.
+    \item \texttt{content.fr} : Titre et texte intégral officiel en français juridique.
+    \item \texttt{content.ar} : Titre et texte intégral officiel en arabe juridique.
+    \item \texttt{metadata} : Typage d'ordre public (\texttt{is\_ordre\_public}), mots-clés, sanctions encourues, domaine thématique (SMIG, période d'essai, heures sup...).
+  \end{itemize}
+\end{itemize}
+}
+
+\subsubsection{Question 55. Qualité et étiquetage des données}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Indiquez comment vous vérifiez la qualité des données (valeurs manquantes, doublons, incohérences). Si les données doivent être étiquetées, précisez qui étiquette, selon quelle règle, et comment vous mesurez l'accord entre étiqueteurs.
+\end{itemize}
+
+
+\answercontent{%
+\begin{itemize}
+  \item \textbf{Vérification de la qualité des données (Pipeline d'ingestion) :}
+  \begin{itemize}
+    \item Contrôle automatisé par scripts Pydantic (\texttt{pipeline\_module1\_data\_engineering.py}) : élimination des doublons par vérification d'unicité sur \texttt{canonical\_id}.
+    \item Détection des valeurs manquantes : validation que chaque article dispose impérativement d'un texte non vide en français et en arabe (\texttt{len(full\_text) > 20}).
+    \item Nettoyage typographique et normalisation : suppression des artefacts OCR, conversion standardisée des chiffres et montants en dirhams (MAD).
+  \end{itemize}
+  \item \textbf{Protocole d'étiquetage du jeu de test (Banc d'essai de référence) :}
+  \begin{itemize}
+    \item \textbf{Qui étiquette :} Double étiquetage croisé réalisé par un binôme d'élèves-ingénieurs avec arbitrage et validation d'échantillons par des praticiens du droit marocain.
+    \item \textbf{Règle d'étiquetage :} Une clause est annotée avec son statut (\texttt{CONFORME}, \texttt{NON\_CONFORME}, \texttt{VIGILANCE}), sa sévérité (\texttt{FAIBLE}, \texttt{MOYENNE}, \texttt{CRITIQUE}), le pilier légal, l'article précis violé et la justification textuelle.
+    \item \textbf{Mesure de l'accord inter-annotateurs :} Utilisation du coefficient \textbf{Kappa de Cohen ($\kappa$)} sur les qualifications de conformité et de sévérité. Seules les clauses recueillant un accord quasi-parfait ($\kappa \ge 0{,}85$) sont intégrées dans le jeu de test doré (\textit{gold standard}).
+  \end{itemize}
+\end{itemize}
+}
+
+\subsubsection{Question 56. Répartition des données}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Expliquez comment vous séparez les données en apprentissage, validation et test (ou en corpus de référence pour un agent sans entraînement). Justifiez les proportions et expliquez pourquoi le jeu de test ne doit pas servir à régler le système.
+\end{itemize}
+
+
+\answercontent{%
+\begin{itemize}
+  \item \textbf{Nature de la répartition (Système RAG sans fine-tuning supervisé) :}
+  \begin{itemize}
+    \item \textbf{Base de connaissances de référence ($100\%$ des lois) :} Les $1\,896$ articles officiels sont intégralement indexés dans le vector store ChromaDB et constituent la vérité terrain légale immuable.
+    \item \textbf{Jeu de clauses contractuelles d'évaluation (150 clauses diversifiées) :}
+    \begin{itemize}
+      \item \textbf{Jeu de validation ($40\%$, 60 clauses) :} Utilisé pour calibrer les hyperparamètres du pipeline : choix du seuil d'abstention de similarité ($0{,}65$), nombre optimal de fragments récupérés ($k=4$), réglage des prompts système et des poids du score de risque.
+      \item \textbf{Jeu de test indépendant ($60\%$, 90 clauses) :} Utilisé exclusivement pour la mesure finale des métriques de performance (précision, rappel, F1-score, taux de refus).
+    \end{itemize}
+  \end{itemize}
+  \item \textbf{Justification de l'isolation stricte du jeu de test :}
+  Si le jeu de test était utilisé pour ajuster le seuil d'abstention ou modifier la formulation des prompts du LLM, une fuite d'information d'évaluation (\textit{data leakage}) surviendrait. Le système sur-ajusterait le banc d'essai, affichant des métriques artificiellement optimistes sans garantir sa généralisation face à des contrats réels inédits en production.
+\end{itemize}
+}
+
+\subsubsection{Question 57. Données sensibles et droits d'usage}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Le dataset contient-il des données personnelles, confidentielles ou soumises à des droits d'usage ? Indiquez les mesures d'anonymisation, de restriction d'accès ou de vérification de licence que vous prévoyez.
+\end{itemize}
+
+
+\answercontent{%
+\begin{itemize}
+  \item \textbf{Statut des données sources :} Le corpus légal marocain (Bulletins Officiels du SGG, Dahirs, lois 65-99 et 09-08) relève du domaine public de l'État et ne contient aucune donnée à caractère personnel.
+  \item \textbf{Statut des données cibles (Contrats clients audités) :} Les contrats soumis à l'audit contiennent des données hautement sensibles et confidentielles au sens de la Loi 09-08 (identités de salariés, numéros de CIN/CNSS, salaires réels, clauses de non-concurrence et secrets d'affaires).
+  \item \textbf{Mesures de protection et de gouvernance déployées :}
+  \begin{itemize}
+    \item \textbf{Inférence $100\%$ locale (Zero Cloud Leakage) :} Déploiement du modèle LLM en local via Ollama (Mistral 7B) et stockage vectoriel local (ChromaDB sur disque interne). Aucune donnée contractuelle ne quitte l'infrastructure locale, garantissant la conformité stricte à la Loi 09-08 (articles 43 et 44 régissant le transfert transfrontalier).
+    \item \textbf{Éphémérité et non-persistance des contrats audités :} Les clauses soumises en entrée de l'API sont analysées en mémoire vive et ne sont jamais réinjectées ni conservées dans le vector store d'apprentissage.
+    \item \textbf{Contrôle d'accès et sécurité RBAC :} Protection des points de terminaison API par clé secrète (\texttt{X-API-Key}) avec ségrégation stricte des rôles (\texttt{admin}, \texttt{social\_rh}, \texttt{dpo\_numerique}, \texttt{global}) empêchant l'accès non autorisé aux audits d'autres départements.
+  \end{itemize}
+\end{itemize}
+}
+
+\subsubsection{Question 58. Technologies et alternatives}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Justifiez trois technologies principales de votre projet (langage, framework d'agent, base de données ou index vectoriel, modèle de langage ou de prédiction). Pour chacune, donnez une alternative possible et la raison de votre choix.
+\end{itemize}
+
+
+\answercontent{%
+\begin{enumerate}
+  \item \textbf{Base de données vectorielle : ChromaDB}
+  \begin{itemize}
+    \item \textit{Justification :} Solution vectorielle open-source, légère, exécutable en local (stockage sur disque), offrant un support natif du filtrage par métadonnées (\texttt{where=\{"pillar": "social"\}}), indispensable pour cloisonner les recherches d'articles par domaine juridique.
+    \item \textit{Alternative possible :} Pinecone ou Milvus.
+    \item \textit{Raison du choix :} Pinecone est un service cloud propriétaire payant imposant l'export de données contractuelles hors du Maroc ; Milvus requiert une lourde infrastructure distribuée disproportionnée pour un corpus légal de quelques milliers d'articles.
+  \end{itemize}
+
+  \item \textbf{Modèle de langage (LLM) : Mistral 7B via Ollama (Inférence locale)}
+  \begin{itemize}
+    \item \textit{Justification :} Modèle open-weight très performant en compréhension du français et en raisonnement juridique structuré. Exécution locale déterministe (température $0{,}0$) au format JSON strict, garantissant la confidentialité absolue des contrats audités et un coût opérationnel nul.
+    \item \textit{Alternative possible :} OpenAI GPT-4o.
+    \item \textit{Raison du choix :} GPT-4o implique des coûts d'API récurrents, une dépendance réseau externe et surtout un risque majeur de non-conformité à la Loi 09-08 lié à la transmission de contrats confidentiels sur des serveurs tiers américains.
+  \end{itemize}
+
+  \item \textbf{Framework d'API Backend : FastAPI \& Pydantic v2}
+  \begin{itemize}
+    \item \textit{Justification :} Framework Python asynchrone moderne à haute performance, validation déclarative ultra-stricte des schémas d'entrée/sortie (modèles Pydantic pour verdicts, findings et scores), documentation OpenAPI interactive native et gestion élégante de la sécurité par dépendances (\texttt{Depends}).
+    \item \textit{Alternative possible :} Flask ou Django.
+    \item \textit{Raison du choix :} Flask impose des bibliothèques tierces pour la validation typée et le support asynchrone ; Django est un monolithe lourd et rigide, surdimensionné pour une architecture microservice IA découplée.
+  \end{itemize}
+\end{enumerate}
+}
+
+\subsubsection{Question 59. Architecture et périmètre}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Énoncé :} Décrivez les composants de votre architecture (ingestion, stockage, agent, interface, évaluation) et le flux de données entre eux. Indiquez les fonctionnalités retenues pour la première version (MVP) et celles que vous reportez.
+\end{itemize}
+
+
+\answercontent{%
+\begin{itemize}
+  \item \textbf{Composants de l'architecture et flux de données :}
+  \begin{itemize}
+    \item \textit{1. Ingestion \& Data Engineering :} Extraction des textes officiels SGG, parsing bilingue FR/AR, segmentation par article juridique préservant l'intégrité syntaxique, indexation des métadonnées (pilier, sévérité, ordre public).
+    \item \textit{2. Stockage vectoriel :} ChromaDB stockant les $3\,736$ fragments vectorisés avec l'embedding multilingue \texttt{paraphrase-multilingual-MiniLM-L12-v2}.
+    \item \textit{3. Moteur d'audit hybride (\texttt{LexiAuditEngine}) :} Flux d'analyse en 6 phases : extraction d'entités (montants en MAD, heures, articles cités) $\rightarrow$ classification thématique $\rightarrow$ filtrage métadonnées $\rightarrow$ recherche sémantique avec seuil d'abstention ($0{,}65$) $\rightarrow$ Re-Ranker juridique $\rightarrow$ prompt de grounding injecté dans le LLM local (Ollama) $\rightarrow$ calcul déterministe du score de risque contractuel.
+    \item \textit{4. Exposition \& Interface utilisateur :} API REST FastAPI sécurisée (\texttt{/api/v1/audit/clause}, \texttt{/api/v1/audit/contract}), interface décisionnelle Streamlit bilingue avec jauges de risque et rapports téléchargeables, et passerelle microservice Spring Boot (\texttt{interop-java}) pour l'interopérabilité polyglotte d'entreprise.
+    \item \textit{5. Évaluation continue :} Suite de 61 tests automatisés (Pytest + AppTest) validant la non-régression, la conformité RBAC et le packaging wheel (\texttt{dist/lexiaudit\_maroc-1.0.0-py3-none-any.whl}).
+  \end{itemize}
+  \item \textbf{Périmètre du MVP (Première version livrée) :}
+  \begin{itemize}
+    \item Audit unitaire de clauses et audit contractuel global sur les 3 piliers (Travail 65-99, Numérique 09-08, D.O.C).
+    \item Système d'abstention stricte (\texttt{INDETERMINE}) empêchant toute hallucination juridique.
+    \item Restitution bilingue FR/AR des articles sources et jauge de score de risque.
+    \item API REST documentée et commandes CLI intégrées (\texttt{lexiaudit}, \texttt{lexiaudit-server}, \texttt{lexiaudit-ui}).
+  \end{itemize}
+  \item \textbf{Fonctionnalités reportées (Versions ultérieures / Roadmap) :}
+  \begin{itemize}
+    \item Générateur automatique d'avenants rectificatifs prêts pour signature électronique certifiée.
+    \item Comparateur d'historique législatif traçant les évolutions textuelles du Bulletin Officiel au fil des décennies.
+    \item Module d'intégration de la jurisprudence marocaine de la Cour de Cassation.
+  \end{itemize}
+\end{itemize}
+}
+
+\end{document}
