@@ -29,3 +29,28 @@ sujet_recap/
 *.pdf
 *.tex
 test.pdf
+
+# Artefacts MLOps : montés en volume, jamais copiés dans l'image
+chroma_db/
+models/
+mlflow.db
+mlruns/
+mlartifacts/
+mlflow-server/
+metrics/
+.dvc/
+.dvcignore
+*.dvc
+data/raw/
+data/eval/
+data/*.csv
+
+# Fichiers non nécessaires à l'exécution
+tests/
+docs/
+etapes/
+scripts/
+*.ipynb
+*.md
+!README.md
+web/exemple_contrat_travail.png

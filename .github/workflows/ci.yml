@@ -1,47 +1,74 @@
-name: LexiAudit Maroc CI/CD (TP 5)
+name: LexiAudit Maroc CI/CD
 
 on:
   push:
     branches: [main]
+    tags: ["tp*"]
   pull_request:
     branches: [main]
 
 jobs:
   lint-and-test:
-    name: Qualité (Ruff / Mypy) & Tests (Pytest)
+    name: Qualité (Ruff / Mypy) & Tests (Pytest + couverture) & Évaluation
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout du dépôt
         uses: actions/checkout@v4
 
-      - name: Configuration de Python 3.11
+      - name: Configuration de Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
 
-      - name: Installation des dépendances
+      - name: Installation des dépendances figées
         run: |
           python -m pip install --upgrade pip
-          pip install -e .
-          pip install pytest ruff mypy
+          pip install -r requirements-dev.txt
+          pip install --no-deps -e .
 
       - name: Analyse statique bloquante (Ruff - erreurs réelles)
-        # Syntaxe, noms indéfinis, imports et variables inutilisés : bloque le pipeline.
-        run: ruff check --select E9,F src/ api/ ui/ tests/
+        run: ruff check --select E9,F src/ api/ ui/ tests/ scripts/
 
       - name: Analyse de style (Ruff - informatif)
         continue-on-error: true
-        run: ruff check src/ api/ ui/ tests/
+        run: ruff check src/ api/ ui/ tests/ scripts/
 
-      - name: Vérification du typage (Mypy - informatif)
-        # Non bloquant tant que la dette de typage existante n'est pas résorbée.
-        continue-on-error: true
-        run: mypy --explicit-package-bases --ignore-missing-imports src/ api/ ui/
+      - name: Vérification du typage (Mypy - bloquant)
+        run: mypy --explicit-package-bases --ignore-missing-imports src/ api/ ui/ scripts/
 
-      - name: Exécution de la suite de tests (Pytest)
-        run: pytest -v
+      - name: Cache du modèle d'embedding
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-paraphrase-multilingual-MiniLM-L12-v2
+
+      - name: Construction de l'index vectoriel (étape DVC « index »)
+        # Le remote DVC est local au poste : la CI reconstruit l'index depuis le corpus versionné.
+        run: python scripts/build_index.py
+
+      - name: Exécution des tests avec couverture
+        run: pytest -q --cov=src --cov=api --cov=ui --cov-report=term-missing --cov-report=xml
+
+      - name: Évaluation sur le jeu annoté et porte de qualité (promote.min_f1)
+        env:
+          LEXIAUDIT_NO_MLFLOW: "1"
+        run: |
+          python scripts/evaluate.py
+          python scripts/quality_gate.py
+
+      - name: Publication du rapport de couverture et des métriques
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports
+          path: |
+            coverage.xml
+            metrics/eval_metrics.json
+            metrics/predictions.csv
 
   docker-build:
     name: Validation Docker Compose & Build Image
@@ -53,22 +80,24 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validation du fichier docker-compose.yml
-        # Clés factices propres à la CI : docker-compose exige désormais leur définition.
+        # Clés factices propres à la CI : docker-compose exige leur définition.
         env:
           API_KEY_ADMIN: ci-admin-${{ github.run_id }}-key-placeholder
           API_KEY_SOCIAL: ci-social-${{ github.run_id }}-key-placeholder
           API_KEY_NUMERIQUE: ci-numerique-${{ github.run_id }}-key-placeholder
           API_KEY_GLOBAL: ci-global-${{ github.run_id }}-key-placeholder
-        run: docker compose config --quiet
+        run: |
+          docker compose config --quiet
+          docker compose --profile tracking config --quiet
 
       - name: Configuration de Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Construction de l'image Docker LexiAudit
+      - name: Construction de l'image Docker LexiAudit (deux étapes)
         uses: docker/build-push-action@v5
         with:
           context: .
           push: false
-          tags: lexiaudit-maroc:ci
+          tags: lexiaudit-api:tp6
           cache-from: type=gha
           cache-to: type=gha,mode=max

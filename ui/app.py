@@ -87,7 +87,7 @@ ROLES_MAP = {
 }
 
 if "api_client" not in st.session_state:
-    api_base_url = os.getenv("LEXIAUDIT_API_URL", "http://127.0.0.1:8000")
+    api_base_url = os.getenv("LEXIAUDIT_API_URL") or os.getenv("API_URL") or "http://127.0.0.1:8000"
     st.session_state.api_client = LexiAuditClient(base_url=api_base_url)
 
 if "contract_text" not in st.session_state:
@@ -111,7 +111,7 @@ with st.sidebar:
         key="role_select"
     )
 
-    role_code, default_pillar = ROLES_MAP[selected_role_label]
+    role_code, default_pillar = ROLES_MAP[str(selected_role_label)]
 
     api_key_input = st.text_input(
         "Clé d'API (X-API-Key) :",
@@ -252,7 +252,7 @@ if btn_audit:
             reponse = client.lancer_audit_sync(
                 document_title=doc_title,
                 texte=text_to_audit,
-                pillar=selected_pillar,
+                pillar=str(selected_pillar),
                 similarity_threshold=similarity_threshold
             )
 

@@ -1,0 +1,9 @@
+# Outillage de développement, de test et MLOps (non installé dans l'image Docker).
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.6
+mypy==2.4.1
+PyYAML==6.0.4
+mlflow==3.18.0
+dvc==3.67.1

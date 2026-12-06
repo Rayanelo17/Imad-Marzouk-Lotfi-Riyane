@@ -30,7 +30,7 @@ def test_01_dockerfile_exists_and_valid():
     with open(dockerfile_path, "r", encoding="utf-8") as f:
         content = f.read()
 
-    assert "FROM python:3.11-slim" in content
+    assert "FROM python:3.12.9-slim AS builder" in content
     assert "EXPOSE 8000 8501" in content
     assert "HEALTHCHECK" in content
     assert "USER lexiaudit" in content

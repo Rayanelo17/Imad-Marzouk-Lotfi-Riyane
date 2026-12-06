@@ -1,0 +1,13 @@
+# Dépendances d'exécution figées (API FastAPI + UI Streamlit). Testées avec Python 3.12.
+# Index PyTorch CPU : évite d'embarquer les bibliothèques CUDA (plusieurs Go) dans l'image.
+--extra-index-url https://download.pytorch.org/whl/cpu
+fastapi==0.165.2
+uvicorn==0.55.0
+pydantic==2.14.4
+chromadb==1.5.9
+sentence-transformers==6.3.0
+transformers==5.26.0
+torch==2.15.0
+streamlit==1.68.0
+httpx==0.29.0
+python-dotenv==1.2.4

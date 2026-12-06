@@ -29,7 +29,7 @@ class LexiAuditClient:
     """Client HTTP dédié consommant l'API LexiAudit sans exposer de codes HTTP bruts."""
 
     def __init__(self, base_url: Optional[str] = None, api_key: str = ""):
-        resolved_url = base_url or os.getenv("LEXIAUDIT_API_URL", "http://127.0.0.1:8000")
+        resolved_url = base_url or os.getenv("LEXIAUDIT_API_URL") or os.getenv("API_URL") or "http://127.0.0.1:8000"
         self.base_url = resolved_url.rstrip("/")
         self.headers = {"X-API-Key": api_key}
 

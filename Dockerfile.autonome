@@ -1,0 +1,8 @@
+# TP6 - Extension : image autonome qui embarque l'index et la configuration champion,
+# et démarre sans aucun volume :  docker run -p 8002:8000 --env-file .env lexiaudit-api:autonome
+# Construction :  docker build -f Dockerfile.autonome -t lexiaudit-api:autonome .
+# Le contexte de cette image utilise Dockerfile.autonome.dockerignore (BuildKit), qui laisse
+# passer chroma_db/ et models/champion.json, exclus par le .dockerignore principal.
+FROM lexiaudit-api:tp6
+COPY --chown=lexiaudit:lexiaudit chroma_db/ /app/chroma_db/
+COPY --chown=lexiaudit:lexiaudit models/champion.json /models/champion.json

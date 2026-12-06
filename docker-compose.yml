@@ -1,64 +1,83 @@
 # ==============================================================================
-# LEXIAUDIT MAROC - ORCHESTRATION DOCKER COMPOSE (TP 5)
+# LEXIAUDIT MAROC - ORCHESTRATION DOCKER COMPOSE (TP6)
 # ==============================================================================
-# Lance simultanément le backend FastAPI (port 8000) et le dashboard Streamlit (port 8501).
-# Utilisation : docker compose up --build
+# Prérequis : .env (copie de .env.example avec 4 clés), chroma_db/ et models/champion.json
+#             (dvc pull, ou dvc repro puis python scripts/promote.py).
+# Démarrage :  docker compose up --build --wait
+# Suivi MLflow (facultatif) :  docker compose --profile tracking up -d mlflow
+# Test de réception :  python scripts/smoke_test.py
 
 services:
   api:
     build:
       context: .
       dockerfile: Dockerfile
+    image: lexiaudit-api:tp6
     container_name: lexiaudit-api
-    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--log-level", "${LOG_LEVEL:-info}"]
     ports:
       - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
     environment:
       - ENVIRONMENT=${ENVIRONMENT:-production}
       - DEBUG=${DEBUG:-false}
-      - API_V1_PREFIX=${API_V1_PREFIX:-/api/v1}
       # Clés obligatoires : "docker compose up" échoue si elles ne sont pas définies (.env ou environnement).
       - API_KEY_ADMIN=${API_KEY_ADMIN:?Definir API_KEY_ADMIN dans .env}
       - API_KEY_SOCIAL=${API_KEY_SOCIAL:?Definir API_KEY_SOCIAL dans .env}
       - API_KEY_NUMERIQUE=${API_KEY_NUMERIQUE:?Definir API_KEY_NUMERIQUE dans .env}
       - API_KEY_GLOBAL=${API_KEY_GLOBAL:?Definir API_KEY_GLOBAL dans .env}
       - CORS_ORIGINS=${CORS_ORIGINS:-["http://localhost:8501","http://localhost:8000"]}
-      - METRICS_PUBLIC=${METRICS_PUBLIC:-false}
-      - SMIG_HORAIRE=${SMIG_HORAIRE:-17.92}
-      - SMIG_MENSUEL_NET=${SMIG_MENSUEL_NET:-3190}
-      - CHROMA_PERSIST_DIRECTORY=chroma_db
-      - MASTER_LEGAL_JSON=data/lexiaudit_master_legal_corpus.json
+      # Configuration servie : promue par scripts/promote.py, montée en lecture seule.
+      - MODEL_PATH=/models/champion.json
+      - CHROMA_PERSIST_DIRECTORY=/app/chroma_db
       - OLLAMA_URL=${OLLAMA_URL:-http://host.docker.internal:11434}
-      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:1b}
-      - OLLAMA_TIMEOUT_SECONDS=${OLLAMA_TIMEOUT_SECONDS:-25}
-      - OLLAMA_VISION_MODEL=${OLLAMA_VISION_MODEL:-gemma3:4b}
+    volumes:
+      - ./models:/models:ro
+      - ./chroma_db:/app/chroma_db
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
+      interval: 15s
       timeout: 10s
-      retries: 3
-      start_period: 20s
+      retries: 5
+      start_period: 60s
     restart: unless-stopped
 
   ui:
     build:
       context: .
       dockerfile: Dockerfile
+    image: lexiaudit-api:tp6
     container_name: lexiaudit-ui
     command: ["streamlit", "run", "ui/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
     ports:
       - "8501:8501"
     environment:
+      - API_URL=http://api:8000
       - LEXIAUDIT_API_URL=http://api:8000
     depends_on:
       api:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
-      interval: 30s
+      interval: 15s
       timeout: 10s
-      retries: 3
-      start_period: 15s
+      retries: 5
+      start_period: 20s
     restart: unless-stopped
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.0
+    container_name: lexiaudit-mlflow
+    profiles: ["tracking"]
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts --serve-artifacts
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlflow-server:/mlflow
