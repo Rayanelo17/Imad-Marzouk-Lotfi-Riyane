@@ -22,7 +22,8 @@ public class LexiAuditGatewayService {
     @Value("${lexiaudit.fastapi.base-url:http://127.0.0.1:8000}")
     private String fastapiBaseUrl;
 
-    @Value("${lexiaudit.fastapi.api-key:lexi-admin-secret-key-2026}")
+    // Clé fournie par la variable d'environnement LEXIAUDIT_API_KEY (aucune valeur par défaut).
+    @Value("${lexiaudit.fastapi.api-key}")
     private String apiKey;
 
     private final HttpClient httpClient;

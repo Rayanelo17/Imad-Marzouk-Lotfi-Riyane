@@ -28,7 +28,7 @@ MSG_ERREUR_INTERNE = "Erreur interne du moteur d'audit (Ollama/ChromaDB)."
 class LexiAuditClient:
     """Client HTTP dédié consommant l'API LexiAudit sans exposer de codes HTTP bruts."""
 
-    def __init__(self, base_url: Optional[str] = None, api_key: str = "lexi-admin-secret-key-2026"):
+    def __init__(self, base_url: Optional[str] = None, api_key: str = ""):
         resolved_url = base_url or os.getenv("LEXIAUDIT_API_URL", "http://127.0.0.1:8000")
         self.base_url = resolved_url.rstrip("/")
         self.headers = {"X-API-Key": api_key}
@@ -68,7 +68,7 @@ class LexiAuditClient:
         document_title: str,
         texte: str,
         pillar: str = "all",
-        similarity_threshold: float = 0.65
+        similarity_threshold: float = 0.45
     ) -> Dict[str, Any]:
         """Envoie une requête d'audit à l'API (/api/v1/predict) et renvoie un résultat typé."""
         clean_text = texte.strip()
@@ -126,7 +126,7 @@ class LexiAuditClient:
         document_title: str,
         texte: str,
         pillar: str = "all",
-        similarity_threshold: float = 0.65
+        similarity_threshold: float = 0.45
     ) -> Dict[str, Any]:
         """Version synchrone native pour exécution directe dans le flux Streamlit."""
         import asyncio

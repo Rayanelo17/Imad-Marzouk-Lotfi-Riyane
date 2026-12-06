@@ -17,15 +17,21 @@ services:
       - ENVIRONMENT=${ENVIRONMENT:-production}
       - DEBUG=${DEBUG:-false}
       - API_V1_PREFIX=${API_V1_PREFIX:-/api/v1}
-      - API_KEY_ADMIN=${API_KEY_ADMIN:-lexi-admin-secret-key-2026}
-      - API_KEY_SOCIAL=${API_KEY_SOCIAL:-lexi-social-rh-key-2026}
-      - API_KEY_NUMERIQUE=${API_KEY_NUMERIQUE:-lexi-dpo-numerique-key-2026}
-      - API_KEY_GLOBAL=${API_KEY_GLOBAL:-lexi-audit-global-key-2026}
+      # Clés obligatoires : "docker compose up" échoue si elles ne sont pas définies (.env ou environnement).
+      - API_KEY_ADMIN=${API_KEY_ADMIN:?Definir API_KEY_ADMIN dans .env}
+      - API_KEY_SOCIAL=${API_KEY_SOCIAL:?Definir API_KEY_SOCIAL dans .env}
+      - API_KEY_NUMERIQUE=${API_KEY_NUMERIQUE:?Definir API_KEY_NUMERIQUE dans .env}
+      - API_KEY_GLOBAL=${API_KEY_GLOBAL:?Definir API_KEY_GLOBAL dans .env}
+      - CORS_ORIGINS=${CORS_ORIGINS:-["http://localhost:8501","http://localhost:8000"]}
+      - METRICS_PUBLIC=${METRICS_PUBLIC:-false}
+      - SMIG_HORAIRE=${SMIG_HORAIRE:-17.92}
+      - SMIG_MENSUEL_NET=${SMIG_MENSUEL_NET:-3190}
       - CHROMA_PERSIST_DIRECTORY=chroma_db
       - MASTER_LEGAL_JSON=data/lexiaudit_master_legal_corpus.json
       - OLLAMA_URL=${OLLAMA_URL:-http://host.docker.internal:11434}
       - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:1b}
       - OLLAMA_TIMEOUT_SECONDS=${OLLAMA_TIMEOUT_SECONDS:-25}
+      - OLLAMA_VISION_MODEL=${OLLAMA_VISION_MODEL:-gemma3:4b}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:

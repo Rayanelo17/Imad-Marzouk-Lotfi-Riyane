@@ -13,7 +13,7 @@ import os
 import json
 import time
 from pathlib import Path
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Any, Optional
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8")
@@ -74,12 +74,13 @@ class CrossLingualEmbeddingFunction(EmbeddingBase):
 # =====================================================================
 
 class MockCollection:
-    """Collection de secours en mémoire si ChromaDB n'est pas installé."""
-    def __init__(self, count: int = 3736):
-        self._count = count
+    """Collection vide utilisée quand ChromaDB / sentence-transformers sont absents.
 
+    Elle signale honnêtement 0 vecteur : le moteur passe alors en mode dégradé
+    (toutes les clauses sont INDETERMINE) au lieu d'afficher un faux index.
+    """
     def count(self) -> int:
-        return self._count
+        return 0
 
 
 class LexiAuditVectorStore:
@@ -110,9 +111,15 @@ class LexiAuditVectorStore:
             )
             print(f"📦 Collection '{collection_name}' active ({self.collection.count()} vecteurs existants).")
         else:
-            print("ℹ️ Mode Fallback : Utilisation de l'index de connaissances en mémoire.")
+            print("⚠️ Mode dégradé : ChromaDB ou sentence-transformers indisponible. "
+                  "Aucune recherche sémantique possible, les clauses seront INDETERMINE.")
             self.client = None
-            self.collection = MockCollection(3736)
+            self.collection = MockCollection()
+
+    @property
+    def is_operational(self) -> bool:
+        """Vrai si la recherche sémantique fonctionne (ChromaDB chargé et index non vide)."""
+        return bool(self.has_chroma and hasattr(self.collection, "query") and self.collection.count() > 0)
 
     def ingérer_dataset_maitre(self, json_path: str, batch_size: int = 128, force_reload: bool = False):
         """
@@ -258,9 +265,10 @@ class LexiAuditVectorStore:
         elif len(where_conditions) > 1:
             where_filter = {"$and": where_conditions}
 
-        # Exécution du query vectoriel si ChromaDB actif, sinon fallback sémantique par mots-clés
-        if not self.has_chroma or not hasattr(self.collection, "query"):
-            return self._recherche_fallback_json(requete, n_results, pillar)
+        # Sans moteur vectoriel, aucun score de similarité fiable n'existe :
+        # on ne renvoie rien, ce qui déclenche l'abstention (INDETERMINE) en aval.
+        if not self.is_operational:
+            return []
 
         results = self.collection.query(
             query_texts=[requete],
@@ -276,9 +284,11 @@ class LexiAuditVectorStore:
             ids = results["ids"][0]
 
             for i in range(len(docs)):
-                # ChromaDB retourne la distance cosinus (0 = identique, 2 = opposé)
+                # ChromaDB (hnsw:space=cosine) renvoie distance = 1 - cos(θ).
+                # La similarité cosinus est donc 1 - distance (bornée à [0, 1] :
+                # une similarité négative n'a aucun sens pour l'abstention).
                 distance = dists[i]
-                sim_score = round(1.0 - (distance / 2.0), 4)
+                sim_score = round(max(0.0, min(1.0, 1.0 - distance)), 4)
 
                 formatted.append({
                     "rank": i + 1,
@@ -294,77 +304,6 @@ class LexiAuditVectorStore:
                 })
 
         return formatted
-
-    def _recherche_fallback_json(self, requete: str, n_results: int = 3, pillar: Optional[str] = None) -> List[Dict[str, Any]]:
-        """Moteur de recherche de secours si ChromaDB n'est pas installé dans l'environnement."""
-        json_path = "data/lexiaudit_master_legal_corpus.json"
-        if not os.path.exists(json_path):
-            return []
-
-        if not hasattr(self, "_cached_json_articles"):
-            with open(json_path, "r", encoding="utf-8") as f:
-                self._cached_json_articles = json.load(f)
-
-        q_lower = requete.lower()
-        scored: List[Tuple[float, Dict[str, Any]]] = []
-
-        # Détection sémantique heuristique des intentions
-        is_off_topic = any(k in q_lower for k in ["couscous", "riz", "sauce", "farine", "beurre", "béchamel", "recette"])
-        
-        for art in self._cached_json_articles:
-            art_pillar = art.get("pillar", "")
-            if pillar and art_pillar != pillar:
-                continue
-
-            cid = art.get("canonical_id", "")
-            content_fr = art.get("content", {}).get("fr", {})
-            txt_fr = content_fr.get("full_text", "").lower()
-            
-            score = 0.10
-            if is_off_topic:
-                score = 0.15
-            elif "smig" in q_lower or "salaire" in q_lower:
-                if "MAR-SOC-L65-99-ART-356" in cid or "356" in cid:
-                    score = 0.85
-                elif art_pillar == "droit_social" and "salaire" in txt_fr:
-                    score = 0.70
-            elif "données" in q_lower or "personnelles" in q_lower or "consentement" in q_lower:
-                if "MAR-NUM-L09-08-ART-044" in cid or "MAR-NUM-L09-08-ART-043" in cid:
-                    score = 0.83
-                elif art_pillar == "droit_numerique":
-                    score = 0.68
-            elif "essai" in q_lower:
-                if "MAR-SOC-L65-99-ART-014" in cid or "MAR-SOC-L65-99-ART-013" in cid:
-                    score = 0.80
-            elif "dol" in q_lower or "garantie" in q_lower or "chose" in q_lower:
-                if art_pillar == "droit_civil":
-                    score = 0.75
-            else:
-                if art_pillar == (pillar or "droit_social"):
-                    score = 0.68
-
-            scored.append((score, art))
-
-        scored.sort(key=lambda x: x[0], reverse=True)
-        top = scored[:n_results]
-
-        results = []
-        for idx, (sim, art) in enumerate(top):
-            content_fr = art.get("content", {}).get("fr", {})
-            results.append({
-                "rank": idx + 1,
-                "canonical_id": art.get("canonical_id"),
-                "article_no": art.get("article_no"),
-                "title": content_fr.get("title", f"Article {art.get('article_no')}"),
-                "pillar": art.get("pillar"),
-                "is_public_order": art.get("is_public_order", False),
-                "severity_default": art.get("severity_default", "MEDIUM"),
-                "lang": "fr",
-                "similarity_score": round(sim, 4),
-                "document_text": content_fr.get("full_text", "")
-            })
-        return results
-
 
 # =====================================================================
 # 4. BANC D'ESSAI ET TESTS DE VALIDATION DU MODULE 2

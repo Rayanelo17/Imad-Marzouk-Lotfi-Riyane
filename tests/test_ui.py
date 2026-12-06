@@ -24,10 +24,7 @@ if ROOT_DIR not in sys.path:
 from streamlit.testing.v1 import AppTest
 from ui.client import (
     LexiAuditClient,
-    MSG_REFUSE,
-    MSG_NON_AUTORISE,
-    MSG_INTERDIT,
-    MSG_INJOIGNABLE
+    MSG_REFUSE
 )
 
 
@@ -70,7 +67,7 @@ class TestLexiAuditStreamlitUI(unittest.TestCase):
         self.at.run(timeout=10)
         self.assertTrue(len(self.at.sidebar.slider) >= 1)
         slider = self.at.sidebar.slider[0]
-        self.assertAlmostEqual(slider.value, 0.65, places=2)
+        self.assertAlmostEqual(slider.value, 0.45, places=2)
 
     def test_06_document_title_input_exists(self):
         """Vérifie la présence du champ de titre du contrat."""

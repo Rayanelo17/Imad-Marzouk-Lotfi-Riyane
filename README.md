@@ -34,6 +34,22 @@ lexiaudit-server
 lexiaudit-ui
 ```
 
+### 3. Configuration (obligatoire avant le déploiement)
+```bash
+cp .env.example .env
+# Générer une clé distincte par rôle :
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+- **Clés d'API** : aucune clé n'est écrite en dur. En `development`, des clés aléatoires sont générées si elles
+  sont absentes ; en `production`, l'API refuse de démarrer sans 4 clés distinctes d'au moins 24 caractères.
+- **CORS** : liste explicite d'origines (`"*"` refusé en production).
+- **`/metrics`** : clé ADMIN ou AUDITEUR_GLOBAL requise, sauf `METRICS_PUBLIC=true`.
+- **Seuil d'abstention** : `DEFAULT_SIMILARITY_THRESHOLD` est une similarité cosinus (0 = sans rapport, 1 = identique),
+  0,45 par défaut (calibré sur un petit échantillon : à valider sur un jeu annoté).
+- **SMIG** : `SMIG_HORAIRE`, `SMIG_HEURES_MENSUELLES`, `SMIG_MENSUEL_NET`, à mettre à jour à chaque revalorisation.
+- **Mode dégradé** : sans ChromaDB / sentence-transformers, `/health` renvoie `DEGRADED` et les clauses non couvertes
+  par une règle métier sont `INDETERMINE`.
+
 ---
 
 ## 🏛️ Architecture du Projet

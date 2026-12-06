@@ -17,7 +17,7 @@ import os
 import time
 import uuid
 from contextlib import asynccontextmanager
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8")
@@ -27,16 +27,18 @@ ROOT_DIR = os.path.dirname(CURRENT_DIR)
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
+import logging
+
 from fastapi import FastAPI, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.config import settings
 from src.auditor import LexiAuditEngine
 from src.monitoring import metrics_registry, log_http_event
 from api.schemas import AuditRequest, AuditResponse
-from api.auth import get_current_user, APIUserProfile
+from api.auth import get_current_user, get_api_profile, require_metrics_access, APIUserProfile, API_KEY_HEADER
 from api.v1.router import router as v1_router
 
 
@@ -57,7 +59,8 @@ async def lifespan(app: FastAPI):
         master_json_path=settings.master_legal_json,
         ollama_url=settings.ollama_url,
         ollama_model=settings.ollama_model,
-        ollama_timeout_seconds=settings.ollama_timeout_seconds
+        ollama_timeout_seconds=settings.ollama_timeout_seconds,
+        ollama_vision_model=settings.ollama_vision_model
     )
     # Stockage propre sur app.state (conforme aux bonnes pratiques FastAPI)
     app.state.engine = engine
@@ -88,14 +91,31 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# Configuration CORS dynamique depuis .env
+# Configuration CORS depuis .env.
+# L'authentification passe par l'en-tête X-API-Key (pas de cookie) : les credentials
+# CORS sont inutiles, et ils ne doivent jamais être combinés avec l'origine "*".
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-API-Key", "X-Request-ID"],
+    expose_headers=["X-Request-ID", "X-Process-Time-Ms"],
 )
+
+error_logger = logging.getLogger("lexiaudit.errors")
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Journalise l'erreur complète côté serveur et renvoie un message générique au client."""
+    request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+    error_logger.exception("Erreur non gérée (request_id=%s) sur %s", request_id, request.url.path)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Erreur interne du serveur.", "request_id": request_id},
+        headers={"X-Request-ID": request_id},
+    )
 
 
 @app.middleware("http")
@@ -141,8 +161,14 @@ app.include_router(v1_router, prefix=settings.api_v1_prefix)
     tags=["Observability"],
     response_class=PlainTextResponse,
 )
-async def prometheus_metrics() -> PlainTextResponse:
-    """Expose les métriques système et RAG au format Prometheus text v0.0.4."""
+async def prometheus_metrics(api_key: Optional[str] = Depends(API_KEY_HEADER)) -> PlainTextResponse:
+    """Expose les métriques système et RAG au format Prometheus text v0.0.4.
+
+    Protégé par clé ADMIN / AUDITEUR_GLOBAL, sauf si METRICS_PUBLIC=true
+    (par exemple derrière un réseau interne où seul Prometheus y accède).
+    """
+    if not settings.metrics_public:
+        require_metrics_access(get_api_profile(api_key))
     return PlainTextResponse(
         content=metrics_registry.to_prometheus(),
         media_type="text/plain; version=0.0.4; charset=utf-8",
@@ -256,7 +282,14 @@ def start_cli():
         return
 
     print("🧠 Analyse de la clause selon la législation marocaine...")
-    engine = LexiAuditEngine()
+    engine = LexiAuditEngine(
+        persist_directory=settings.chroma_persist_directory,
+        master_json_path=settings.master_legal_json,
+        ollama_url=settings.ollama_url,
+        ollama_model=settings.ollama_model,
+        ollama_timeout_seconds=settings.ollama_timeout_seconds,
+        ollama_vision_model=settings.ollama_vision_model
+    )
     res = engine.auditer_document("CLI_Audit", [ClauseToAudit(id="cli_1", text=args.clause)])
     finding = res.findings[0]
 

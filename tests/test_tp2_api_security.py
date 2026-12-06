@@ -24,7 +24,6 @@ if ROOT_DIR not in sys.path:
 from fastapi.testclient import TestClient
 from api.main import app
 from src.config import settings
-from api.auth import UserRole, get_api_profile
 
 
 class TestLexiAuditTP2(unittest.TestCase):

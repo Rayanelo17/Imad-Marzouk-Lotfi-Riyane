@@ -12,7 +12,9 @@ spring:
 lexiaudit:
   fastapi:
     base-url: http://127.0.0.1:8000
-    api-key: lexi-admin-secret-key-2026
+    # Clé dédiée à la passerelle (de préférence AUDITEUR_GLOBAL, pas ADMIN),
+    # fournie par l'environnement : le démarrage échoue si elle est absente.
+    api-key: ${LEXIAUDIT_API_KEY}
     timeout-ms: 30000
 
 # Métadonnées institutionnelles de l'entreprise cliente

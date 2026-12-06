@@ -50,7 +50,7 @@ def test_03_prometheus_metrics_endpoint():
     """Vérifie l'exposition Prometheus text/plain sur GET /metrics."""
     with TestClient(app) as client:
         client.get("/health")
-        resp = client.get("/metrics")
+        resp = client.get("/metrics", headers={"X-API-Key": settings.api_key_admin})
         assert resp.status_code == 200
         assert "text/plain" in resp.headers.get("content-type", "")
         body = resp.text
@@ -59,6 +59,14 @@ def test_03_prometheus_metrics_endpoint():
         assert "lexiaudit_http_request_duration_ms_avg" in body
         assert "lexiaudit_audit_clauses_total" in body
         assert "lexiaudit_rag_abstention_rate" in body
+
+
+def test_03b_prometheus_metrics_requires_privileged_key():
+    """/metrics n'est pas public par défaut : 401 sans clé, 403 pour un rôle restreint."""
+    with TestClient(app) as client:
+        assert client.get("/metrics").status_code == 401
+        resp = client.get("/metrics", headers={"X-API-Key": settings.api_key_social})
+        assert resp.status_code == 403
 
 
 def test_04_v1_metrics_rbac_protection():
