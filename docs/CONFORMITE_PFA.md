@@ -1,0 +1,66 @@
+# Tableau de conformité : LexiAudit Maroc face aux exigences du module
+
+Module « Développement et déploiement d'applications intelligentes » (IA-DEV-G3).
+Sources : Fiche de suivi (barème sur 100), livrable.md, rappel TP5 (MLflow, DVC), sujet TP5, énoncé TP6, appliquer_tp6.py.
+État : branche `feat/conformite-pfa`, 6 décembre 2026.
+
+Légende : ✅ conforme · ⚠️ partiel ou à faire par l'équipe · ❌ absent
+
+## 1. Barème de la fiche de suivi (100 points)
+
+| Critère | Pts | État | Preuve |
+|---|---|---|---|
+| A1 Problème et cas d'usage | 3 | ✅ | `fiche-cadrage-projet.md`, README |
+| A2 Application fonctionnelle | 7 | ✅ | API, UI, RAG, verdicts motivés par article |
+| A3 Qualité mesurée | 6 | ✅ | `data/eval/clauses_eval.csv` (68 clauses), `metrics/eval_metrics.json` : F1 test 0,96, 0 erreur grave |
+| A4 Limites et robustesse | 4 | ✅ | Section « Limites » du README, abstention, mode dégradé |
+| D1 Tests, couverture, typage | 6 | ✅ | 136 tests, couverture 75 %, mypy 0 erreur et bloquant en CI |
+| D2 Docker, CI, une commande, dépendances figées | 5 | ✅ | Dockerfile en deux étapes, `docker compose up --build --wait`, `requirements*.txt` en `==` |
+| D3 README, schéma, limites | 4 | ✅ | Schéma Mermaid, démarrage, MLOps, résultats, limites |
+| D4 Commits réguliers, PR relues | 5 | ⚠️ | Commits par étape ; **Imad doit committer et relire les PR** |
+| S1 Cadrage et squelette | 5 | ✅ | Fiche de cadrage, dossier de lancement |
+| S2 MVP mesuré | 10 | ✅ | Évaluation reproductible (`dvc repro`) |
+| S3 Déployé, évalué, soutenu | 10 | ⚠️ | Déploiement Docker prêt ; démo et soutenance à préparer |
+| Soutenance (démo conteneurisée) | 20 | ⚠️ | `scripts/smoke_test.py` à exécuter et répéter sur machine propre |
+| Compte rendu (6 pages max) | 15 | ⚠️ | `Compte_rendu_LexiAudit_Maroc.pdf` à mettre à jour avec les résultats |
+
+## 2. TP5 : MLflow, DVC, MLOps
+
+| Exigence | État | Preuve |
+|---|---|---|
+| DVC initialisé, données suivies | ✅ | `.dvc/config`, `data/raw.dvc` |
+| Remote DVC + `dvc push` | ✅ | `monstockage` (`C:\dvc-remote`) |
+| `dvc.yaml`, `dvc.lock`, `params.yaml` | ✅ | étapes `index` et `evaluate` |
+| Runs MLflow (paramètres, métriques, artefacts, modèle) | ✅ | expérience `lexiaudit-rag` |
+| Essais comparés (`dvc exp run`) | ✅ | seuils 0,35 / 0,45 / 0,55 / 0,75 |
+| Promotion, alias `champion`, seuil, code 0/1 | ✅ | `scripts/promote.py`, registre `lexiaudit-rag` v1 |
+| Service qui charge le champion | ✅ | `MODEL_PATH`, `predict.py --registre` |
+| Tests automatisés | ✅ | `tests/test_mlops_pipeline.py` |
+| Réponses aux questions | ✅ | `REPONSES.md` |
+| Captures `mlflow ui` | ⚠️ | à faire (`mlflow ui --backend-store-uri sqlite:///mlflow.db`) |
+
+## 3. TP6 : conteneurisation
+
+| Contrôle | État | Preuve |
+|---|---|---|
+| FROM slim à version figée, deux étapes, `COPY --from` | ✅ | `python:3.12.9-slim AS builder` / `runtime` |
+| Aucun secret dans ENV/ARG, ordre requirements → pip → code, `--no-cache-dir` | ✅ | `tests/test_tp6_conformite_docker.py` |
+| USER non-root, HEALTHCHECK, CMD exec `uvicorn api.main:app --host 0.0.0.0` | ✅ | Dockerfile |
+| Compose api/ui, port 8000, `env_file`, `MODEL_PATH`, `./models:/models:ro` | ✅ | `docker-compose.yml` |
+| `ui` après `api` healthy, `API_URL=http://api:8000` | ✅ | `docker-compose.yml` |
+| Service `mlflow` sous le profil `tracking` | ✅ | `docker-compose.yml` |
+| `.dockerignore`, `.gitignore` | ✅ | |
+| `etapes/Dockerfile.v1`, `v2`, `Dockerfile.autonome` (bonus) | ✅ | |
+| Smoke test 9 contrôles | ⚠️ | `scripts/smoke_test.py` écrit ; **à exécuter avec Docker démarré** |
+| Rapport TP6, questions Q1 à Q5 | ⚠️ | `docs/RAPPORT_TP6.md` : réponses rédigées, **mesures à compléter** |
+| Tags `tp5`, `tp6` | ⚠️ | créés localement, à pousser |
+
+## 4. Reste à faire par l'équipe
+
+1. Démarrer Docker Desktop, lancer `docker compose up --build --wait` puis `python scripts/smoke_test.py`, et reporter
+   les mesures et la sortie dans `docs/RAPPORT_TP6.md`.
+2. Faire relire et fusionner la PR par Imad ; Imad ajoute au moins un commit (par exemple 20 à 30 clauses de test
+   rédigées sans regarder les règles, pour une mesure indépendante).
+3. Captures de `mlflow ui` (comparaison des essais, registre) dans `docs/captures/`.
+4. Mettre à jour le compte rendu PDF (6 pages maximum) avec les résultats et les limites.
+5. Répéter la démo de soutenance (20 minutes, démo conteneurisée en direct).

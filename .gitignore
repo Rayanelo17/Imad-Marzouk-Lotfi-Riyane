@@ -41,3 +41,7 @@ models/*
 !models/champion.json
 metrics/rag_config.json
 mlflow-server/
+
+# Couverture de tests
+.coverage
+coverage.xml
