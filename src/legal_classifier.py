@@ -12,13 +12,27 @@ Standard académique : Architecture hybride en 7 étapes recommandée par les ex
 """
 
 import re
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Any, Optional, Iterable
+
+from src.config import settings
 
 
-# Paramètres officiels du droit du travail marocain (Loi 65-99 et décrets d'application)
-SMIG_MENSUEL_NET_MIN = 2850.0   # Seuil net indicatif pour 191h/mois
-SMIG_MENSUEL_BRUT_MIN = 3111.39 # SMIG légal mensuel brut (secteur non agricole)
-SMIG_HORAIRE_MIN = 16.30        # Taux horaire légal en MAD
+# Paramètres du SMIG (Loi 65-99, art. 356 et décrets de revalorisation).
+# Les valeurs viennent de la configuration (.env) pour pouvoir suivre les revalorisations
+# sans modifier le code. Vérifier les montants en vigueur au Bulletin Officiel.
+SMIG_HORAIRE_MIN = settings.smig_horaire
+SMIG_HEURES_MENSUELLES = settings.smig_heures_mensuelles
+SMIG_MENSUEL_BRUT_MIN = round(SMIG_HORAIRE_MIN * SMIG_HEURES_MENSUELLES, 2)
+SMIG_MENSUEL_NET_MIN = settings.smig_mensuel_net
+
+
+def _has_word(text: str, word: str) -> bool:
+    """Recherche d'un mot entier (évite que 'mad' corresponde à 'madame' ou 'net' à 'internet')."""
+    return re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text, re.IGNORECASE) is not None
+
+
+def _has_any_word(text: str, words: Iterable[str]) -> bool:
+    return any(_has_word(text, w) for w in words)
 
 class LegalTopicEnum:
     REMUNERATION_SMIG = "remuneration_smig"
@@ -59,30 +73,35 @@ class LegalClauseClassifier:
     def extract_monetary_amount(text: str) -> Optional[Dict[str, Any]]:
         """Extrait les montants financiers (MAD, DH) et la périodicité."""
         # Ex: "2 200 MAD", "2200 dh", "3000 dirhams"
-        pattern = r"(\d[\d\s]*[\d])\s*(?:mad|dh|dirhams?|درهم)"
+        # Gère les séparateurs de milliers (espace, espace insécable, point) et les décimales :
+        # "2 200 MAD", "3.422,72 DH", "3422,72 dirhams", "17,92 DH"
+        pattern = (
+            r"(?<![\d.,])(\d{1,3}(?:[ \u00a0\u202f.]\d{3})+|\d+)(?:,(\d{1,2}))?"
+            r"\s*(?:mad|dhs?|dirhams?|درهم)(?!\w)"
+        )
         m = re.search(pattern, text, re.IGNORECASE)
         if not m:
             return None
-        
-        raw_num = m.group(1).replace(" ", "")
+
+        integer_part = re.sub(r"[ \u00a0\u202f.]", "", m.group(1))
+        decimal_part = m.group(2) or "0"
         try:
-            val = float(raw_num)
+            val = float(f"{integer_part}.{decimal_part}")
         except ValueError:
             return None
 
-        t_lower = text.lower()
-        is_net = "net" in t_lower
-        is_brut = "brut" in t_lower
-        is_monthly = any(w in t_lower for w in ["mensuel", "mois", "par mois", "chaque mois"])
-        is_forfait = "forfait" in t_lower
+        is_hourly = _has_any_word(text, ["heure", "horaire", "/h", "de l'heure"])
+        is_monthly = _has_any_word(text, ["mensuel", "mensuelle", "mois"])
 
         return {
             "amount": val,
             "currency": "MAD",
-            "is_net": is_net,
-            "is_brut": is_brut,
-            "is_monthly": is_monthly or True,  # Par défaut mensuel pour un contrat de travail
-            "is_forfaitaire": is_forfait
+            "is_net": _has_word(text, "net"),
+            "is_brut": _has_word(text, "brut"),
+            "is_hourly": is_hourly and not is_monthly,
+            # Par défaut mensuel pour un contrat de travail
+            "is_monthly": is_monthly or not is_hourly,
+            "is_forfaitaire": "forfait" in text.lower(),
         }
 
     @classmethod
@@ -90,22 +109,28 @@ class LegalClauseClassifier:
         """Détecte les domaines juridiques précis auxquels la clause s'applique."""
         t_lower = text.lower()
         topics = []
+        # Les numéros d'articles ne sont pris en compte que s'ils sont réellement cités
+        # ("article 13", "المادة 172"), jamais comme simple sous-chaîne d'un montant ou d'une date.
+        cited = set(cls.extract_article_citations(text))
+        currency_words = ["mad", "dh", "dhs", "dirham", "dirhams", "درهم"]
+        has_currency = _has_any_word(text, currency_words)
 
         # 1. Rémunération & SMIG
-        keywords_remun = ["rémunération", "salaire", "smig", "mad", "dh", "forfaitaire", "traitement mensuel", "émoluments", "الأجر", "الراتب"]
-        if any(k in t_lower for k in keywords_remun):
+        keywords_remun = ["rémunération", "salaire", "smig", "forfaitaire", "traitement mensuel", "émoluments", "الأجر", "الراتب"]
+        if any(k in t_lower for k in keywords_remun) or has_currency:
             # Exclusion si c'est spécifiquement l'indemnité de congé sans stipulation de salaire principal
-            if not ("congé" in t_lower and "indemnité" in t_lower and not any(k in t_lower for k in ["mad", "dh", "embauche", "percevra", "fixé à"])):
+            salary_markers = has_currency or any(k in t_lower for k in ["embauche", "percevra", "fixé à"])
+            if not ("congé" in t_lower and "indemnité" in t_lower and not salary_markers):
                 topics.append(LegalTopicEnum.REMUNERATION_SMIG)
 
         # 2. Heures supplémentaires
         keywords_hsup = ["heures supplémentaires", "heures sup", "majoration", "surcroît de travail", "travaux exceptionnels", "ساعات إضافية"]
-        if any(k in t_lower for k in keywords_hsup) or any(art in t_lower for art in ["196", "197", "198", "201", "202"]):
+        if any(k in t_lower for k in keywords_hsup) or bool(cited & {196, 197, 198, 201, 202}):
             topics.append(LegalTopicEnum.HEURES_SUPPLEMENTAIRES)
 
         # 3. Travail de nuit
         keywords_nuit = ["travail de nuit", "nocturne", "heures de nuit", "ليلي", "العمل ليلا"]
-        if any(k in t_lower for k in keywords_nuit) or "172" in t_lower:
+        if any(k in t_lower for k in keywords_nuit) or 172 in cited:
             topics.append(LegalTopicEnum.TRAVAIL_NUIT)
 
         # 4. Congés payés
@@ -115,7 +140,7 @@ class LegalClauseClassifier:
 
         # 5. Période d'essai
         keywords_essai = ["période d'essai", "stage probatoire", "renouvellement de l'essai", "فترة اختبار"]
-        if any(k in t_lower for k in keywords_essai) or any(art in t_lower for art in ["13", "14"]):
+        if any(k in t_lower for k in keywords_essai) or bool(cited & {13, 14}):
             topics.append(LegalTopicEnum.PERIODE_ESSAI)
 
         # 6. Licenciement / Préavis / Rupture
@@ -157,14 +182,24 @@ class LegalReRanker:
         cls,
         clause_text: str,
         candidate_articles: List[Dict[str, Any]],
-        laws_database: Dict[str, Dict[str, Any]]
+        laws_database: Dict[str, Dict[str, Any]],
+        pillar_filter: Optional[str] = None
     ) -> List[Dict[str, Any]]:
         """
         Attribue un score de pertinence juridique composite à chaque article candidat.
+
+        pillar_filter : si renseigné, aucun article d'un autre pilier n'est injecté
+        (respect du périmètre demandé et des habilitations RBAC).
+
+        Chaque candidat conserve son score sémantique brut dans 'semantic_score'
+        et indique dans 'retrieval_method' s'il vient de la recherche vectorielle
+        ('semantique') ou d'une règle métier ('regle_metier').
         """
+        def pillar_allowed(p: Optional[str]) -> bool:
+            return pillar_filter is None or p == pillar_filter
+
         cited_numbers = LegalClauseClassifier.extract_article_citations(clause_text)
         topics = LegalClauseClassifier.classify_topics(clause_text)
-        monetary = LegalClauseClassifier.extract_monetary_amount(clause_text)
         c_lower = clause_text.lower()
 
         # Construction d'un pool enrichi : si des articles clés du sujet manquent, les injecter
@@ -175,7 +210,8 @@ class LegalReRanker:
         for cit_no in cited_numbers:
             # Chercher dans laws_database
             for cid, law in laws_database.items():
-                if law.get("article_no") == cit_no and law.get("pillar") == "droit_social" and cid not in existing_cids:
+                if (law.get("article_no") == cit_no and law.get("pillar") == "droit_social"
+                        and pillar_allowed("droit_social") and cid not in existing_cids):
                     content_fr = law.get("content", {}).get("fr", {})
                     enriched_candidates.append({
                         "canonical_id": cid,
@@ -184,7 +220,9 @@ class LegalReRanker:
                         "pillar": law.get("pillar"),
                         "is_public_order": law.get("is_public_order", False),
                         "severity_default": law.get("severity_default", "MEDIUM"),
-                        "similarity_score": 0.70, # Score de base qui sera boosté
+                        "similarity_score": 0.70,  # Score de base qui sera boosté
+                        "semantic_score": None,
+                        "retrieval_method": "regle_metier",
                         "document_text": content_fr.get("full_text", "")
                     })
                     existing_cids.add(cid)
@@ -192,6 +230,8 @@ class LegalReRanker:
         # Injection des articles de référence pour le sujet principal
         for t in topics:
             target_pillar = "droit_numerique" if t == LegalTopicEnum.DONNEES_PERSONNELLES_CNDP else "droit_social"
+            if not pillar_allowed(target_pillar):
+                continue
             primary_nos = cls.TOPIC_PRIMARY_ARTICLES.get(t, [])
             for pno in primary_nos[:3]:
                 for cid, law in laws_database.items():
@@ -205,6 +245,8 @@ class LegalReRanker:
                             "is_public_order": law.get("is_public_order", False),
                             "severity_default": law.get("severity_default", "MEDIUM"),
                             "similarity_score": 0.65,
+                            "semantic_score": None,
+                            "retrieval_method": "regle_metier",
                             "document_text": content_fr.get("full_text", "")
                         })
                         existing_cids.add(cid)
@@ -256,7 +298,6 @@ class LegalReRanker:
                     legal_score = 0.94
                 elif cand.get("pillar") != "droit_social":
                     legal_score = min(legal_score, 0.40)
-                    legal_score = 0.94
                 elif "congé" in art_title and "congé" not in c_lower:
                     legal_score = 0.20
 
@@ -265,6 +306,8 @@ class LegalReRanker:
                 legal_score = min(legal_score, 0.45)
 
             cand_copy = dict(cand)
+            cand_copy.setdefault("semantic_score", base_sim)
+            cand_copy.setdefault("retrieval_method", "semantique")
             cand_copy["similarity_score"] = round(legal_score, 4)
             reranked.append(cand_copy)
 

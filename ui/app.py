@@ -77,11 +77,13 @@ st.markdown("""
 # 2. GESTION DE LA SESSION ET DU CLIENT API
 # =====================================================================
 
+# Le profil sert uniquement à présélectionner le pilier. Les droits réels sont déterminés
+# côté API par la clé saisie : aucune clé n'est embarquée dans l'interface.
 ROLES_MAP = {
-    "Administrateur (Tous droits)": ("ADMIN", "lexi-admin-secret-key-2026", "all"),
-    "Auditeur RH (Code du Travail)": ("AUDITEUR_SOCIAL", "lexi-social-rh-key-2026", "droit_social"),
-    "DPO / Conformité CNDP": ("DPO_NUMERIQUE", "lexi-dpo-numerique-key-2026", "droit_numerique"),
-    "Auditeur Juridique Global": ("AUDITEUR_GLOBAL", "lexi-audit-global-key-2026", "all"),
+    "Administrateur (Tous droits)": ("ADMIN", "all"),
+    "Auditeur RH (Code du Travail)": ("AUDITEUR_SOCIAL", "droit_social"),
+    "DPO / Conformité CNDP": ("DPO_NUMERIQUE", "droit_numerique"),
+    "Auditeur Juridique Global": ("AUDITEUR_GLOBAL", "all"),
 }
 
 if "api_client" not in st.session_state:
@@ -109,14 +111,15 @@ with st.sidebar:
         key="role_select"
     )
 
-    role_code, default_key, default_pillar = ROLES_MAP[selected_role_label]
+    role_code, default_pillar = ROLES_MAP[selected_role_label]
 
     api_key_input = st.text_input(
         "Clé d'API (X-API-Key) :",
-        value=default_key,
+        value="",
         type="password",
         key="api_key_input",
-        help="Clé transmise dans l'en-tête HTTP pour le contrôle d'accès RBAC."
+        placeholder="Saisissez la clé fournie par l'administrateur",
+        help="Clé transmise dans l'en-tête HTTP. Vos droits réels dépendent de cette clé, pas du profil choisi."
     )
     st.session_state.api_client.update_key(api_key_input)
 
@@ -145,11 +148,11 @@ with st.sidebar:
 
     similarity_threshold = st.slider(
         "Seuil d'abstention stricte :",
-        min_value=0.50,
+        min_value=0.30,
         max_value=0.90,
-        value=0.65,
+        value=0.45,
         step=0.05,
-        help="Si la pertinence est inférieure à ce seuil, le verdict est INDÉTERMINÉ (Zero-Hallucination)."
+        help="Similarité cosinus minimale. En dessous, le verdict est INDÉTERMINÉ (Zero-Hallucination)."
     )
 
     st.divider()

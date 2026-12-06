@@ -27,13 +27,18 @@ jobs:
           pip install -e .
           pip install pytest ruff mypy
 
-      - name: Analyse statique (Ruff)
+      - name: Analyse statique bloquante (Ruff - erreurs réelles)
+        # Syntaxe, noms indéfinis, imports et variables inutilisés : bloque le pipeline.
+        run: ruff check --select E9,F src/ api/ ui/ tests/
+
+      - name: Analyse de style (Ruff - informatif)
         continue-on-error: true
         run: ruff check src/ api/ ui/ tests/
 
-      - name: Vérification du typage (Mypy)
+      - name: Vérification du typage (Mypy - informatif)
+        # Non bloquant tant que la dette de typage existante n'est pas résorbée.
         continue-on-error: true
-        run: mypy src/ api/ ui/
+        run: mypy --explicit-package-bases --ignore-missing-imports src/ api/ ui/
 
       - name: Exécution de la suite de tests (Pytest)
         run: pytest -v
@@ -48,6 +53,12 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validation du fichier docker-compose.yml
+        # Clés factices propres à la CI : docker-compose exige désormais leur définition.
+        env:
+          API_KEY_ADMIN: ci-admin-${{ github.run_id }}-key-placeholder
+          API_KEY_SOCIAL: ci-social-${{ github.run_id }}-key-placeholder
+          API_KEY_NUMERIQUE: ci-numerique-${{ github.run_id }}-key-placeholder
+          API_KEY_GLOBAL: ci-global-${{ github.run_id }}-key-placeholder
         run: docker compose config --quiet
 
       - name: Configuration de Docker Buildx

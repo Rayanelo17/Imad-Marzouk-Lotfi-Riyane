@@ -17,12 +17,12 @@ import os
 import glob
 import tomllib
 import xml.etree.ElementTree as ET
-import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from fastapi.testclient import TestClient
 from api.main import app
+from src.config import settings
 
 client = TestClient(app)
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -96,7 +96,9 @@ def test_05_spring_boot_application_yaml_configuration():
 
     assert "8085" in content, "La gateway Spring Boot doit écouter sur le port 8085."
     assert "8000" in content, "La gateway doit pointer vers FastAPI sur le port 8000."
-    assert "lexi-admin-secret-key-2026" in content
+    # La clé n'est jamais écrite en dur : elle vient de l'environnement.
+    assert "${LEXIAUDIT_API_KEY}" in content
+    assert "lexi-admin-secret-key-2026" not in content
 
 
 def test_06_fastapi_supports_enterprise_gateway_payload():
@@ -121,7 +123,7 @@ def test_06_fastapi_supports_enterprise_gateway_payload():
         response = test_client.post(
             "/api/v1/predict",
             json=enterprise_payload,
-            headers={"X-API-Key": "lexi-admin-secret-key-2026"}
+            headers={"X-API-Key": settings.api_key_admin}
         )
         assert response.status_code == 200
         data = response.json()

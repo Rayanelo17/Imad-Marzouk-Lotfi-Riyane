@@ -25,6 +25,9 @@ env/
 # Java / Maven build
 interop-java/target/
 
+# Exports et artefacts générés (peuvent contenir le contenu de .env)
+LEXIAUDIT_PROJET_COMPLET.md
+
 # OS
 .DS_Store
 Thumbs.db

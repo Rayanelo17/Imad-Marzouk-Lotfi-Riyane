@@ -8,8 +8,10 @@ Standard académique : Typage statique strict (mypy ready), sérialisation JSON 
 """
 
 from enum import Enum
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict
 from pydantic import BaseModel, Field, ConfigDict
+
+from src.config import settings
 
 
 class VerdictEnum(str, Enum):
@@ -54,10 +56,10 @@ class AuditRequest(BaseModel):
     clauses: List[ClauseToAudit] = Field(..., min_length=1, description="Liste des clauses contractuelles à analyser")
     target_pillar: PillarEnum = Field(default=PillarEnum.ALL, description="Filtrage par pilier juridique")
     similarity_threshold: float = Field(
-        default=0.65,
+        default_factory=lambda: settings.default_similarity_threshold,
         ge=0.0,
         le=1.0,
-        description="Seuil minimal de similarité vectorielle pour la politique d'abstention"
+        description="Seuil minimal de similarité cosinus (0 à 1) pour la politique d'abstention"
     )
     language_hint: Optional[str] = Field(default="fr", description="Indice sur la langue principale ('fr' ou 'ar')")
 
@@ -117,7 +119,7 @@ class ChatRequest(BaseModel):
     message: str = Field(..., description="Message ou question de l'utilisateur")
     image_base64: Optional[str] = Field(default=None, description="Image encodée en base64 de la photo du contrat")
     target_pillar: PillarEnum = Field(default=PillarEnum.ALL, description="Filtrage par pilier légal")
-    similarity_threshold: float = Field(default=0.65, ge=0.0, le=1.0)
+    similarity_threshold: float = Field(default_factory=lambda: settings.default_similarity_threshold, ge=0.0, le=1.0)
 
 
 class ChatResponse(BaseModel):

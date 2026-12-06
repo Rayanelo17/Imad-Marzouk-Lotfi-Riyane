@@ -218,13 +218,18 @@ Le salarié s'engage à conserver le secret professionnel sur toutes les informa
     btnSend.disabled = true;
 
     try {
-      const apiKey = apiKeyInput.value.trim() || "lexi-admin-secret-key-2026";
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        thinkingBubble.remove();
+        appendAssistantMessage("🔐 **Clé d'API requise** : saisissez votre clé (X-API-Key) dans la barre latérale.");
+        return;
+      }
       
       const payload = {
         message: userText,
         image_base64: userImage,
         target_pillar: "all",
-        similarity_threshold: 0.65
+        similarity_threshold: 0.45
       };
 
       const resp = await fetch(`${API_V1_URL}/chat`, {

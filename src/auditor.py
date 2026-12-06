@@ -15,9 +15,10 @@ Règles :
 import sys
 import os
 import json
+import re
 import urllib.request
 import urllib.error
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8")
@@ -25,13 +26,27 @@ if sys.platform == "win32":
 from api.schemas import (
     VerdictEnum, SeverityEnum, PillarEnum, RiskLevelEnum,
     Finding, LegalReference, AuditSummary, AuditResponse, ClauseToAudit,
-    ChatRequest, ChatResponse
+    ChatResponse
 )
 from pipeline_module2_vector_store import LexiAuditVectorStore
 from src.legal_classifier import (
     LegalClauseClassifier, LegalReRanker, LegalTopicEnum,
-    SMIG_MENSUEL_NET_MIN, SMIG_MENSUEL_BRUT_MIN
+    SMIG_MENSUEL_NET_MIN, SMIG_MENSUEL_BRUT_MIN, SMIG_HORAIRE_MIN
 )
+
+
+def _normaliser_verdict(raw: Any) -> VerdictEnum:
+    """Convertit le verdict renvoyé par le LLM ou l'heuristique.
+
+    Toute valeur absente, ambiguë ou inattendue donne INDETERMINE : une réponse
+    incomplète du modèle ne doit jamais se transformer en verdict de non-conformité.
+    """
+    value = str(raw or "").strip().upper().replace("-", "_").replace(" ", "_")
+    if value == "CONFORME":
+        return VerdictEnum.CONFORME
+    if value in ("NON_CONFORME", "NONCONFORME"):
+        return VerdictEnum.NON_CONFORME
+    return VerdictEnum.INDETERMINE
 
 
 class LexiAuditEngine:
@@ -43,10 +58,12 @@ class LexiAuditEngine:
         master_json_path: str = "data/lexiaudit_master_legal_corpus.json",
         ollama_url: str = "http://localhost:11434",
         ollama_model: str = "mistral:latest",
-        ollama_timeout_seconds: int = 10
+        ollama_timeout_seconds: int = 10,
+        ollama_vision_model: str = "gemma3:4b"
     ):
         self.ollama_url = ollama_url
         self.ollama_model = ollama_model
+        self.ollama_vision_model = ollama_vision_model
         self.ollama_timeout_seconds = ollama_timeout_seconds
         self.vector_store = LexiAuditVectorStore(persist_directory=persist_directory)
         
@@ -76,8 +93,8 @@ class LexiAuditEngine:
                                         if not curr_t and src_t:
                                             target_content.setdefault(lang_key, {})["full_text"] = src_t
                                             target_content.setdefault(lang_key, {})["title"] = src_content.get(lang_key, {}).get("title", f"Article {r.get('article_no')}")
-                    except Exception as e:
-                        pass
+                    except (OSError, ValueError) as e:
+                        print(f"⚠️ Corpus auxiliaire ignoré ({aux_file}) : {e}")
 
             print(f"🏛️ LexiAuditEngine prêt : {len(self.laws_database)} articles indexés en mémoire avec textes bilingues intégraux.")
         else:
@@ -114,7 +131,7 @@ class LexiAuditEngine:
         self,
         clause: ClauseToAudit,
         target_pillar: PillarEnum = PillarEnum.ALL,
-        similarity_threshold: float = 0.65
+        similarity_threshold: float = 0.45
     ) -> Finding:
         """
         Analyse une clause contractuelle avec politique d'abstention stricte (Zero-Hallucination).
@@ -135,7 +152,8 @@ class LexiAuditEngine:
         results = LegalReRanker.rerank(
             clause_text=clause.text,
             candidate_articles=results,
-            laws_database=self.laws_database
+            laws_database=self.laws_database,
+            pillar_filter=pillar_filter
         )
 
         # 3. POLITIQUE D'ABSTENTION STRICTE (RAG GUARDRAIL)
@@ -192,7 +210,7 @@ class LexiAuditEngine:
             "Interdiction formelle d'inventer des lois ou des obligations hors du texte fourni.\n"
             "Tu dois impérativement répondre au format JSON avec les clés suivantes :\n"
             "{\n"
-            '  "verdict": "CONFORME" ou "NON_CONFORME",\n'
+            '  "verdict": "CONFORME", "NON_CONFORME" ou "INDETERMINE" (si l\'article fourni ne permet pas de conclure),\n'
             '  "severity": "CRITIQUE", "MAJEURE", ou "MINEURE",\n'
             '  "explanation": "Motivation juridique précise expliquant la non-conformité ou la conformité",\n'
             '  "recommendation": "Clause corrigée recommandée ou mention de maintien"\n'
@@ -215,19 +233,29 @@ class LexiAuditEngine:
         if not llm_analysis:
             llm_analysis = self._analyse_heuristique(clause.text, text_fr, is_pub_order, default_sev)
 
-        raw_verdict = str(llm_analysis.get("verdict", "NON_CONFORME")).upper()
-        verdict = VerdictEnum.CONFORME if "CONFORME" in raw_verdict and "NON" not in raw_verdict else VerdictEnum.NON_CONFORME
-        
+        verdict = _normaliser_verdict(llm_analysis.get("verdict"))
+
         raw_sev = str(llm_analysis.get("severity", "MAJEURE")).upper()
-        if "CRITIQUE" in raw_sev or is_pub_order and verdict == VerdictEnum.NON_CONFORME:
+        if verdict == VerdictEnum.INDETERMINE:
+            severity = SeverityEnum.INFO
+        elif "CRITIQUE" in raw_sev or (is_pub_order and verdict == VerdictEnum.NON_CONFORME):
             severity = SeverityEnum.CRITIQUE
         elif "MINEURE" in raw_sev:
             severity = SeverityEnum.MINEURE
         else:
             severity = SeverityEnum.MAJEURE
 
-        explanation = llm_analysis.get("explanation", f"Violation de l'article {legal_ref.article_no} ({legal_ref.law_name}).")
-        recommendation = llm_analysis.get("recommendation", f"Aligner la clause sur les dispositions de l'article {legal_ref.article_no}.")
+        if verdict == VerdictEnum.INDETERMINE:
+            default_expl = (
+                f"L'analyse n'a pas permis de conclure au regard de l'article {legal_ref.article_no} "
+                f"({legal_ref.law_name}). Aucun verdict n'est prononcé sans fondement."
+            )
+            default_reco = "Faire examiner cette clause par un juriste."
+        else:
+            default_expl = f"Analyse fondée sur l'article {legal_ref.article_no} ({legal_ref.law_name})."
+            default_reco = f"Aligner la clause sur les dispositions de l'article {legal_ref.article_no}."
+        explanation = llm_analysis.get("explanation") or default_expl
+        recommendation = llm_analysis.get("recommendation") or default_reco
 
         # Calcul des points de risque pour cette clause
         risk_points = self.calculer_points_clause(verdict, severity, top_match["pillar"], is_pub_order)
@@ -253,14 +281,20 @@ class LexiAuditEngine:
         # 1. RÈGLE MÉTIER : CONTRÔLE DU SMIG LÉGAL MAROCAIN (Article 356)
         if LegalTopicEnum.REMUNERATION_SMIG in topics and money:
             amt = money["amount"]
-            threshold = SMIG_MENSUEL_NET_MIN if money.get("is_net") else SMIG_MENSUEL_BRUT_MIN
+            if money.get("is_hourly"):
+                threshold, periode = SMIG_HORAIRE_MIN, "horaire"
+            elif money.get("is_net"):
+                threshold, periode = SMIG_MENSUEL_NET_MIN, "mensuelle nette"
+            else:
+                threshold, periode = SMIG_MENSUEL_BRUT_MIN, "mensuelle brute"
             if amt < threshold:
                 return {
                     "verdict": "NON_CONFORME",
                     "severity": "CRITIQUE",
                     "explanation": (
-                        f"La rémunération mensuelle stipulée ({int(amt)} {money['currency']}) est inférieure au SMIG légal "
-                        f"marocain en vigueur (~{int(SMIG_MENSUEL_NET_MIN)} MAD net / {SMIG_MENSUEL_BRUT_MIN:.2f} MAD brut). "
+                        f"La rémunération {periode} stipulée ({amt:,.2f} {money['currency']}) est inférieure au SMIG légal "
+                        f"marocain configuré ({threshold:,.2f} MAD ; {SMIG_HORAIRE_MIN:.2f} MAD/h, "
+                        f"soit {SMIG_MENSUEL_BRUT_MIN:,.2f} MAD brut par mois). "
                         f"L'article 356 de la loi n° 65-99 est d'ordre public impératif : toute rémunération inférieure au minimum légal est nulle de plein droit."
                     ),
                     "recommendation": "Revaloriser le montant du salaire contractuel à un niveau au moins égal au SMIG légal réglementaire."
@@ -309,7 +343,11 @@ class LexiAuditEngine:
             "inférieur au smig", "sans son consentement", "céder", "transférer sans",
             "sans autorisation"
         ]
-        est_infraction = any(m in c_lower for m in mots_infraction) or (is_pub_order and "sans" in c_lower)
+        # Recherche par expressions entières : "céder" ne doit pas correspondre à "procéder".
+        est_infraction = (
+            any(re.search(rf"(?<!\w){re.escape(m)}(?!\w)", c_lower) for m in mots_infraction)
+            or (is_pub_order and re.search(r"(?<!\w)sans(?!\w)", c_lower) is not None)
+        )
 
         if est_infraction:
             return {
@@ -318,11 +356,15 @@ class LexiAuditEngine:
                 "explanation": "La stipulation contractuelle déroge de façon illicite aux dispositions légales d'ordre public protectrices.",
                 "recommendation": "Supprimer la clause dérogatoire et se conformer expressément au texte officiel du législateur marocain."
             }
+        # Aucune règle ne s'applique : sans LLM, on ne peut pas affirmer la conformité.
         return {
-            "verdict": "CONFORME",
-            "severity": "MINEURE",
-            "explanation": "La stipulation respecte le cadre légal marocain applicable.",
-            "recommendation": "Clause jugée conforme à l'état actuel de la réglementation."
+            "verdict": "INDETERMINE",
+            "severity": "INFO",
+            "explanation": (
+                "Le modèle de langage local est indisponible et aucune règle métier déterministe ne couvre cette clause. "
+                "LexiAudit s'abstient plutôt que d'affirmer une conformité non vérifiée."
+            ),
+            "recommendation": "Relancer l'audit avec Ollama actif ou faire examiner la clause par un juriste."
         }
 
     @staticmethod
@@ -359,7 +401,7 @@ class LexiAuditEngine:
         document_title: str,
         clauses: List[ClauseToAudit],
         target_pillar: PillarEnum = PillarEnum.ALL,
-        similarity_threshold: float = 0.65
+        similarity_threshold: float = 0.45
     ) -> AuditResponse:
         """
         Orchestration complète de l'audit contractuel et calcul du score de conformité global (0-100).
@@ -426,7 +468,7 @@ class LexiAuditEngine:
 
         url = f"{self.ollama_url}/api/generate"
         payload = {
-            "model": "gemma3:4b",  # Modèle multimodal avec vision locale
+            "model": self.ollama_vision_model,  # Modèle multimodal configuré (OLLAMA_VISION_MODEL)
             "prompt": (
                 "Tu es un scanner OCR juridique haute fidélité. Transcris intégralement tout le texte des clauses "
                 "contractuelles visibles sur cette photo de document juridique. "
@@ -451,7 +493,7 @@ class LexiAuditEngine:
         message: str,
         image_base64: Optional[str] = None,
         target_pillar: PillarEnum = PillarEnum.ALL,
-        similarity_threshold: float = 0.65
+        similarity_threshold: float = 0.45
     ) -> ChatResponse:
         """Traite une requête conversationnelle ou une analyse photo de contrat."""
         extracted_text = ""
@@ -567,7 +609,6 @@ class LexiAuditEngine:
             law_rec = self.laws_database.get(cid, {})
             text_fr = law_rec.get("content", {}).get("fr", {}).get("full_text", top.get("document_text", ""))
             title_fr = law_rec.get("content", {}).get("fr", {}).get("title", f"Article {top.get('article_no')}")
-            title_ar = law_rec.get("content", {}).get("ar", {}).get("title", f"المادة {top.get('article_no')}")
             text_ar = law_rec.get("content", {}).get("ar", {}).get("full_text", "")
 
             reply = (
