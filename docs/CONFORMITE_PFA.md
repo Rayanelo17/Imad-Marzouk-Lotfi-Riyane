@@ -22,7 +22,7 @@ Légende : ✅ conforme · ⚠️ partiel ou à faire par l'équipe · ❌ absen
 | S2 MVP mesuré | 10 | ✅ | Évaluation reproductible (`dvc repro`) |
 | S3 Déployé, évalué, soutenu | 10 | ⚠️ | Pile Docker démarrée et vérifiée (smoke test 9/9) ; soutenance à préparer |
 | Soutenance (démo conteneurisée) | 20 | ⚠️ | `scripts/smoke_test.py` passe (9/9) ; démo à répéter, idéalement sur une autre machine |
-| Compte rendu (6 pages max) | 15 | ⚠️ | `Compte_rendu_LexiAudit_Maroc.pdf` à mettre à jour avec les résultats |
+| Compte rendu (6 pages max) | 15 | ✅ | `Compte_rendu_LexiAudit_Maroc.pdf` (6 pages, source `docs/compte_rendu/compte_rendu.html`) |
 
 ## 2. TP5 : MLflow, DVC, MLOps
 
@@ -37,7 +37,7 @@ Légende : ✅ conforme · ⚠️ partiel ou à faire par l'équipe · ❌ absen
 | Service qui charge le champion | ✅ | `MODEL_PATH`, `predict.py --registre` |
 | Tests automatisés | ✅ | `tests/test_mlops_pipeline.py` |
 | Réponses aux questions | ✅ | `REPONSES.md` |
-| Captures `mlflow ui` | ⚠️ | à faire (`mlflow ui --backend-store-uri sqlite:///mlflow.db`) |
+| Captures `mlflow ui` | ✅ | `docs/captures/` : essais, F1 par seuil, comparaison, registre `champion` |
 
 ## 3. TP6 : conteneurisation
 
@@ -58,9 +58,9 @@ Légende : ✅ conforme · ⚠️ partiel ou à faire par l'équipe · ❌ absen
 ## 4. Reste à faire par l'équipe
 
 1. Imad ajoute au moins un commit, par exemple 20 à 30 clauses de test rédigées sans regarder les règles, pour
-   une mesure indépendante. La PR #2 a été fusionnée sans sa relecture.
-2. Déplacer le tag `tp6` sur le dernier commit (`git tag -f -a tp6` puis `git push -f origin refs/tags/tp6`).
-3. Captures de `mlflow ui` (comparaison des essais, registre) dans `docs/captures/`.
-4. Mettre à jour le compte rendu PDF (6 pages maximum) avec les résultats et les limites.
+   une mesure indépendante. Les PR #1 et #2 ont été fusionnées sans sa relecture.
+2. Relire le compte rendu, en particulier la section 9 (rôles et contributions), et l'ajuster si besoin.
+3. Déplacer le tag `tp6` sur le dernier commit (`git tag -f -a tp6` puis `git push -f origin refs/tags/tp6`).
+4. Ajouter dans l'interface la mention « pré-audit, à faire valider par un juriste » (risque listé en section 8 du compte rendu).
 5. Répéter la démo de soutenance (20 minutes, démo conteneurisée en direct).
 6. Régénérer les clés d'API de `.env` avant la démo.

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LexiAudit Maroc – Compte rendu de projet</title>
+<style>
+  @page { size: A4; margin: 15mm 16mm 15mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 9.6pt; line-height: 1.36; color: #1b1f24; margin: 0; }
+  h1 { font-size: 17pt; margin: 0 0 2px; color: #0b3d5c; }
+  h2 { font-size: 11.6pt; color: #0b3d5c; margin: 11px 0 4px; padding-bottom: 2px; border-bottom: 1.2px solid #0b3d5c; break-after: avoid; }
+  h3 { font-size: 10pt; margin: 7px 0 2px; color: #22313f; break-after: avoid; }
+  p { margin: 0 0 5px; text-align: justify; }
+  ul, ol { margin: 0 0 5px; padding-left: 17px; }
+  li { margin-bottom: 1px; }
+  table { border-collapse: collapse; width: 100%; margin: 3px 0 7px; font-size: 8.7pt; break-inside: avoid; }
+  th, td { border: 1px solid #c9d1d9; padding: 2.5px 5px; text-align: left; vertical-align: top; }
+  th { background: #e8eef4; font-weight: 600; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.4pt; background: #f2f4f7; padding: 0 2px; border-radius: 2px; }
+  pre { font-family: Consolas, monospace; font-size: 8pt; background: #f6f8fa; border: 1px solid #d8dee4; padding: 5px 7px; margin: 3px 0 7px; white-space: pre-wrap; break-inside: avoid; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #0b3d5c; padding-bottom: 6px; margin-bottom: 7px; }
+  .sub { font-size: 10.5pt; color: #3d4b59; }
+  .meta { font-size: 8.6pt; text-align: right; color: #3d4b59; line-height: 1.45; }
+  .resume { background: #f3f7fb; border-left: 3px solid #0b3d5c; padding: 6px 9px; margin: 6px 0 4px; }
+  .resume p { margin: 0 0 3px; }
+  figure { margin: 4px 0 8px; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid #d0d7de; }
+  figcaption { font-size: 8.2pt; color: #4a5866; margin-top: 2px; }
+  .two figure img { max-width: 78%; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  .ko { color: #b42318; font-weight: 600; }
+  .small { font-size: 8.4pt; color: #4a5866; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="head">
+  <div>
+    <div class="sub">Développement et déploiement d'applications intelligentes · Compte rendu de projet</div>
+    <h1>LexiAudit Maroc</h1>
+    <div class="sub">Pré-audit de conformité de clauses contractuelles au droit marocain (FR / AR)</div>
+  </div>
+  <div class="meta">
+    Imad Marzouk · Riyane Abdelkader Lotfi<br>
+    EMSI 5 · Enseignant : A. Larhlimi<br>
+    Dépôt : github.com/Rayanelo17/Imad-Marzouk-Lotfi-Riyane<br>
+    Version rendue : v2.0 · 6 décembre 2026
+  </div>
+</div>
+
+<div class="resume">
+<p><b>Résumé.</b> Les TPE et PME marocaines signent souvent leurs contrats de travail sans relecture juridique, et les
+assistants d'IA généralistes confondent fréquemment droit français et droit marocain. LexiAudit Maroc reçoit une ou
+plusieurs clauses, retrouve l'article applicable dans un corpus officiel de 1 896 articles (Code du travail, loi 09-08,
+Dahir des obligations et contrats), puis rend un verdict <b>CONFORME</b>, <b>NON_CONFORME</b> ou <b>INDETERMINE</b>
+motivé par l'article cité. Quand aucun texte ne correspond avec assez de certitude, il s'abstient au lieu d'inventer.</p>
+<p>Le moteur combine une recherche vectorielle multilingue (ChromaDB), un re-classement juridique et des règles chiffrées
+écrites en code ; il est exposé par une API FastAPI et une interface Streamlit, conteneurisées avec Docker, et suivi
+avec DVC et MLflow. Sur le jeu de test annoté (34 clauses), il obtient un <b>F1 macro de 0,96</b>, une exactitude de
+97 % et <b>aucune clause illégale déclarée conforme</b>.</p>
+<p class="small">Mots-clés : LegalTech, RAG, droit du travail marocain, loi 09-08, FastAPI, DVC, MLflow, Docker.</p>
+</div>
+
+<h2>1. Introduction</h2>
+<p><b>Contexte.</b> Faire relire chaque contrat par un avocat coûte cher et prend plusieurs jours. Les erreurs courantes
+(période d'essai trop longue, salaire sous le SMIG, durée du travail ou congés sous le minimum légal, traitement de données
+sans consentement) exposent l'employeur à des litiges ou à une sanction de la CNDP.</p>
+<p><b>Objectif.</b> Permettre à un responsable RH de soumettre les clauses d'un contrat et d'obtenir en quelques secondes
+les clauses non conformes, chacune justifiée par l'article de loi marocain applicable, avec une recommandation de
+correction. <b>Utilisateurs :</b> responsables RH et gérants de TPE/PME, juristes d'entreprise qui veulent un pré-audit
+avant leur propre relecture. <b>Scénario :</b> l'utilisateur colle les clauses dans l'interface (une par paragraphe),
+choisit éventuellement un pilier juridique, lance l'audit, puis lit le score global et le détail par clause.</p>
+
+<h2>2. Cahier des charges</h2>
+<table>
+<tr><th style="width:5%">N°</th><th>Fonctionnalité</th><th style="width:30%">État à la livraison</th></tr>
+<tr><td>F1</td><td>Audit d'une ou plusieurs clauses : verdict, gravité, article cité (FR et AR), explication, recommandation</td><td class="ok">Livrée, testée (API + UI)</td></tr>
+<tr><td>F2</td><td>Politique d'abstention : INDETERMINE si le score de similarité est sous le seuil ou si le texte est hors sujet</td><td class="ok">Livrée, mesurée (100 % des hors-sujet)</td></tr>
+<tr><td>F3</td><td>Rapport de risque : score global sur 100, niveau VERT / ORANGE / ROUGE, pénalités par pilier</td><td class="ok">Livrée</td></tr>
+<tr><td>F4</td><td>Exploitation : RBAC par clé d'API (4 rôles), <code>/health</code>, <code>/metrics</code>, journaux JSON</td><td class="ok">Livrée</td></tr>
+</table>
+<p><b>Hors périmètre.</b> Lecture automatique de PDF scannés (l'interface affiche le fichier joint mais n'en extrait pas le
+texte), conventions collectives et textes sectoriels, conseil juridique engageant la responsabilité.
+<b>Écarts avec la semaine 1.</b> Le dossier de lancement prévoyait GPT-4o-mini via LangChain. Nous l'avons remplacé par un
+modèle d'embedding local (<code>paraphrase-multilingual-MiniLM-L12-v2</code>) et des règles chiffrées déterministes, avec
+un LLM local (Ollama) facultatif : aucun contrat ne quitte la machine, l'évaluation est reproductible et la CI n'a besoin
+d'aucune clé. L'arabe, retiré au cadrage, a été réintroduit (corpus bilingue, 8 clauses arabes évaluées).</p>
+
+<h2>3. Données</h2>
+<table>
+<tr><th style="width:17%">Élément</th><th>Description</th></tr>
+<tr><td>Source</td><td>Textes officiels du portail Adala (ministère de la Justice) : Code du travail (loi 65-99), loi 09-08, D.O.C. Textes législatifs non protégés par le droit d'auteur.</td></tr>
+<tr><td>Volume</td><td>1 896 articles : 589 droit social, 67 droit numérique, 1 240 droit civil. Un article = un morceau indexé (unité citée).</td></tr>
+<tr><td>Format</td><td>JSON par article : <code>canonical_id</code> (ex. <code>MAR-SOC-L65-99-ART-014</code>), pilier, loi, numéro, contenu FR/AR, ordre public, gravité par défaut, thèmes.</td></tr>
+<tr><td>Versionnement</td><td>PDF bruts (<code>data/raw/</code>) et index vectoriel suivis par DVC (remote <code>monstockage</code>), hors de Git.</td></tr>
+<tr><td>Jeu d'évaluation</td><td><code>data/eval/clauses_eval.csv</code> : 68 clauses rédigées par l'équipe avec verdict et articles attendus ; 32 non conformes, 23 conformes, 13 abstentions attendues (hors sujet, pièges) ; 60 FR, 8 AR ; 34 <i>dev</i> (réglages) et 34 <i>test</i> (score final).</td></tr>
+<tr><td>Données personnelles</td><td>Aucune : corpus public et clauses fictives.</td></tr>
+</table>
+
+<h2>4. Architecture</h2>
+<figure>
+<svg viewBox="0 0 760 196" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:62mm">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5866"/></marker></defs>
+  <g font-size="11" fill="#1b1f24">
+    <rect x="6" y="20" width="108" height="34" rx="5" fill="#e8eef4" stroke="#0b3d5c"/><text x="60" y="41" text-anchor="middle">UI Streamlit :8501</text>
+    <rect x="6" y="66" width="108" height="34" rx="5" fill="#e8eef4" stroke="#0b3d5c"/><text x="60" y="87" text-anchor="middle">Client web / Java</text>
+    <rect x="140" y="20" width="608" height="96" rx="7" fill="#fbfcfd" stroke="#0b3d5c" stroke-dasharray="4 3"/>
+    <text x="150" y="35" font-size="10" fill="#0b3d5c">API FastAPI :8000 · conteneur non-root</text>
+    <rect x="150" y="46" width="78" height="40" rx="5" fill="#fff" stroke="#4a5866"/><text x="189" y="63" text-anchor="middle">RBAC</text><text x="189" y="77" text-anchor="middle" font-size="9">X-API-Key</text>
+    <rect x="246" y="46" width="96" height="40" rx="5" fill="#fff" stroke="#4a5866"/><text x="294" y="63" text-anchor="middle">Recherche</text><text x="294" y="77" text-anchor="middle" font-size="9">vectorielle top_k=10</text>
+    <rect x="360" y="46" width="86" height="40" rx="5" fill="#fff" stroke="#4a5866"/><text x="403" y="63" text-anchor="middle">Re-ranker</text><text x="403" y="77" text-anchor="middle" font-size="9">juridique</text>
+    <rect x="464" y="46" width="78" height="40" rx="5" fill="#fff4e5" stroke="#b26b00"/><text x="503" y="63" text-anchor="middle">score ≥ 0,45 ?</text><text x="503" y="77" text-anchor="middle" font-size="9">sinon INDETERMINE</text>
+    <rect x="560" y="46" width="88" height="40" rx="5" fill="#fff" stroke="#4a5866"/><text x="604" y="63" text-anchor="middle">Règles</text><text x="604" y="77" text-anchor="middle" font-size="9">chiffrées</text>
+    <rect x="664" y="46" width="76" height="40" rx="5" fill="#fff" stroke="#4a5866" stroke-dasharray="3 2"/><text x="702" y="63" text-anchor="middle">LLM local</text><text x="702" y="77" text-anchor="middle" font-size="9">facultatif</text>
+    <path d="M114,37 L150,60" stroke="#4a5866" marker-end="url(#a)" fill="none"/><path d="M114,83 L150,72" stroke="#4a5866" marker-end="url(#a)" fill="none"/>
+    <path d="M228,66 L244,66" stroke="#4a5866" marker-end="url(#a)"/><path d="M342,66 L358,66" stroke="#4a5866" marker-end="url(#a)"/>
+    <path d="M446,66 L462,66" stroke="#4a5866" marker-end="url(#a)"/><path d="M542,66 L558,66" stroke="#4a5866" marker-end="url(#a)"/><path d="M648,66 L662,66" stroke="#4a5866" marker-end="url(#a)"/>
+    <rect x="236" y="136" width="116" height="40" rx="5" fill="#eef6ee" stroke="#1a7f37"/><text x="294" y="153" text-anchor="middle">chroma_db</text><text x="294" y="167" text-anchor="middle" font-size="9">volume, sortie DVC</text>
+    <rect x="400" y="136" width="150" height="40" rx="5" fill="#eef6ee" stroke="#1a7f37"/><text x="475" y="153" text-anchor="middle">/models/champion.json</text><text x="475" y="167" text-anchor="middle" font-size="9">volume :ro (MODEL_PATH)</text>
+    <rect x="590" y="136" width="158" height="40" rx="5" fill="#f3eefb" stroke="#6f42c1"/><text x="669" y="153" text-anchor="middle">Registre MLflow</text><text x="669" y="167" text-anchor="middle" font-size="9">lexiaudit-rag@champion</text>
+    <path d="M294,134 L294,88" stroke="#1a7f37" marker-end="url(#a)"/><path d="M475,134 L490,88" stroke="#1a7f37" marker-end="url(#a)"/>
+    <path d="M588,156 L552,156" stroke="#6f42c1" marker-end="url(#a)"/>
+  </g>
+</svg>
+<figcaption>Figure 1 – Parcours d'une requête et artefacts servis (index vectoriel et configuration champion montés en volume).</figcaption>
+</figure>
+<table>
+<tr><th style="width:15%">Composant</th><th style="width:24%">Choix</th><th style="width:15%">Alternative écartée</th><th>Justification</th></tr>
+<tr><td>Embeddings</td><td>MiniLM-L12 multilingue (local)</td><td>OpenAI embeddings</td><td>Français et arabe dans le même espace ; gratuit, hors ligne, données qui restent sur la machine.</td></tr>
+<tr><td>Base vectorielle</td><td>ChromaDB (cosinus)</td><td>FAISS</td><td>Métadonnées stockées avec les vecteurs, filtrage par pilier sans code supplémentaire.</td></tr>
+<tr><td>Décision</td><td>Règles chiffrées + seuil d'abstention</td><td>LLM seul</td><td>Verdicts reproductibles et vérifiables sur les plafonds légaux ; pas d'article inventé.</td></tr>
+<tr><td>API / UI</td><td>FastAPI / Streamlit</td><td>Flask / React</td><td>Validation Pydantic et OpenAPI natives ; interface écrite en Python.</td></tr>
+<tr><td>MLOps</td><td>DVC + MLflow (SQLite)</td><td>Suivi manuel</td><td>Données, essais et configuration promue versionnés et comparables (TP5).</td></tr>
+</table>
+<p><b>Parcours d'une requête.</b> L'interface envoie les clauses à <code>POST /api/v1/predict</code> avec la clé d'API.
+Pour chaque clause, le moteur interroge ChromaDB (10 articles), re-classe les candidats selon le thème détecté (essai,
+salaire, durée du travail, repos, congés, âge, données personnelles…), puis s'abstient si le meilleur score est sous
+0,45. Sinon, les règles chiffrées comparent les valeurs de la clause aux seuils légaux et produisent le verdict, la
+gravité, l'explication et la recommandation ; l'article cité vient toujours de la base, jamais d'un texte généré.</p>
+
+<h2>5. Implémentation</h2>
+<table>
+<tr><th style="width:18%">Dossier</th><th>Contenu</th></tr>
+<tr><td><code>src/</code></td><td><code>auditor.py</code> (moteur), <code>legal_classifier.py</code> (re-ranker), <code>legal_rules.py</code> (règles), configuration, monitoring</td></tr>
+<tr><td><code>api/</code>, <code>ui/</code></td><td>API versionnée <code>/api/v1</code>, schémas Pydantic, authentification ; interface Streamlit et client HTTP séparé</td></tr>
+<tr><td><code>scripts/</code></td><td><code>build_index</code>, <code>evaluate</code>, <code>promote</code>, <code>predict</code>, <code>quality_gate</code>, <code>smoke_test</code></td></tr>
+<tr><td><code>etapes/</code>, <code>docs/</code></td><td>Dockerfile v1 et v2 du TP6 ; rapport TP6, tableau de conformité, captures MLflow</td></tr>
+</table>
+<table>
+<tr><th style="width:9%">Méthode</th><th style="width:22%">Route</th><th>Rôle</th></tr>
+<tr><td>POST</td><td><code>/api/v1/predict</code> (alias <code>/audit</code>)</td><td>Reçoit les clauses, renvoie verdicts, articles, score global et niveau de risque</td></tr>
+<tr><td>GET</td><td><code>/api/v1/health</code></td><td>État du service, index chargé, configuration champion servie (version, seuil, top_k)</td></tr>
+<tr><td>GET</td><td><code>/api/v1/metrics</code>, <code>/api/v1/me</code></td><td>Métriques d'exploitation (clé ADMIN ou AUDITEUR) ; profil et habilitations de la clé</td></tr>
+</table>
+<p><b>Extrait significatif</b> (<code>src/legal_rules.py</code>) : la période d'essai d'un CDI est vérifiée en code, et non
+laissée à l'appréciation d'un modèle.</p>
+<pre>_ESSAI_MAX_JOURS = {"cadre": 90, "employé": 45, "ouvrier": 15}      # article 14, loi 65-99
+
+def regle_periode_essai(texte: str) -&gt; Optional[Verdict]:
+    ...  # détection du sujet (FR/AR), de la catégorie, du renouvellement et de la durée en jours
+    limite = _ESSAI_MAX_JOURS[categorie]
+    if jours &gt; limite:
+        return _resultat("NON_CONFORME", 14,
+            f"La période d'essai stipulée (environ {jours:.0f} jours) dépasse le maximum légal pour un "
+            f"{categorie} ({limite} jours) fixé par l'article 14 du Code du travail.",
+            f"Ramener la période d'essai à {limite} jours au plus.")
+    return _resultat("CONFORME", 14, ...)</pre>
+<p class="small">Extrait abrégé (les « ... » remplacent l'extraction des valeurs) ; le module couvre aussi les articles 143 (âge minimum), 184
+(durée du travail), 205 (repos hebdomadaire), 231 (congé annuel), 356 (SMIG) et les articles 4, 7, 9 et 23 de la loi 09-08.</p>
+
+<h2>6. Qualité logicielle et déploiement</h2>
+<p><b>Tests et typage.</b> 136 tests pytest (unitaires, API, règles juridiques, pipeline MLOps, conformité Docker),
+couverture de 75 % ; ruff sans erreur ; mypy sans erreur et bloquant en CI. <b>Intégration continue</b> (GitHub Actions, à
+chaque push et pull request) : installation des dépendances figées, ruff, mypy, reconstruction de l'index, tests avec
+couverture, évaluation du jeu annoté et <b>porte de qualité</b> (échec si F1 macro dev &lt; 0,70 ou si une clause illégale
+est déclarée conforme), validation de <code>docker-compose.yml</code> et construction de l'image.</p>
+<p><b>Conteneurisation (TP6).</b> Image en deux étapes (<code>python:3.12.9-slim</code>, builder puis runtime),
+utilisateur non-root (uid 1000), <code>HEALTHCHECK</code>, modèle d'embedding préchargé pour démarrer sans Internet.
+Compose lance <code>api</code> puis <code>ui</code> quand l'API est saine ; l'index et la configuration champion sont
+montés en volume (<code>./models:/models:ro</code>) ; le service <code>mlflow</code> est sous le profil
+<code>tracking</code>. Démarrage : <code>docker compose up --build --wait</code> (pile saine en 29 s) ; le test de
+réception <code>scripts/smoke_test.py</code> passe <b>9/9</b>.</p>
+<table>
+<tr><th>Mesure (poste Windows 11, Docker Desktop)</th><th class="n">v1 naïve</th><th class="n">v2 ordre des couches</th><th class="n">v3 deux étapes</th></tr>
+<tr><td>Reconstruction après modification de <code>api/main.py</code></td><td class="n">736 s</td><td class="n">14 s</td><td class="n">3 s</td></tr>
+<tr><td>Taille de l'image</td><td class="n">4,07 Go</td><td class="n">3,07 Go</td><td class="n">3,96 Go</td></tr>
+</table>
+<p class="small">La v1 copie le code avant <code>pip install</code> : tout changement relance l'installation. La v3 embarque le
+modèle d'embedding (480 Mo), d'où sa taille ; le contexte de construction passe de plus de 2,2 Go à 25 Mo grâce à
+<code>.dockerignore</code>.</p>
+<p><b>Suivi des expériences et des données (TP5).</b> Le projet n'entraîne pas de poids : ce qui est versionné, comparé et
+promu est la <b>configuration du moteur RAG</b> (seuil d'abstention, <code>top_k</code>, usage du LLM, modèle d'embedding).
+DVC décrit le pipeline <code>index → evaluate</code> (<code>dvc.yaml</code>, <code>params.yaml</code>,
+<code>dvc.lock</code>) ; chaque évaluation crée un run MLflow (paramètres, métriques, prédictions, modèle pyfunc).
+<code>scripts/promote.py</code> enregistre la meilleure configuration dans le registre <code>lexiaudit-rag</code> sous
+l'alias <code>champion</code>, ou la refuse (code de sortie 1) sous le seuil <code>promote.min_f1</code>. L'API lit la
+configuration promue via <code>MODEL_PATH</code>.</p>
+<div class="two">
+<figure><img src="../captures/mlflow_graphiques_f1.png" alt="F1 macro par essai"><figcaption>Figure 2 – F1 macro (ensemble, dev, test) des 4 seuils essayés.</figcaption></figure>
+<figure><img src="../captures/mlflow_registre.png" alt="Registre MLflow"><figcaption>Figure 3 – Registre : version 1 promue avec l'alias <code>champion</code>.</figcaption></figure>
+</div>
+
+<h2>7. Évaluation</h2>
+<p><b>Protocole.</b> <code>scripts/evaluate.py</code> audite chaque clause du jeu annoté en mode déterministe (sans LLM)
+et compare verdict et article obtenus aux attendus. Les réglages sont choisis sur <i>dev</i> ; le score retenu est celui de
+<i>test</i>. Mesures du 6 décembre 2026, code de la branche <code>main</code>, 4,8 s pour les 68 clauses sur CPU.</p>
+<table>
+<tr><th>Indicateur (jeu test, 34 clauses)</th><th class="n">Cible</th><th class="n">Résultat</th><th class="n">Atteint</th></tr>
+<tr><td>F1 macro sur les trois verdicts</td><td class="n">≥ 0,70</td><td class="n">0,960</td><td class="n ok">oui</td></tr>
+<tr><td>Exactitude</td><td class="n">—</td><td class="n">97,1 %</td><td class="n">—</td></tr>
+<tr><td>Clauses illégales déclarées conformes (erreur grave)</td><td class="n">0</td><td class="n">0</td><td class="n ok">oui</td></tr>
+<tr><td>Rappel@5 de l'article attendu</td><td class="n">≥ 85 %</td><td class="n">100 %</td><td class="n ok">oui</td></tr>
+<tr><td>Article exact cité (clauses avec article attendu)</td><td class="n">≥ 85 %</td><td class="n">92,3 %</td><td class="n ok">oui</td></tr>
+<tr><td>Abstention sur les textes hors sujet</td><td class="n">100 %</td><td class="n">100 %</td><td class="n ok">oui</td></tr>
+</table>
+<table>
+<tr><th>Seuil d'abstention (essais DVC / MLflow)</th><th class="n">0,35</th><th class="n">0,45 (champion)</th><th class="n">0,55</th><th class="n">0,75</th></tr>
+<tr><td>F1 macro dev / test</td><td class="n">1,000 / 0,960</td><td class="n">1,000 / 0,960</td><td class="n">1,000 / 0,960</td><td class="n">1,000 / 0,931</td></tr>
+<tr><td>Taux d'INDETERMINE (68 clauses)</td><td class="n">20,6 %</td><td class="n">20,6 %</td><td class="n">20,6 %</td><td class="n">22,1 %</td></tr>
+</table>
+<p><b>Analyse des erreurs.</b> Une seule erreur de verdict sur le jeu test : <b>E064</b>, clause arabe de période d'essai
+conforme, rendue INDETERMINE. L'article 14 est bien retrouvé, mais la règle ne reconnaît pas la catégorie du salarié car
+la morphologie arabe (préfixes comme « لل ») n'est pas analysée : l'erreur est prudente (abstention), pas dangereuse.
+Deux erreurs de base légale avec un verdict correct : <b>E036</b> (heures supplémentaires) cite l'article 202 au lieu du
+201, article voisin du même chapitre ; <b>E042</b> (licenciement) cite l'article 10 au lieu des articles 37 ou 62, avec un
+score plus faible (0,73). Entre 0,35 et 0,55, le seuil ne change rien car les clauses juridiques obtiennent des scores
+≥ 0,93 et les textes hors sujet ≤ 0,37 ; à 0,75, E042 bascule en INDETERMINE. Le seuil 0,45 a été promu.</p>
+
+<h2>8. Sécurité, risques et éthique</h2>
+<table>
+<tr><th style="width:27%">Risque</th><th>Parade mise en place</th><th style="width:11%">Testée</th></tr>
+<tr><td>Article de loi inventé</td><td>Article toujours tiré de la base ; seuil d'abstention ; règles déterministes ; LLM facultatif et désactivé dans la configuration champion</td><td class="ok">oui (éval.)</td></tr>
+<tr><td>Clause illégale déclarée conforme</td><td>Porte de qualité en CI : échec si une seule erreur grave</td><td class="ok">oui (CI)</td></tr>
+<tr><td>Accès non autorisé à l'API</td><td>RBAC par clé (4 rôles) ; en production, refus de démarrer sans 4 clés distinctes d'au moins 24 caractères ; CORS sans « * »</td><td class="ok">oui (tests)</td></tr>
+<tr><td>Fuite de secrets</td><td><code>.env</code> hors de Git et de l'image (<code>.dockerignore</code>) ; clés fournies à l'exécution par <code>env_file</code></td><td class="ok">oui (smoke 9/9)</td></tr>
+<tr><td>Fuite d'un contrat confidentiel</td><td>Traitement entièrement local (embeddings et LLM locaux) ; aucun appel à un service externe</td><td>par conception</td></tr>
+<tr><td>Pré-audit pris pour un avis juridique</td><td>Abstention (INDETERMINE) plutôt qu'un verdict incertain ; limites rappelées dans le README. Mention « pré-audit » à ajouter dans l'interface</td><td class="ko">non</td></tr>
+</table>
+<p><b>Limites et usages à éviter.</b> L'outil ne remplace pas un juriste et ne doit pas servir seul à décider d'une signature
+ou d'un licenciement. Les règles chiffrées ne couvrent que les sujets cités en section 5 ; ailleurs, sans LLM, la réponse
+est INDETERMINE. Les montants du SMIG sont configurables et doivent être vérifiés au Bulletin officiel.</p>
+
+<h2>9. Gestion de projet</h2>
+<table>
+<tr><th style="width:10%">Période</th><th>Jalon</th><th style="width:30%">Réalisé</th></tr>
+<tr><td>Oct. 2026</td><td>Fiche de cadrage, dossier de lancement, corpus juridique JSON</td><td class="ok">oui</td></tr>
+<tr><td>Nov. 2026</td><td>Moteur RAG, API, interface, passerelle Java, Docker et CI de base</td><td class="ok">oui (dépôt publié le 30/11)</td></tr>
+<tr><td>Début déc.</td><td>Sécurité (RBAC, secrets), abstention, jeu annoté, règles chiffrées</td><td class="ok">oui (PR #1 et #2)</td></tr>
+<tr><td>6 déc. 2026</td><td>DVC + MLflow (TP5), image deux étapes et test de réception (TP6), rapport</td><td class="ok">oui ; soutenance à venir</td></tr>
+</table>
+<p><b>Rôles prévus au cadrage.</b> Imad Marzouk : corpus juridique, chaîne d'audit, évaluation, CI. Riyane Abdelkader Lotfi :
+extraction, API, interface, Docker. L'historique Git du dépôt regroupe les commits publiés depuis le compte Rayanelo17.</p>
+<p><b>Difficultés rencontrées.</b> (1) Sans jeu annoté, la qualité n'était pas mesurable : écriture de 68 clauses avec
+verdict et article attendus, de règles chiffrées (dont des mots-clés arabes d'infraction) et d'une porte de qualité qui
+interdit toute erreur grave. (2) <code>dvc exp run</code> restaure
+l'espace de travail : des fichiers modifiés pendant une expérience ont été écrasés ; règle adoptée : ne rien modifier
+pendant les expériences. (3) Docker depuis Git Bash : <code>docker-credential-desktop</code> introuvable dans le
+<code>PATH</code>, corrigé en ajoutant le dossier des binaires de Docker Desktop. (4) Le cache de construction a été purgé
+entre deux mesures : la mesure de la v3 a été refaite.</p>
+
+<h2>10. Conclusion et perspectives</h2>
+<p><b>Bilan.</b> L'objectif est atteint sur le périmètre couvert : une clause est auditée en moins d'une seconde, avec
+l'article cité, un F1 macro de 0,96 sur le jeu test et aucune clause illégale déclarée conforme. Le système est
+reproductible (<code>dvc repro</code>), suivi (MLflow), testé (136 tests, CI bloquante) et se déploie en une commande.</p>
+<p><b>Limites.</b> Le score est optimiste : les règles et le jeu d'évaluation ont été écrits par la même équipe. Le mode
+avec LLM n'est pas évalué. L'arabe est moins bien traité (87,5 % d'exactitude contre 100 % en français). Les fichiers
+scannés ne sont pas lus.</p>
+<p><b>Perspectives, par priorité :</b> (1) un jeu de test rédigé à l'aveugle par une personne extérieure aux règles, pour
+une mesure indépendante ; (2) une analyse morphologique de l'arabe (racines, préfixes) ; (3) l'extraction du texte des
+PDF et images (OCR) ; (4) l'évaluation du mode LLM local sur le même jeu, comparée dans MLflow.</p>
+
+<h2>Références et déclaration d'usage de l'IA</h2>
+<ul class="small">
+<li>Ministère de la Justice (portail Adala). Loi n° 65-99 relative au Code du travail ; loi n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel ; Dahir des obligations et contrats.</li>
+<li>P. Lewis et al. Retrieval-augmented generation for knowledge-intensive NLP tasks. NeurIPS 33, 2020.</li>
+<li>N. Reimers, I. Gurevych. Sentence-BERT. EMNLP 2019 · Documentations FastAPI, ChromaDB, DVC, MLflow, Docker.</li>
+<li><b>IA générative.</b> Claude (Anthropic) a été utilisé pour une partie du code (corrections de sécurité, règles chiffrées, pipeline DVC/MLflow, Dockerfile), la rédaction du jeu d'évaluation et de ce rapport. Vérifications : relecture par l'équipe, articles du jeu de test contrôlés sur le texte officiel, tests automatisés et CI.</li>
+</ul>
+
+</body>
+</html>
