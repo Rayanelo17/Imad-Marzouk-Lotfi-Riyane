@@ -36,7 +36,8 @@ PREDICTIONS_PATH = os.path.join("metrics", "predictions.csv")
 
 def charger_params(path: str = "params.yaml") -> Dict[str, Any]:
     with open(path, "r", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        data: Dict[str, Any] = yaml.safe_load(f)
+        return data
 
 
 def charger_jeu(path: str) -> List[Dict[str, str]]:

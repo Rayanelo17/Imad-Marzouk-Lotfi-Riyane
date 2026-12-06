@@ -21,7 +21,7 @@ import urllib.error
 from typing import Dict, Any, List, Optional
 
 if sys.platform == "win32":
-    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
 
 from api.schemas import (
     VerdictEnum, SeverityEnum, PillarEnum, RiskLevelEnum,
@@ -128,7 +128,7 @@ class LexiAuditEngine:
             with urllib.request.urlopen(req, timeout=self.ollama_timeout_seconds) as resp:
                 raw_res = json.loads(resp.read().decode("utf-8"))
                 response_text = raw_res.get("response", "{}")
-                return json.loads(response_text)
+                return dict(json.loads(response_text))
         except Exception as e:
             # Fallback si Ollama n'est pas disponible ou réponse non-JSON
             print(f"⚠️ Note LLM local (Ollama) : {e}")
@@ -523,7 +523,7 @@ class LexiAuditEngine:
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 res = json.loads(resp.read().decode("utf-8"))
-                return res.get("response", "").strip()
+                return str(res.get("response", "")).strip()
         except Exception as e:
             print(f"⚠️ Note Vision OCR locale : {e}")
             return ""

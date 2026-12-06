@@ -10,7 +10,7 @@ Standard académique : Robustesse, absence de dépendance superflue, 100% mypy r
 import os
 import json
 import secrets
-from typing import List
+from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -90,6 +90,16 @@ class Settings(BaseModel):
         default_factory=lambda: float(os.getenv("DEFAULT_SIMILARITY_THRESHOLD", "0.45"))
     )
 
+    # Configuration « champion » promue par scripts/promote.py (registre MLflow, alias champion).
+    # En conteneur : MODEL_PATH=/models/champion.json, monté en lecture seule.
+    model_path: str = Field(default_factory=lambda: os.getenv("MODEL_PATH", "models/champion.json"))
+    default_top_k: Optional[int] = Field(
+        default_factory=lambda: int(os.environ["TOP_K"]) if os.getenv("TOP_K") else None
+    )
+    champion: Dict[str, Any] = Field(default_factory=dict)
+    # Usage du LLM local : USE_LLM s'il est défini, sinon le réglage du champion, sinon activé.
+    use_llm: bool = Field(default_factory=lambda: os.getenv("USE_LLM", "true").lower() in ("true", "1", "yes"))
+
     # SMIG (secteur non agricole). Valeurs à vérifier au Bulletin Officiel à chaque revalorisation.
     smig_horaire: float = Field(
         default_factory=lambda: float(os.getenv("SMIG_HORAIRE", "17.92"))
@@ -147,7 +157,27 @@ class Settings(BaseModel):
             raise ValueError("En production, chaque clé d'API doit contenir au moins 24 caractères.")
         if self.is_production and "*" in self.cors_origins:
             raise ValueError("CORS_ORIGINS='*' est interdit en production : listez les origines autorisées.")
+
+        # Réglages du champion : appliqués sauf si une variable d'environnement les impose.
+        self.champion = charger_champion(self.model_path)
+        if self.champion:
+            if not os.getenv("DEFAULT_SIMILARITY_THRESHOLD") and "similarity_threshold" in self.champion:
+                self.default_similarity_threshold = float(self.champion["similarity_threshold"])
+            if self.default_top_k is None and self.champion.get("top_k"):
+                self.default_top_k = int(self.champion["top_k"])
+            if not os.getenv("USE_LLM") and "use_llm" in self.champion:
+                self.use_llm = bool(self.champion["use_llm"])
         return self
+
+
+def charger_champion(path: str) -> Dict[str, Any]:
+    """Lit la configuration promue (models/champion.json). Fichier absent ou invalide : {}."""
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
 
 
 # Instance globale réutilisable

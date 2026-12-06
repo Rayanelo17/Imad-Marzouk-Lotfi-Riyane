@@ -27,5 +27,5 @@ class RagConfigModel(_Base):  # type: ignore[misc, valid-type]
         with open(context.artifacts["config"], "r", encoding="utf-8") as f:
             self.config = json.load(f)
 
-    def predict(self, context: Any, model_input: Any, params: Any = None) -> List[Dict[str, Any]]:
+    def predict(self, context: Any, model_input: List[Any], params: Any = None) -> List[Dict[str, Any]]:
         return [dict(self.config)]

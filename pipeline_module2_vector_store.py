@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import List, Dict, Any, Optional
 
 if sys.platform == "win32":
-    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
 
 try:
     import chromadb
@@ -34,7 +34,7 @@ except ImportError:
 # 1. CLASSE CHROMADB EMBEDDING FUNCTION PERSONNALISÉE
 # =====================================================================
 
-EmbeddingBase = chromadb.EmbeddingFunction if (HAS_CHROMADB and hasattr(chromadb, "EmbeddingFunction")) else object
+EmbeddingBase: Any = chromadb.EmbeddingFunction if (HAS_CHROMADB and hasattr(chromadb, "EmbeddingFunction")) else object
 
 class CrossLingualEmbeddingFunction(EmbeddingBase):
     """
@@ -45,7 +45,8 @@ class CrossLingualEmbeddingFunction(EmbeddingBase):
     """
     def __init__(self, model_name: str = "paraphrase-multilingual-MiniLM-L12-v2"):
         self.model_name = model_name
-        if HAS_CHROMADB and SentenceTransformer:
+        self.model: Any = None
+        if HAS_CHROMADB and SentenceTransformer is not None:
             print(f"🧠 Chargement du modèle d'embedding : {model_name}...")
             self.model = SentenceTransformer(model_name)
             dim = getattr(self.model, "get_embedding_dimension", self.model.get_sentence_embedding_dimension)()
@@ -99,12 +100,12 @@ class LexiAuditVectorStore:
         if HAS_CHROMADB and chromadb:
             self.embedding_fn = CrossLingualEmbeddingFunction(model_name)
             print(f"📂 Initialisation de ChromaDB (Répertoire : {persist_directory})...")
-            self.client = chromadb.PersistentClient(
+            self.client: Any = chromadb.PersistentClient(
                 path=persist_directory,
                 settings=Settings(anonymized_telemetry=False)
             )
 
-            self.collection = self.client.get_or_create_collection(
+            self.collection: Any = self.client.get_or_create_collection(
                 name=collection_name,
                 embedding_function=self.embedding_fn,
                 metadata={"description": "Corpus Juridique Marocain Bilingue (Travail, Numérique, DOC)", "hnsw:space": "cosine"}
@@ -152,8 +153,8 @@ class LexiAuditVectorStore:
         print(f"🚀 Début de l'indexation de {len(data)} articles légaux...")
         start_time = time.time()
 
-        documents_batch = []
-        metadatas_batch = []
+        documents_batch: List[str] = []
+        metadatas_batch: List[Any] = []
         ids_batch = []
 
         total_inserted = 0
@@ -251,7 +252,7 @@ class LexiAuditVectorStore:
             lang : 'fr' | 'ar' (ou None pour les deux).
         """
         # Construction des filtres ChromaDB ($and)
-        where_conditions = []
+        where_conditions: List[Dict[str, Any]] = []
         if pillar:
             where_conditions.append({"pillar": pillar})
         if only_public_order is not None:
@@ -259,7 +260,7 @@ class LexiAuditVectorStore:
         if lang:
             where_conditions.append({"lang": lang})
 
-        where_filter = None
+        where_filter: Optional[Dict[str, Any]] = None
         if len(where_conditions) == 1:
             where_filter = where_conditions[0]
         elif len(where_conditions) > 1:
@@ -270,7 +271,7 @@ class LexiAuditVectorStore:
         if not self.is_operational:
             return []
 
-        results = self.collection.query(
+        results: Any = self.collection.query(
             query_texts=[requete],
             n_results=n_results,
             where=where_filter

@@ -9,7 +9,7 @@ Architecture : FastAPI APIRouter versionné (/api/v1), protégé par RBAC et X-A
 import logging
 import time
 import uuid
-from typing import Dict, Any
+from typing import Any, Dict, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Request
 
 from api.schemas import AuditRequest, AuditResponse, ChatRequest, ChatResponse
@@ -40,7 +40,7 @@ def _erreur_interne(message: str, req_http: Request) -> HTTPException:
 async def health_check_v1(request: Request) -> Dict[str, Any]:
     """Endpoint public de contrôle de santé du moteur RAG et du service."""
     # Accès sécurisé au moteur d'audit depuis l'état de l'application
-    engine: LexiAuditEngine = getattr(request.app.state, "engine", None)
+    engine: Optional[LexiAuditEngine] = getattr(request.app.state, "engine", None)
     if not engine:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -77,6 +77,17 @@ async def health_check_v1(request: Request) -> Dict[str, Any]:
             "provider": "Ollama (Local/On-Premise)",
             "model": engine.ollama_model,
             "data_sovereignty": "100% Local (Conforme Loi 09-08)"
+        },
+        # Configuration servie : celle promue sous l'alias champion (MODEL_PATH), sinon les valeurs par défaut.
+        "model_loaded": semantic_ok,
+        "model": {
+            "path": settings.model_path,
+            "champion_loaded": bool(settings.champion),
+            "registry_name": settings.champion.get("registered_model"),
+            "version": settings.champion.get("version"),
+            "similarity_threshold": settings.default_similarity_threshold,
+            "top_k": settings.default_top_k,
+            "use_llm": settings.use_llm,
         },
         "uptime_seconds": uptime
     }
@@ -117,7 +128,7 @@ async def predict_v1(
     # Vérification des habilitations RBAC
     check_pillar_permission(current_user, request.target_pillar)
 
-    engine: LexiAuditEngine = getattr(req_http.app.state, "engine", None)
+    engine: Optional[LexiAuditEngine] = getattr(req_http.app.state, "engine", None)
     if not engine:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -180,7 +191,7 @@ async def chat_v1(
     """
     check_pillar_permission(current_user, request.target_pillar)
 
-    engine: LexiAuditEngine = getattr(req_http.app.state, "engine", None)
+    engine: Optional[LexiAuditEngine] = getattr(req_http.app.state, "engine", None)
     if not engine:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
