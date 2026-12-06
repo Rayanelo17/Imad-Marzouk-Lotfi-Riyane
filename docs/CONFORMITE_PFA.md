@@ -17,11 +17,11 @@ Légende : ✅ conforme · ⚠️ partiel ou à faire par l'équipe · ❌ absen
 | D1 Tests, couverture, typage | 6 | ✅ | 136 tests, couverture 75 %, mypy 0 erreur et bloquant en CI |
 | D2 Docker, CI, une commande, dépendances figées | 5 | ✅ | Dockerfile en deux étapes, `docker compose up --build --wait`, `requirements*.txt` en `==` |
 | D3 README, schéma, limites | 4 | ✅ | Schéma Mermaid, démarrage, MLOps, résultats, limites |
-| D4 Commits réguliers, PR relues | 5 | ⚠️ | Commits par étape ; **Imad doit committer et relire les PR** |
+| D4 Commits réguliers, PR relues | 5 | ⚠️ | Commits par étape, PR #1 et #2 avec CI verte ; **aucun commit ni relecture d'Imad** |
 | S1 Cadrage et squelette | 5 | ✅ | Fiche de cadrage, dossier de lancement |
 | S2 MVP mesuré | 10 | ✅ | Évaluation reproductible (`dvc repro`) |
-| S3 Déployé, évalué, soutenu | 10 | ⚠️ | Déploiement Docker prêt ; démo et soutenance à préparer |
-| Soutenance (démo conteneurisée) | 20 | ⚠️ | `scripts/smoke_test.py` à exécuter et répéter sur machine propre |
+| S3 Déployé, évalué, soutenu | 10 | ⚠️ | Pile Docker démarrée et vérifiée (smoke test 9/9) ; soutenance à préparer |
+| Soutenance (démo conteneurisée) | 20 | ⚠️ | `scripts/smoke_test.py` passe (9/9) ; démo à répéter, idéalement sur une autre machine |
 | Compte rendu (6 pages max) | 15 | ⚠️ | `Compte_rendu_LexiAudit_Maroc.pdf` à mettre à jour avec les résultats |
 
 ## 2. TP5 : MLflow, DVC, MLOps
@@ -51,16 +51,16 @@ Légende : ✅ conforme · ⚠️ partiel ou à faire par l'équipe · ❌ absen
 | Service `mlflow` sous le profil `tracking` | ✅ | `docker-compose.yml` |
 | `.dockerignore`, `.gitignore` | ✅ | |
 | `etapes/Dockerfile.v1`, `v2`, `Dockerfile.autonome` (bonus) | ✅ | |
-| Smoke test 9 contrôles | ⚠️ | `scripts/smoke_test.py` écrit ; **à exécuter avec Docker démarré** |
-| Rapport TP6, questions Q1 à Q5 | ⚠️ | `docs/RAPPORT_TP6.md` : réponses rédigées, **mesures à compléter** |
-| Tags `tp5`, `tp6` | ⚠️ | créés localement, à pousser |
+| Smoke test 9 contrôles | ✅ | 9/9, sortie dans `docs/RAPPORT_TP6.md` |
+| Rapport TP6, questions Q1 à Q5 | ✅ | `docs/RAPPORT_TP6.md` : mesures v1/v2/v3 (cache, tailles, contexte) et réponses |
+| Tags `tp5`, `tp6` | ⚠️ | poussés ; `tp6` pointe sur le commit d'avant les mesures, à déplacer sur le dernier commit |
 
 ## 4. Reste à faire par l'équipe
 
-1. Démarrer Docker Desktop, lancer `docker compose up --build --wait` puis `python scripts/smoke_test.py`, et reporter
-   les mesures et la sortie dans `docs/RAPPORT_TP6.md`.
-2. Faire relire et fusionner la PR par Imad ; Imad ajoute au moins un commit (par exemple 20 à 30 clauses de test
-   rédigées sans regarder les règles, pour une mesure indépendante).
+1. Imad ajoute au moins un commit, par exemple 20 à 30 clauses de test rédigées sans regarder les règles, pour
+   une mesure indépendante. La PR #2 a été fusionnée sans sa relecture.
+2. Déplacer le tag `tp6` sur le dernier commit (`git tag -f -a tp6` puis `git push -f origin refs/tags/tp6`).
 3. Captures de `mlflow ui` (comparaison des essais, registre) dans `docs/captures/`.
 4. Mettre à jour le compte rendu PDF (6 pages maximum) avec les résultats et les limites.
 5. Répéter la démo de soutenance (20 minutes, démo conteneurisée en direct).
+6. Régénérer les clés d'API de `.env` avant la démo.

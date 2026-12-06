@@ -2,9 +2,7 @@
 
 Binôme : Riyane Abdelkader, Imad. Dépôt poussé avec le tag `tp6`.
 
-> **À compléter avec vos propres mesures.** Les cases « à mesurer » doivent être remplies en exécutant
-> les commandes indiquées sur votre poste (Docker Desktop démarré). L'énoncé précise que les mesures du
-> rapport doivent être les vôtres.
+Mesures prises le 6 décembre 2026 sur le poste de développement (Windows 11, Docker Desktop, BuildKit).
 
 ## 1. Fichiers rendus
 
@@ -44,10 +42,37 @@ docker history lexiaudit-api:tp6
 
 | Mesure | v1 | v2 | v3 (finale) |
 |---|---|---|---|
-| Contexte envoyé sans `.dockerignore` | à mesurer | — | — |
-| Contexte envoyé avec `.dockerignore` | à mesurer | à mesurer | à mesurer |
-| Reconstruction après modification de `api/main.py` | à mesurer (pip relancé) | à mesurer (pip CACHED) | à mesurer |
-| Taille de l'image | à mesurer | à mesurer | à mesurer |
+| Première construction | 495 s | 656 s | 604 s |
+| Reconstruction après modification de `api/main.py` | **736 s**, `pip install` relancé (288 s) | **14 s**, `pip install` CACHED | **3 s**, `pip install` et modèle CACHED |
+| Taille de l'image (`docker images`) | 4,07 Go | 3,07 Go | 3,96 Go |
+
+Contexte de construction :
+
+- avec `.dockerignore` : 24,96 Mo au premier envoi, dont 24,8 Mo pour le corpus `data/*.json`. Les envois
+  suivants font 15 à 16 ko, car BuildKit ne retransmet que les fichiers modifiés ;
+- sans `.dockerignore` : non construit, pour ne pas copier `.env` dans une image avec le `COPY . .` de la v1.
+  Estimation par la taille des dossiers exclus : au moins 2,2 Go (`.venv` 2,1 Go, `.git` 50 Mo,
+  `chroma_db/` 23 Mo, données brutes 37 Mo), soit environ 90 fois plus.
+
+Couches de l'image finale (`docker history lexiaudit-api:tp6`) :
+
+| Couche | Taille |
+|---|---|
+| Dépendances Python (`COPY --from=builder /install`), dont PyTorch CPU | 2,22 Go |
+| Modèle d'embedding préchargé (`/opt/hf`) | 480 Mo |
+| Corpus juridique `data/*.json` | 24,8 Mo |
+| Code (`src/`, `api/`, `ui/`, `web/`) | moins de 1 Mo |
+| `curl` et utilisateur non-root | 4 Mo |
+
+Lecture des résultats :
+
+- La v1 recopie tout le code avant `pip install` : un commentaire modifié relance toute l'installation.
+  La v2 et la v3 ne recopient que les couches de code.
+- La v1 pèse 1 Go de plus que la v2, surtout parce qu'elle garde le cache de pip (pas de `--no-cache-dir`).
+- La v3 pèse 0,9 Go de plus que la v2 parce qu'elle embarque le modèle d'embedding (480 Mo), pour démarrer
+  sans accès Internet (`HF_HUB_OFFLINE=1`). La v2 le télécharge au premier démarrage.
+- Une première mesure de la v3 après modification a donné 442 s : le cache de BuildKit avait été purgé
+  pendant les constructions v1 et v2 (environ 7 Go de couches). Refaite avec le cache présent : 3 s.
 
 ## 3. Test de réception
 
@@ -57,11 +82,23 @@ python scripts/smoke_test.py --no-up
 pytest -q tests/test_tp6_conformite_docker.py
 ```
 
-Sortie attendue : `Résultat : 9/9`. Coller ici la sortie obtenue :
+Pile démarrée et `healthy` en 29 s (`docker compose up --build --wait`). Sortie obtenue :
 
 ```text
-à compléter
+[OK   ] 1. compose up --wait (api, ui healthy) - pile déjà démarrée
+[OK   ] 2. GET /health = 200 - HTTP 200, statut HEALTHY
+[OK   ] 3. index vectoriel et champion chargés - index chargé=True, champion v1
+[OK   ] 4. clause sous le SMIG -> NON_CONFORME - verdict NON_CONFORME
+[OK   ] 5. clause au-dessus du SMIG -> CONFORME - verdict CONFORME
+[OK   ] 6. texte vide -> 422 - HTTP 422
+[OK   ] 7. Streamlit /_stcore/health = 200 - HTTP 200
+[OK   ] 8. conteneur api non-root - uid 1000
+[OK   ] 9. pas de .env ni .venv dans l'image - ni .env ni .venv dans /app
+
+Résultat : 9/9
 ```
+
+Le service `mlflow` (`docker compose --profile tracking up -d mlflow`) répond aussi : `GET /health` = 200.
 
 ## 4. Questions de compréhension
 
@@ -77,7 +114,8 @@ sur cette adresse est injoignable depuis l'hôte via le port publié. `0.0.0.0` 
 dont celle du réseau Docker. (b) Dans le service `ui`, `localhost` désignerait le conteneur `ui`, où aucune API ne
 tourne. Compose crée un réseau où chaque service est joignable par son nom : `http://api:8000`.
 
-**Q3. Multi-étapes.** Tailles : à mesurer (v2 et v3). L'essentiel de l'image est occupé par PyTorch, transformers,
+**Q3. Multi-étapes.** Tailles mesurées : v2 3,07 Go, v3 3,96 Go ; la différence vient du modèle préchargé
+dans la v3 (480 Mo), pas de la construction en deux étapes. L'essentiel de l'image est occupé par PyTorch, transformers,
 ChromaDB et le modèle d'embedding (environ 470 Mo) ; l'utilisation de l'index PyTorch CPU évite déjà plusieurs Go
 de bibliothèques CUDA. Le gain de la construction en deux étapes est ici limité, car presque tout ce qui est installé
 sert à l'exécution. Elle réduit fortement la taille quand la construction demande des outils absents à l'exécution :
@@ -92,8 +130,8 @@ retour arrière par simple changement de tag.
 
 **Q5. Hygiène et secrets.** Sans `.dockerignore`, le contexte envoie `.env` (les 4 clés d'API) et `.git` dans
 l'image : toute personne qui récupère l'image peut lire les clés (`docker run … cat /app/.env`) et l'historique
-Git. Il envoie aussi `.venv` et les caches, ce qui alourdit le contexte et l'image (observations T3 : à compléter
-avec vos mesures). Pour une clé destinée à un service externe : la fournir à l'exécution par variable
+Git. Il envoie aussi `.venv` et les caches, ce qui alourdit le contexte et l'image (T3 : au moins 2,2 Go sans
+`.dockerignore`, contre 25 Mo avec). Pour une clé destinée à un service externe : la fournir à l'exécution par variable
 d'environnement (`env_file: .env`, non versionné, ou `environment`), ou par un secret Docker Compose monté dans
 `/run/secrets` ; jamais par `ENV`, `ARG` ou `COPY` dans le Dockerfile, ni dans Git. En CI, utiliser les secrets
 GitHub Actions.
@@ -117,4 +155,9 @@ en priorité `Dockerfile.autonome.dockerignore` pour ce Dockerfile, qui autorise
   `dvc repro` pour revenir à la référence.
 - Le premier commit DVC a embarqué des fichiers déjà indexés (`git mv`, `git rm --cached`) : commits refaits
   avec les bons fichiers avant publication.
-- À compléter avec vos propres pannes Docker (message exact, cause, correction).
+- `docker build` échouait depuis le terminal Git Bash avec
+  `error getting credentials - err: exec: "docker-credential-desktop": executable file not found in %PATH%`.
+  Cause : le dossier des binaires de Docker Desktop n'était pas dans le `PATH` de ce terminal. Correction :
+  ajouter `C:\Program Files\Docker\Docker\resources\bin` au `PATH` (ou utiliser PowerShell).
+- Docker Desktop ne démarrait pas au premier essai : relancé manuellement avant les mesures.
+- Purge du cache BuildKit entre deux constructions (voir section 2) : mesure de cache refaite.
