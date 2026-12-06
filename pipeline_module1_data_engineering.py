@@ -504,8 +504,8 @@ def execute_module_1_pipeline():
     builder = BilingualDatasetBuilder()
 
     # 1. PILIER SOCIAL : Loi 65-99
-    docx_social_fr = "data/code_travail_maroc.docx"
-    pdf_social_ar = "data/code_travail_ar.pdf"
+    docx_social_fr = "data/raw/code_travail_maroc.docx"
+    pdf_social_ar = "data/raw/code_travail_ar.pdf"
     if Path(docx_social_fr).exists() and Path(pdf_social_ar).exists():
         dict_soc_fr = LegalStreamParser.extract_from_docx(docx_social_fr, max_art_no=589)
         dict_soc_ar = LegalStreamParser.extract_from_pdf(pdf_social_ar, lang="ar", max_art_no=589)
@@ -522,8 +522,8 @@ def execute_module_1_pipeline():
         )
 
     # 2. PILIER NUMÉRIQUE : Loi 09-08
-    pdf_num_fr = "data/Loi-09-08-Fr.pdf"
-    pdf_num_ar = "data/Loi-09-08-Ar.pdf"
+    pdf_num_fr = "data/raw/Loi-09-08-Fr.pdf"
+    pdf_num_ar = "data/raw/Loi-09-08-Ar.pdf"
     if Path(pdf_num_fr).exists() and Path(pdf_num_ar).exists():
         dict_num_fr = LegalStreamParser.extract_from_pdf(pdf_num_fr, lang="fr", max_art_no=73)
         dict_num_ar = LegalStreamParser.extract_from_pdf(pdf_num_ar, lang="ar", max_art_no=73)
@@ -540,8 +540,8 @@ def execute_module_1_pipeline():
         )
 
     # 3. PILIER CIVIL : D.O.C
-    pdf_doc_fr = "data/D.O.C_ar-MA (2).pdf"
-    pdf_doc_ar = "data/D.O.C_ar-MA (1).pdf"
+    pdf_doc_fr = "data/raw/D.O.C_ar-MA (2).pdf"
+    pdf_doc_ar = "data/raw/D.O.C_ar-MA (1).pdf"
     if Path(pdf_doc_fr).exists() and Path(pdf_doc_ar).exists():
         dict_doc_fr = LegalStreamParser.extract_from_pdf(pdf_doc_fr, lang="fr", start_page=2, max_art_no=1250)
         dict_doc_ar = LegalStreamParser.extract_from_pdf(pdf_doc_ar, lang="ar", start_page=4, max_art_no=1250)

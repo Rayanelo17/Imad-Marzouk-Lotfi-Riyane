@@ -216,8 +216,8 @@ def fusionner_version_arabe(dataset: List[Dict[str, Any]], chemin_source_arabe: 
     print(f"🎯 Parité bilingue : {articles_alignes}/{len(dataset)} articles alignés ({pct:.1f}%).")
 
 if __name__ == "__main__":
-    fichier_docx = "data/code_travail_maroc.docx"
-    fichier_pdf_ar = "data/code_travail_ar.pdf"
+    fichier_docx = "data/raw/code_travail_maroc.docx"
+    fichier_pdf_ar = "data/raw/code_travail_ar.pdf"
     
     if Path(fichier_docx).exists():
         dataset = extraire_articles_docx(fichier_docx)

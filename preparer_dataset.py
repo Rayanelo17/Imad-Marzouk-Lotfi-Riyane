@@ -24,4 +24,4 @@ def word_to_json(chemin_word):
     with open("loi_travail_maroc.json", "w", encoding="utf-8") as f:
         json.dump(dataset, f, ensure_ascii=False, indent=4)
 
-word_to_json("code_travail_maroc.docx")
+word_to_json("data/raw/code_travail_maroc.docx")
