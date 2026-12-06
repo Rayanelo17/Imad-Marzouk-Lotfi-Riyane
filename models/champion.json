@@ -1,0 +1,14 @@
+{
+  "registered_model": "lexiaudit-rag",
+  "alias": "champion",
+  "version": 1,
+  "run_id": "00c29f2b92bd4c27b182e1b770b6b087",
+  "run_name": "seuil0.45-topk10",
+  "similarity_threshold": 0.45,
+  "top_k": 10,
+  "use_llm": false,
+  "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2",
+  "dev_f1_macro": 1.0,
+  "test_f1_macro": 0.9602,
+  "promoted_at": "2026-12-06T20:07:31+00:00"
+}

@@ -1,0 +1,73 @@
+{
+  "dev": {
+    "n": 34,
+    "accuracy": 1.0,
+    "f1_macro": 1.0,
+    "recall_at_k": 1.0,
+    "base_legale_correcte": 1.0,
+    "abstention_hors_sujet": 1.0,
+    "taux_indetermine": 0.1765,
+    "erreurs_graves": 0,
+    "faux_non_conformes": 0,
+    "matrice": {
+      "CONFORME": {
+        "CONFORME": 13
+      },
+      "NON_CONFORME": {
+        "NON_CONFORME": 15
+      },
+      "INDETERMINE": {
+        "INDETERMINE": 6
+      }
+    }
+  },
+  "test": {
+    "n": 34,
+    "accuracy": 0.9706,
+    "f1_macro": 0.9602,
+    "recall_at_k": 1.0,
+    "base_legale_correcte": 0.9231,
+    "abstention_hors_sujet": 1.0,
+    "taux_indetermine": 0.2353,
+    "erreurs_graves": 0,
+    "faux_non_conformes": 0,
+    "matrice": {
+      "CONFORME": {
+        "CONFORME": 9,
+        "INDETERMINE": 1
+      },
+      "NON_CONFORME": {
+        "NON_CONFORME": 17
+      },
+      "INDETERMINE": {
+        "INDETERMINE": 7
+      }
+    }
+  },
+  "all": {
+    "n": 68,
+    "accuracy": 0.9853,
+    "f1_macro": 0.9802,
+    "recall_at_k": 1.0,
+    "base_legale_correcte": 0.963,
+    "abstention_hors_sujet": 1.0,
+    "taux_indetermine": 0.2059,
+    "erreurs_graves": 0,
+    "faux_non_conformes": 0,
+    "matrice": {
+      "CONFORME": {
+        "CONFORME": 22,
+        "INDETERMINE": 1
+      },
+      "NON_CONFORME": {
+        "NON_CONFORME": 32
+      },
+      "INDETERMINE": {
+        "INDETERMINE": 13
+      }
+    },
+    "duree_secondes": 4.84,
+    "accuracy_fr": 1.0,
+    "accuracy_ar": 0.875
+  }
+}

@@ -21,7 +21,7 @@ import urllib.error
 from typing import Dict, Any, List, Optional
 
 if sys.platform == "win32":
-    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
 
 from api.schemas import (
     VerdictEnum, SeverityEnum, PillarEnum, RiskLevelEnum,
@@ -29,6 +29,7 @@ from api.schemas import (
     ChatResponse
 )
 from pipeline_module2_vector_store import LexiAuditVectorStore
+from src.legal_rules import appliquer_regles
 from src.legal_classifier import (
     LegalClauseClassifier, LegalReRanker, LegalTopicEnum,
     SMIG_MENSUEL_NET_MIN, SMIG_MENSUEL_BRUT_MIN, SMIG_HORAIRE_MIN
@@ -59,12 +60,18 @@ class LexiAuditEngine:
         ollama_url: str = "http://localhost:11434",
         ollama_model: str = "mistral:latest",
         ollama_timeout_seconds: int = 10,
-        ollama_vision_model: str = "gemma3:4b"
+        ollama_vision_model: str = "gemma3:4b",
+        use_llm: bool = True,
+        top_k: Optional[int] = None,
     ):
         self.ollama_url = ollama_url
         self.ollama_model = ollama_model
         self.ollama_vision_model = ollama_vision_model
         self.ollama_timeout_seconds = ollama_timeout_seconds
+        # use_llm=False : analyse 100 % déterministe (évaluation reproductible, CI sans Ollama).
+        self.use_llm = use_llm
+        # Nombre de candidats récupérés avant re-ranking (None : 10 tous piliers, 5 pour un pilier).
+        self.top_k = top_k
         self.vector_store = LexiAuditVectorStore(persist_directory=persist_directory)
         
         # Indexation en mémoire du master dataset pour restitution bilingue complète instantanée
@@ -121,7 +128,7 @@ class LexiAuditEngine:
             with urllib.request.urlopen(req, timeout=self.ollama_timeout_seconds) as resp:
                 raw_res = json.loads(resp.read().decode("utf-8"))
                 response_text = raw_res.get("response", "{}")
-                return json.loads(response_text)
+                return dict(json.loads(response_text))
         except Exception as e:
             # Fallback si Ollama n'est pas disponible ou réponse non-JSON
             print(f"⚠️ Note LLM local (Ollama) : {e}")
@@ -143,7 +150,7 @@ class LexiAuditEngine:
         # Récupération d'un pool large de candidats pour le re-ranking juridique
         results = self.vector_store.rechercher_articles(
             requete=clause.text,
-            n_results=10 if pillar_filter is None else 5,
+            n_results=self.top_k or (10 if pillar_filter is None else 5),
             pillar=pillar_filter
         )
 
@@ -227,7 +234,7 @@ class LexiAuditEngine:
             f"Produis ton rapport d'audit en JSON strict."
         )
 
-        llm_analysis = self._query_local_llm(user_prompt, system_prompt)
+        llm_analysis = self._query_local_llm(user_prompt, system_prompt) if self.use_llm else None
 
         # Fallback analytique déterministe si le LLM est inaccessible
         if not llm_analysis:
@@ -279,7 +286,9 @@ class LexiAuditEngine:
         money = LegalClauseClassifier.extract_monetary_amount(clause_txt)
 
         # 1. RÈGLE MÉTIER : CONTRÔLE DU SMIG LÉGAL MAROCAIN (Article 356)
-        if LegalTopicEnum.REMUNERATION_SMIG in topics and money:
+        # Un remboursement de frais n'est pas un salaire : le SMIG ne s'y applique pas.
+        est_frais = any(k in c_lower for k in ["rembours", "frais", "note de frais"])
+        if LegalTopicEnum.REMUNERATION_SMIG in topics and money and not est_frais:
             amt = money["amount"]
             if money.get("is_hourly"):
                 threshold, periode = SMIG_HORAIRE_MIN, "horaire"
@@ -299,6 +308,15 @@ class LexiAuditEngine:
                     ),
                     "recommendation": "Revaloriser le montant du salaire contractuel à un niveau au moins égal au SMIG légal réglementaire."
                 }
+            return {
+                "verdict": "CONFORME",
+                "severity": "MINEURE",
+                "explanation": (
+                    f"La rémunération {periode} stipulée ({amt:,.2f} {money['currency']}) est au moins égale au SMIG légal "
+                    f"configuré ({threshold:,.2f} MAD), conformément à l'article 356 de la loi n° 65-99."
+                ),
+                "recommendation": "Maintenir la clause et suivre les revalorisations du SMIG."
+            }
 
         # 2. RÈGLE MÉTIER : HEURES SUPPLÉMENTAIRES (Articles 196 à 202)
         if LegalTopicEnum.HEURES_SUPPLEMENTAIRES in topics:
@@ -336,16 +354,24 @@ class LexiAuditEngine:
                     "recommendation": "Maintenir la clause conforme."
                 }
 
-        # 4. INFRACTIONS GÉNÉRALES
+        # 4. RÈGLES CHIFFRÉES (période d'essai, durée du travail, repos, congés, âge, données)
+        regle = appliquer_regles(clause_txt)
+        if regle is not None and regle["verdict"] == "NON_CONFORME":
+            return regle
+
+        # 5. INFRACTIONS GÉNÉRALES
         mots_infraction = [
             "renonce", "sans préavis", "sans indemnité", "interdit de contester",
             "décharge totale", "sans recours", "sans consentement", "inférieure au smig",
             "inférieur au smig", "sans son consentement", "céder", "transférer sans",
-            "sans autorisation"
+            "sans autorisation", "sans leur consentement", "sans leur accord", "sans son accord",
+            "sans aucune compensation", "sans contrepartie",
         ]
+        mots_infraction_ar = ["دون موافقت", "دون إخطار", "دون تعويض", "بدون إخطار", "بدون تعويض", "دون إذن"]
         # Recherche par expressions entières : "céder" ne doit pas correspondre à "procéder".
         est_infraction = (
             any(re.search(rf"(?<!\w){re.escape(m)}(?!\w)", c_lower) for m in mots_infraction)
+            or any(m in clause_txt for m in mots_infraction_ar)
             or (is_pub_order and re.search(r"(?<!\w)sans(?!\w)", c_lower) is not None)
         )
 
@@ -356,6 +382,20 @@ class LexiAuditEngine:
                 "explanation": "La stipulation contractuelle déroge de façon illicite aux dispositions légales d'ordre public protectrices.",
                 "recommendation": "Supprimer la clause dérogatoire et se conformer expressément au texte officiel du législateur marocain."
             }
+        if regle is not None:
+            return regle
+
+        # 6. RENVOI EXPRÈS AU CADRE LÉGAL sur un sujet juridique identifié
+        renvois = ["prévus par la réglementation", "conformément à la législation", "conformément à la réglementation",
+                   "dispositions légales et réglementaires", "réglementation en vigueur", "législation en vigueur"]
+        if topics != [LegalTopicEnum.GENERAL] and any(r in c_lower for r in renvois):
+            return {
+                "verdict": "CONFORME",
+                "severity": "MINEURE",
+                "explanation": "La clause renvoie expressément au cadre légal et réglementaire applicable.",
+                "recommendation": "Maintenir la clause."
+            }
+
         # Aucune règle ne s'applique : sans LLM, on ne peut pas affirmer la conformité.
         return {
             "verdict": "INDETERMINE",
@@ -483,7 +523,7 @@ class LexiAuditEngine:
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 res = json.loads(resp.read().decode("utf-8"))
-                return res.get("response", "").strip()
+                return str(res.get("response", "")).strip()
         except Exception as e:
             print(f"⚠️ Note Vision OCR locale : {e}")
             return ""

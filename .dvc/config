@@ -1,0 +1,5 @@
+[core]
+    remote = monstockage
+    autostage = false
+['remote "monstockage"']
+    url = C:\dvc-remote

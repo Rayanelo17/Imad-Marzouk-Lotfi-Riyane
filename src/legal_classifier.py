@@ -43,6 +43,8 @@ class LegalTopicEnum:
     PERIODE_ESSAI = "periode_essai"
     RUPTURE_LICENCIEMENT = "rupture_licenciement"
     DONNEES_PERSONNELLES_CNDP = "donnees_personnelles_cndp"
+    DUREE_TRAVAIL = "duree_travail"
+    AGE_MINIMUM = "age_minimum"
     GENERAL = "general"
 
 
@@ -138,8 +140,25 @@ class LegalClauseClassifier:
         if any(k in t_lower for k in keywords_conges):
             topics.append(LegalTopicEnum.CONGES_PAYES)
 
+        # 4 bis. Repos hebdomadaire et jours fériés (articles 205 et 217)
+        keywords_repos = ["repos hebdomadaire", "jours fériés", "jours de fêtes", "jour férié",
+                          "sept jours sur sept", "7 jours sur 7", "الراحة الأسبوعية"]
+        if any(k in t_lower for k in keywords_repos):
+            topics.append(LegalTopicEnum.REPOS_ET_FERIES)
+
+        # 4 ter. Durée du travail (article 184)
+        keywords_duree = ["heures par semaine", "durée hebdomadaire", "durée du travail", "heures par jour",
+                          "heures hebdomadaires", "ساعة في الأسبوع", "ساعة في اليوم"]
+        if (any(k in t_lower for k in keywords_duree) or 184 in cited) and "supplémentaire" not in t_lower:
+            topics.append(LegalTopicEnum.DUREE_TRAVAIL)
+
+        # 4 quater. Âge minimum d'admission à l'emploi (article 143)
+        if _has_any_word(text, ["mineur", "mineurs"]) or re.search(r"âgée?s?\s+de\s+\d+\s+ans", t_lower):
+            topics.append(LegalTopicEnum.AGE_MINIMUM)
+
         # 5. Période d'essai
-        keywords_essai = ["période d'essai", "stage probatoire", "renouvellement de l'essai", "فترة اختبار"]
+        keywords_essai = ["période d'essai", "stage probatoire", "renouvellement de l'essai", "فترة اختبار",
+                          "فترة الاختبار", "مدة الاختبار"]
         if any(k in t_lower for k in keywords_essai) or bool(cited & {13, 14}):
             topics.append(LegalTopicEnum.PERIODE_ESSAI)
 
@@ -149,7 +168,8 @@ class LegalClauseClassifier:
             topics.append(LegalTopicEnum.RUPTURE_LICENCIEMENT)
 
         # 7. Données personnelles / CNDP
-        keywords_cndp = ["données à caractère personnel", "données personnelles", "cndp", "biométrique", "transfert à l'étranger", "معطيات شخصية"]
+        keywords_cndp = ["données à caractère personnel", "données personnelles", "cndp", "biométrique", "transfert à l'étranger",
+                         "معطيات شخصية", "المعطيات الشخصية"]
         if any(k in t_lower for k in keywords_cndp):
             topics.append(LegalTopicEnum.DONNEES_PERSONNELLES_CNDP)
 
@@ -171,11 +191,47 @@ class LegalReRanker:
         LegalTopicEnum.HEURES_SUPPLEMENTAIRES: [196, 197, 201, 198, 202, 199, 200],
         LegalTopicEnum.TRAVAIL_NUIT: [172, 173, 174, 175, 176, 177, 178],
         LegalTopicEnum.CONGES_PAYES: [231, 232, 249, 250, 251, 252],
-        LegalTopicEnum.REPOS_ET_FERIES: [205, 206, 217, 224, 226],
-        LegalTopicEnum.PERIODE_ESSAI: [13, 14],
-        LegalTopicEnum.RUPTURE_LICENCIEMENT: [35, 41, 52, 53, 56, 61, 62],
-        LegalTopicEnum.DONNEES_PERSONNELLES_CNDP: [1, 2, 3, 4, 23, 43, 44]
+        LegalTopicEnum.REPOS_ET_FERIES: [205, 217, 206, 224, 226],
+        LegalTopicEnum.PERIODE_ESSAI: [14, 13],
+        LegalTopicEnum.RUPTURE_LICENCIEMENT: [43, 52, 35, 51, 53, 62],
+        LegalTopicEnum.DONNEES_PERSONNELLES_CNDP: [4, 3, 23, 43, 9, 7, 8],
+        LegalTopicEnum.DUREE_TRAVAIL: [184, 190],
+        LegalTopicEnum.AGE_MINIMUM: [143, 145],
     }
+
+    # Sujets sans règle de score dédiée : leurs articles de référence sont promus de façon générique.
+    GENERIC_BOOST_TOPICS = (
+        LegalTopicEnum.CONGES_PAYES, LegalTopicEnum.REPOS_ET_FERIES, LegalTopicEnum.PERIODE_ESSAI,
+        LegalTopicEnum.RUPTURE_LICENCIEMENT, LegalTopicEnum.DONNEES_PERSONNELLES_CNDP,
+        LegalTopicEnum.DUREE_TRAVAIL, LegalTopicEnum.AGE_MINIMUM,
+    )
+
+    @classmethod
+    def articles_prioritaires(cls, topic: str, clause_text: str) -> List[int]:
+        """Articles de référence d'un sujet, ordonnés selon les indices présents dans la clause."""
+        base = list(cls.TOPIC_PRIMARY_ARTICLES.get(topic, []))
+        t = clause_text.lower()
+        prefer: List[int] = []
+        if topic == LegalTopicEnum.DONNEES_PERSONNELLES_CNDP:
+            if any(k in t for k in ["transf", "pays tiers", "étranger", "etranger"]):
+                prefer = [43, 44]
+            elif any(k in t for k in ["mesures techniques", "sécurité", "protéger"]):
+                prefer = [23, 24]
+            elif any(k in t for k in ["opposer", "opposition"]):
+                prefer = [9, 7, 8]
+            elif any(k in t for k in ["accès", "rectification"]):
+                prefer = [7, 8, 9]
+        elif topic == LegalTopicEnum.REPOS_ET_FERIES and any(k in t for k in ["fêtes", "férié"]):
+            prefer = [217]
+        elif topic == LegalTopicEnum.RUPTURE_LICENCIEMENT and any(k in t for k in ["sanction", "contester", "défendre"]):
+            prefer = [62, 37]
+        elif topic == LegalTopicEnum.RUPTURE_LICENCIEMENT and "indemnité" in t and "préavis" not in t:
+            prefer = [52, 53]
+        return prefer + [n for n in base if n not in prefer]
+
+    @staticmethod
+    def _pilier_du_sujet(topic: str) -> str:
+        return "droit_numerique" if topic == LegalTopicEnum.DONNEES_PERSONNELLES_CNDP else "droit_social"
 
     @classmethod
     def rerank(
@@ -229,10 +285,10 @@ class LegalReRanker:
 
         # Injection des articles de référence pour le sujet principal
         for t in topics:
-            target_pillar = "droit_numerique" if t == LegalTopicEnum.DONNEES_PERSONNELLES_CNDP else "droit_social"
+            target_pillar = cls._pilier_du_sujet(t)
             if not pillar_allowed(target_pillar):
                 continue
-            primary_nos = cls.TOPIC_PRIMARY_ARTICLES.get(t, [])
+            primary_nos = cls.articles_prioritaires(t, clause_text)
             for pno in primary_nos[:3]:
                 for cid, law in laws_database.items():
                     if law.get("article_no") == pno and law.get("pillar") == target_pillar and cid not in existing_cids:
@@ -300,6 +356,16 @@ class LegalReRanker:
                     legal_score = min(legal_score, 0.40)
                 elif "congé" in art_title and "congé" not in c_lower:
                     legal_score = 0.20
+
+            # 4 bis. SUJETS SANS RÈGLE DÉDIÉE : promotion des articles de référence
+            else:
+                for t in topics:
+                    if t not in cls.GENERIC_BOOST_TOPICS or cand.get("pillar") != cls._pilier_du_sujet(t):
+                        continue
+                    prioritaires = cls.articles_prioritaires(t, clause_text)[:3]
+                    if art_no in prioritaires:
+                        legal_score = max(legal_score, 0.93 - 0.01 * prioritaires.index(art_no))
+                        break
 
             # 5. PÉNALITÉ POUR ARTICLE 1 GÉNÉRAL
             if art_no == 1 and topics != [LegalTopicEnum.GENERAL]:

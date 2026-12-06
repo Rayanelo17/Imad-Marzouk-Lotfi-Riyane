@@ -1,0 +1,70 @@
+schema: '2.0'
+stages:
+  index:
+    cmd: python scripts/build_index.py
+    deps:
+    - path: data/lexiaudit_master_legal_corpus.json
+      hash: md5
+      md5: 8cd8ccd74f685493594495a568378414
+      size: 10319443
+    - path: pipeline_module2_vector_store.py
+      hash: md5
+      md5: 3e5ea0ab20875e19b1c16c1adbd4dbd6
+      size: 16810
+    - path: scripts/build_index.py
+      hash: md5
+      md5: cf0a0c11584abbd73aba89577ab06d00
+      size: 1231
+    params:
+      params.yaml:
+        index.collection: lois_maroc
+        index.embedding_model: paraphrase-multilingual-MiniLM-L12-v2
+    outs:
+    - path: chroma_db
+      hash: md5
+      md5: 36e760c3b9c01d19c7dfee2df5acae0a.dir
+      size: 23395548
+      nfiles: 6
+  evaluate:
+    cmd: python scripts/evaluate.py
+    deps:
+    - path: chroma_db
+      hash: md5
+      md5: 61168e8370c6459f02f0071cd40a2704.dir
+      size: 23395548
+      nfiles: 6
+    - path: data/eval/clauses_eval.csv
+      hash: md5
+      md5: 52f06f068b0fe5f465361bd237125e15
+      size: 12331
+    - path: scripts/evaluate.py
+      hash: md5
+      md5: bc58b3c70c604bcf9962a4abd78f6430
+      size: 9125
+    - path: src/auditor.py
+      hash: md5
+      md5: 3d884b45ffd183ca253bd175e1503b50
+      size: 34599
+    - path: src/legal_classifier.py
+      hash: md5
+      md5: e76e86fc084c00a86565175f372a3f0c
+      size: 19726
+    - path: src/legal_rules.py
+      hash: md5
+      md5: 6a7851b8b6e0f673406f40f575824c54
+      size: 11788
+    params:
+      params.yaml:
+        eval.recall_k: 5
+        eval.similarity_threshold: 0.45
+        eval.top_k: 10
+        eval.use_llm: false
+    outs:
+    - path: metrics/eval_metrics.json
+      hash: md5
+      md5: a6fa2bc81846795d07f88c643fb9a9a9
+      size: 1539
+    - path: metrics/predictions.csv
+      hash: md5
+      md5: d8def97c8423ce830605be8675e57cd5
+      size: 7632

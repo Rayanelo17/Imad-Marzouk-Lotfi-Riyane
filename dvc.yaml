@@ -1,0 +1,35 @@
+# Pipeline LexiAudit : corpus juridique -> index vectoriel -> évaluation sur le jeu annoté.
+# Reproduire : dvc pull puis dvc repro.   Comparer : dvc exp run --set-param eval.similarity_threshold=0.35
+stages:
+  index:
+    cmd: python scripts/build_index.py
+    deps:
+      - scripts/build_index.py
+      - pipeline_module2_vector_store.py
+      - data/lexiaudit_master_legal_corpus.json
+    params:
+      - index.embedding_model
+      - index.collection
+    outs:
+      - chroma_db
+
+  evaluate:
+    cmd: python scripts/evaluate.py
+    deps:
+      - scripts/evaluate.py
+      - src/auditor.py
+      - src/legal_classifier.py
+      - src/legal_rules.py
+      - data/eval/clauses_eval.csv
+      - chroma_db
+    params:
+      - eval.similarity_threshold
+      - eval.top_k
+      - eval.recall_k
+      - eval.use_llm
+    metrics:
+      - metrics/eval_metrics.json:
+          cache: false
+    outs:
+      - metrics/predictions.csv:
+          cache: false

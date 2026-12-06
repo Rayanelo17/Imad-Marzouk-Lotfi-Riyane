@@ -31,3 +31,17 @@ LEXIAUDIT_PROJET_COMPLET.md
 # OS
 .DS_Store
 Thumbs.db
+
+# MLOps : index vectoriel (sortie DVC), suivi MLflow local, modèles
+/chroma_db
+mlflow.db
+mlruns/
+mlartifacts/
+models/*
+!models/champion.json
+metrics/rag_config.json
+mlflow-server/
+
+# Couverture de tests
+.coverage
+coverage.xml

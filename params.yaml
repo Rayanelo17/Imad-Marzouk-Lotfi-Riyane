@@ -1,0 +1,16 @@
+# Paramètres lus par le pipeline DVC (dvc.yaml) et par scripts/evaluate.py et scripts/promote.py.
+index:
+  embedding_model: paraphrase-multilingual-MiniLM-L12-v2
+  collection: lois_maroc
+
+eval:
+  dataset: data/eval/clauses_eval.csv
+  similarity_threshold: 0.45   # seuil d'abstention (similarité cosinus)
+  top_k: 10                    # candidats récupérés avant re-ranking juridique
+  recall_k: 5                  # rang pris en compte pour le rappel@k des articles
+  use_llm: false               # false : évaluation déterministe et reproductible (sans Ollama)
+
+promote:
+  registered_model: lexiaudit-rag
+  selection_metric: dev_f1_macro   # sélection sur le jeu dev, score final rapporté sur test
+  min_f1: 0.70

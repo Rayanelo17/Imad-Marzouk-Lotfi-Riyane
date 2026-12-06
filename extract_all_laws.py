@@ -301,8 +301,8 @@ def extraire_doc(chemin_fr: str, chemin_ar: str) -> List[Dict[str, Any]]:
 
 if __name__ == "__main__":
     # 1. Extraction Loi 09-08
-    pdf_09_08_fr = "data/Loi-09-08-Fr.pdf"
-    pdf_09_08_ar = "data/Loi-09-08-Ar.pdf"
+    pdf_09_08_fr = "data/raw/Loi-09-08-Fr.pdf"
+    pdf_09_08_ar = "data/raw/Loi-09-08-Ar.pdf"
     if Path(pdf_09_08_fr).exists() and Path(pdf_09_08_ar).exists():
         dataset_num = extraire_loi_09_08(pdf_09_08_fr, pdf_09_08_ar)
         out_num = "data/legal_corpus_numerique_maroc.json"
@@ -311,8 +311,8 @@ if __name__ == "__main__":
         print(f"📁 Enregistré : {out_num}")
 
     # 2. Extraction DOC
-    pdf_doc_fr = "data/D.O.C_ar-MA (2).pdf"
-    pdf_doc_ar = "data/D.O.C_ar-MA (1).pdf"
+    pdf_doc_fr = "data/raw/D.O.C_ar-MA (2).pdf"
+    pdf_doc_ar = "data/raw/D.O.C_ar-MA (1).pdf"
     if Path(pdf_doc_fr).exists() and Path(pdf_doc_ar).exists():
         dataset_civ = extraire_doc(pdf_doc_fr, pdf_doc_ar)
         out_civ = "data/legal_corpus_civil_maroc.json"

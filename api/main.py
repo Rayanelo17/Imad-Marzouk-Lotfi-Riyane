@@ -20,7 +20,7 @@ from contextlib import asynccontextmanager
 from typing import Dict, Any, Optional
 
 if sys.platform == "win32":
-    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(CURRENT_DIR)
@@ -60,7 +60,9 @@ async def lifespan(app: FastAPI):
         ollama_url=settings.ollama_url,
         ollama_model=settings.ollama_model,
         ollama_timeout_seconds=settings.ollama_timeout_seconds,
-        ollama_vision_model=settings.ollama_vision_model
+        ollama_vision_model=settings.ollama_vision_model,
+        top_k=settings.default_top_k,
+        use_llm=settings.use_llm,
     )
     # Stockage propre sur app.state (conforme aux bonnes pratiques FastAPI)
     app.state.engine = engine
@@ -288,7 +290,9 @@ def start_cli():
         ollama_url=settings.ollama_url,
         ollama_model=settings.ollama_model,
         ollama_timeout_seconds=settings.ollama_timeout_seconds,
-        ollama_vision_model=settings.ollama_vision_model
+        ollama_vision_model=settings.ollama_vision_model,
+        top_k=settings.default_top_k,
+        use_llm=settings.use_llm,
     )
     res = engine.auditer_document("CLI_Audit", [ClauseToAudit(id="cli_1", text=args.clause)])
     finding = res.findings[0]
