@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LexiAudit Maroc – Rapport de projet</title>
+<style>
+  @page { size: A4; margin: 17mm 18mm 16mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.1pt; line-height: 1.42; color: #1b1f24; margin: 0; }
+  h1 { font-size: 15.5pt; color: #0b3d5c; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1.6px solid #0b3d5c; break-after: avoid; }
+  h1.first { margin-top: 0; }
+  h2 { font-size: 11.8pt; color: #0b3d5c; margin: 11px 0 4px; break-after: avoid; }
+  h3 { font-size: 10.4pt; color: #22313f; margin: 8px 0 3px; break-after: avoid; }
+  p { margin: 0 0 6px; text-align: justify; }
+  ul, ol { margin: 0 0 6px; padding-left: 19px; }
+  li { margin-bottom: 2px; }
+  table { border-collapse: collapse; width: 100%; margin: 4px 0 4px; font-size: 8.9pt; break-inside: avoid; }
+  table.long { break-inside: auto; }
+  tr { break-inside: avoid; }
+  th, td { border: 1px solid #c9d1d9; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { background: #e8eef4; font-weight: 600; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  td.c, th.c { text-align: center; }
+  .cap { font-size: 8.4pt; color: #4a5866; margin: 0 0 9px; text-align: left; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; background: #f2f4f7; padding: 0 2px; border-radius: 2px; }
+  pre { font-family: Consolas, monospace; font-size: 8.1pt; line-height: 1.32; background: #f6f8fa; border: 1px solid #d8dee4; padding: 6px 8px; margin: 4px 0 4px; white-space: pre-wrap; break-inside: avoid; }
+  figure { margin: 6px 0 9px; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid #d0d7de; }
+  figcaption { font-size: 8.4pt; color: #4a5866; margin-top: 3px; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  .ko { color: #b42318; font-weight: 600; }
+  .warn { color: #9a6700; font-weight: 600; }
+  .small { font-size: 8.6pt; color: #4a5866; }
+  .box { background: #f3f7fb; border-left: 3px solid #0b3d5c; padding: 6px 10px; margin: 6px 0 9px; break-inside: avoid; }
+  .box p:last-child { margin-bottom: 0; }
+  .ar { font-family: "Segoe UI", "Arial", sans-serif; direction: rtl; unicode-bidi: embed; }
+  .pb { break-before: page; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+  .grid2 { display: flex; gap: 10px; }
+  .grid2 > * { flex: 1; }
+  /* Couverture */
+  .cover { height: 258mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .top { font-size: 10.5pt; color: #3d4b59; line-height: 1.55; }
+  .cover .mid { border-top: 3px solid #0b3d5c; border-bottom: 3px solid #0b3d5c; padding: 22px 0 20px; }
+  .cover .kind { font-size: 11pt; letter-spacing: 2px; text-transform: uppercase; color: #3d4b59; }
+  .cover .title { font-size: 34pt; font-weight: 700; color: #0b3d5c; margin: 6px 0 4px; }
+  .cover .stitle { font-size: 14pt; color: #22313f; }
+  .cover .who { font-size: 11pt; line-height: 1.7; }
+  .cover table { font-size: 10pt; width: 100%; }
+  .cover td { border: none; padding: 2px 0; }
+  .cover td:first-child { color: #4a5866; width: 34%; }
+  /* Sommaire */
+  .toc { list-style: none; padding: 0; margin: 4px 0 0; font-size: 10.2pt; }
+  .toc li { display: flex; align-items: baseline; margin: 3px 0; }
+  .toc li.sub { padding-left: 16px; font-size: 9.4pt; color: #3d4b59; margin: 1px 0; }
+  .toc .t { white-space: nowrap; }
+  .toc .d { flex: 1; border-bottom: 1px dotted #8c959f; margin: 0 5px; transform: translateY(-3px); }
+  .toc .p { min-width: 16px; text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- ===================== COUVERTURE ===================== -->
+<section class="cover">
+  <div class="top">
+    École Marocaine des Sciences de l'Ingénieur (EMSI) · 5<sup>e</sup> année<br>
+    Module « Développement et déploiement d'applications intelligentes »<br>
+    Projet de fin de module (PFA) · Groupe IA-DEV-G3
+  </div>
+  <div class="mid">
+    <div class="kind">Rapport de projet</div>
+    <div class="title">LexiAudit Maroc</div>
+    <div class="stitle">Pré-audit de conformité de clauses contractuelles au droit marocain,<br>par recherche augmentée (RAG) et règles juridiques chiffrées, en français et en arabe</div>
+  </div>
+  <div class="who">
+    <table>
+      <tr><td>Réalisé par</td><td><b>Imad Marzouk</b> · <b>Riyane Abdelkader Lotfi</b></td></tr>
+      <tr><td>Encadrant</td><td>Pr A. Larhlimi</td></tr>
+      <tr><td>Dépôt du code</td><td>github.com/Rayanelo17/Imad-Marzouk-Lotfi-Riyane</td></tr>
+      <tr><td>Version du code décrite</td><td>branche <code>main</code>, commit <code>4cf52e9</code> (configuration champion v1)</td></tr>
+      <tr><td>Date</td><td>7 décembre 2026</td></tr>
+    </table>
+  </div>
+  <div class="small">Ce rapport décrit un outil d'aide au pré-audit. Il ne constitue pas un avis juridique : toute conclusion doit être validée par un juriste.</div>
+</section>
+
+<!-- ===================== RÉSUMÉ + SOMMAIRE ===================== -->
+<section class="pb">
+<h1 class="first" id="resume">Résumé</h1>
+<p>Les TPE et PME marocaines signent souvent leurs contrats de travail sans relecture juridique, et les assistants d'IA
+généralistes confondent fréquemment droit français et droit marocain. LexiAudit Maroc reçoit une ou plusieurs clauses,
+retrouve l'article applicable dans un corpus officiel de 1 896 articles (Code du travail, loi 09-08 sur les données
+personnelles, Dahir des obligations et contrats), puis rend un verdict <b>CONFORME</b>, <b>NON_CONFORME</b> ou
+<b>INDETERMINE</b>, motivé par l'article cité, avec une recommandation de correction. Quand aucun texte ne correspond avec
+assez de certitude, il s'abstient au lieu d'inventer.</p>
+<p>Le moteur combine une recherche vectorielle multilingue (ChromaDB), un re-classement juridique et des règles chiffrées
+écrites en code (SMIG, période d'essai, durée du travail, repos, congés, âge minimum, loi 09-08). Il est exposé par une
+API FastAPI protégée par rôles et par une interface Streamlit, conteneurisé avec Docker, testé (137 tests, intégration
+continue bloquante) et suivi avec DVC et MLflow. Sur un jeu de test annoté de 34 clauses, séparé du jeu de réglage, il
+obtient un <b>F1 macro de 0,96</b>, une exactitude de 97,1 % et <b>aucune clause illégale déclarée conforme</b>, contre
+un F1 de 0,58 et 8 clauses illégales déclarées conformes pour le premier prototype (MVP du 30 novembre).</p>
+<p class="small"><b>Mots-clés :</b> LegalTech, RAG, droit du travail marocain, loi 09-08, abstention, FastAPI, Docker, DVC, MLflow.</p>
+<p class="small"><b>Abstract.</b> LexiAudit Maroc is a bilingual (French/Arabic) pre-audit tool for employment-contract clauses
+under Moroccan law. It retrieves the applicable article from 1,896 official articles, applies deterministic numeric rules
+and abstains when no article matches. On a held-out annotated test set it reaches a macro-F1 of 0.96 with no illegal clause
+reported as compliant.</p>
+
+<h1 id="sommaire">Sommaire</h1>
+<ul class="toc">
+<li><span class="t">1. Introduction</span><span class="d"></span><span class="p">3</span></li>
+<li><span class="t">2. Cahier des charges</span><span class="d"></span><span class="p">4</span></li>
+<li><span class="t">3. Écarts avec la fiche de cadrage</span><span class="d"></span><span class="p">4</span></li>
+<li><span class="t">4. Données</span><span class="d"></span><span class="p">5</span></li>
+<li><span class="t">5. Architecture</span><span class="d"></span><span class="p">7</span></li>
+<li><span class="t">6. Choix techniques et alternatives écartées</span><span class="d"></span><span class="p">8</span></li>
+<li><span class="t">7. Implémentation</span><span class="d"></span><span class="p">10</span></li>
+<li><span class="t">8. Qualité logicielle</span><span class="d"></span><span class="p">12</span></li>
+<li><span class="t">9. Déploiement conteneurisé</span><span class="d"></span><span class="p">13</span></li>
+<li><span class="t">10. Suivi des données et des expériences (MLOps)</span><span class="d"></span><span class="p">14</span></li>
+<li><span class="t">11. Évaluation et résultats</span><span class="d"></span><span class="p">15</span></li>
+<li><span class="t">12. Sécurité, risques et éthique</span><span class="d"></span><span class="p">19</span></li>
+<li><span class="t">13. Limites et perspectives</span><span class="d"></span><span class="p">19</span></li>
+<li><span class="t">14. Gestion de projet</span><span class="d"></span><span class="p">20</span></li>
+<li><span class="t">15. Conclusion</span><span class="d"></span><span class="p">21</span></li>
+<li><span class="t">Références</span><span class="d"></span><span class="p">21</span></li>
+<li><span class="t">Annexe A – Reproduire les résultats</span><span class="d"></span><span class="p">22</span></li>
+<li><span class="t">Annexe B – Extrait du jeu d'évaluation</span><span class="d"></span><span class="p">23</span></li>
+<li><span class="t">Annexe C – Glossaire</span><span class="d"></span><span class="p">24</span></li>
+</ul>
+</section>
+
+<!-- ===================== 1. INTRODUCTION ===================== -->
+<h1 class="pb" id="ch1">1. Introduction</h1>
+<h2>1.1 Contexte</h2>
+<p>Au Maroc, la relation de travail est encadrée par la loi n° 65-99 relative au Code du travail, et le traitement des
+données personnelles par la loi n° 09-08, contrôlée par la CNDP. Beaucoup de ces dispositions sont d'ordre public : une
+clause qui fixe un salaire sous le SMIG, une période d'essai plus longue que le maximum légal ou une renonciation au repos
+hebdomadaire est nulle, même signée par le salarié. Les grandes entreprises disposent d'un service juridique ; les TPE et
+PME, elles, rédigent souvent leurs contrats à partir de modèles trouvés en ligne, parfois écrits pour le droit français.
+Faire relire chaque contrat par un avocat coûte cher et prend plusieurs jours.</p>
+<p>Les assistants d'IA généralistes semblent une solution, mais ils posent deux problèmes : ils peuvent citer un article
+qui n'existe pas ou appartient au droit français, et leur réponse peut varier d'une exécution à l'autre. Pour un usage
+juridique, une réponse fausse mais assurée est plus dangereuse qu'une absence de réponse.</p>
+
+<h2>1.2 Problème traité et objectif</h2>
+<p>Le projet répond à la question suivante : <i>peut-on signaler automatiquement les clauses non conformes d'un contrat de
+travail marocain, en citant à chaque fois l'article applicable, sans jamais inventer de base légale ?</i></p>
+<p>L'objectif est de permettre à un responsable RH de soumettre les clauses d'un contrat et d'obtenir en quelques secondes
+la liste des clauses non conformes, chacune justifiée par l'article de loi marocain applicable (en français et en
+arabe), avec une recommandation de correction et un score global de risque. L'outil doit savoir dire « je ne sais pas »
+(verdict INDETERMINE) quand la clause sort de son domaine.</p>
+
+<h2>1.3 Utilisateurs et scénario d'usage</h2>
+<ul>
+<li><b>Responsables RH et gérants de TPE/PME</b> : vérifier un contrat avant signature (« feu vert » ou liste de points à corriger).</li>
+<li><b>Juristes d'entreprise</b> : obtenir un pré-audit rapide avant leur propre relecture, centré sur les clauses à risque.</li>
+<li><b>DPO</b> : contrôler les clauses de traitement de données personnelles au regard de la loi 09-08.</li>
+</ul>
+<p>Scénario type : l'utilisateur ouvre l'interface, choisit son profil (la clé d'API détermine ce qu'il a le droit
+d'auditer), colle les clauses du contrat (une par paragraphe), choisit éventuellement un pilier juridique (droit social,
+numérique ou civil) et lance l'audit. Il lit ensuite le score global, le niveau de risque (VERT, ORANGE, ROUGE) et, pour
+chaque clause, le verdict, l'article cité, l'explication et la recommandation.</p>
+
+<h2>1.4 Plan du rapport</h2>
+<p>Le chapitre 2 fixe le cahier des charges et le chapitre 3 les écarts avec la fiche de cadrage. Les chapitres 4 à 7
+décrivent les données, l'architecture, les choix techniques et l'implémentation. Les chapitres 8 à 10 traitent de la
+qualité logicielle, du déploiement Docker et du suivi MLOps. Le chapitre 11 présente l'évaluation et la progression
+mesurée du prototype à la version finale ; les chapitres 12 à 15 couvrent la sécurité, les limites, la gestion de projet
+et la conclusion.</p>
+
+<!-- ===================== 2. CAHIER DES CHARGES ===================== -->
+<h1 id="ch2">2. Cahier des charges</h1>
+<h2>2.1 Exigences fonctionnelles</h2>
+<table>
+<tr><th style="width:6%">N°</th><th>Fonctionnalité</th><th style="width:30%">État à la livraison</th></tr>
+<tr><td>F1</td><td>Audit d'une ou plusieurs clauses : verdict, gravité, article cité (texte FR et AR), explication, recommandation de correction</td><td class="ok">Livrée, testée (API et interface)</td></tr>
+<tr><td>F2</td><td>Politique d'abstention : INDETERMINE si le meilleur score de similarité est sous le seuil, ou si aucune règle ne permet de conclure</td><td class="ok">Livrée, mesurée (100 % des textes hors sujet)</td></tr>
+<tr><td>F3</td><td>Rapport de risque : score global sur 100, niveau VERT / ORANGE / ROUGE, pénalités par pilier</td><td class="ok">Livrée</td></tr>
+<tr><td>F4</td><td>Contrôle d'accès par rôle (4 clés d'API), filtrage des piliers autorisés</td><td class="ok">Livrée, 44 tests</td></tr>
+<tr><td>F5</td><td>Exploitation : <code>/health</code>, <code>/metrics</code>, journaux JSON avec identifiant de requête</td><td class="ok">Livrée</td></tr>
+<tr><td>F6</td><td>Interopérabilité : passerelle Java (Spring Boot) qui appelle l'API pour un système d'information d'entreprise</td><td class="ok">Livrée (TP4)</td></tr>
+</table>
+<p class="cap">Tableau 1 – Fonctionnalités prévues et état à la livraison.</p>
+
+<h2>2.2 Exigences non fonctionnelles</h2>
+<table>
+<tr><th style="width:24%">Exigence</th><th>Cible</th><th style="width:30%">Mesure obtenue</th></tr>
+<tr><td>Fiabilité juridique</td><td>Aucune clause illégale déclarée conforme ; article toujours tiré de la base</td><td class="ok">0 erreur grave (68 clauses)</td></tr>
+<tr><td>Qualité de décision</td><td>F1 macro ≥ 0,70 sur le jeu de test (porte de qualité de la CI)</td><td class="ok">0,960</td></tr>
+<tr><td>Temps de réponse</td><td>Moins de 2 minutes par contrat (fiche de cadrage)</td><td class="ok">0,9 s pour 4 clauses via l'API ; 4,8 s pour 68 clauses</td></tr>
+<tr><td>Confidentialité</td><td>Aucun contrat envoyé à un service externe</td><td class="ok">Traitement 100 % local</td></tr>
+<tr><td>Reproductibilité</td><td>Même entrée, même verdict ; résultats rejouables</td><td class="ok">Mode déterministe, <code>dvc repro</code></td></tr>
+<tr><td>Déploiement</td><td>Une commande, sans Internet au démarrage</td><td class="ok"><code>docker compose up --build --wait</code>, pile saine en 29 s</td></tr>
+</table>
+<p class="cap">Tableau 2 – Exigences non fonctionnelles. Temps mesurés sur le poste de développement (Windows 11, CPU, sans GPU).</p>
+
+<h2>2.3 Hors périmètre</h2>
+<p>Lecture automatique des contrats scannés ou au format Word (l'interface accepte une pièce jointe mais n'en extrait pas le
+texte dans la configuration évaluée), conventions collectives et textes sectoriels, décrets d'application autres que le
+montant du SMIG (paramétré), conseil juridique engageant la responsabilité de l'outil.</p>
+
+<!-- ===================== 3. ÉCARTS ===================== -->
+<h1 id="ch3">3. Écarts avec la fiche de cadrage</h1>
+<p>La fiche de cadrage (octobre 2026) et le dossier de lancement (semaine 1) décrivaient un agent fondé sur GPT-4o-mini.
+Le tableau 3 compare ce qui était prévu à ce qui a été livré, et donne la raison de chaque écart.</p>
+<table class="long">
+<tr><th style="width:17%">Point</th><th style="width:26%">Prévu au cadrage</th><th style="width:25%">Livré</th><th>Raison de l'écart</th></tr>
+<tr><td>Moteur de décision</td><td>Chaîne LangChain + GPT-4o-mini (API OpenAI), sortie Pydantic</td><td>Recherche vectorielle locale + re-ranking + règles chiffrées ; LLM local (Ollama) facultatif, désactivé dans la configuration promue</td><td>Un LLM peut rendre un verdict différent d'une exécution à l'autre et citer un article inexistant ; les plafonds légaux se vérifient mieux en code. Aucun contrat ne quitte la machine, la CI n'a besoin d'aucune clé, coût nul.</td></tr>
+<tr><td>Coût par audit</td><td>≈ 0,01 $ (API OpenAI)</td><td>0 (tout est local)</td><td>Conséquence du point précédent.</td></tr>
+<tr><td>Entrée</td><td>Import PDF/Word, découpage automatique en clauses, OCR des scans</td><td>Saisie des clauses (une par paragraphe) ; pièce jointe affichée mais non extraite</td><td>Priorité donnée à la fiabilité du verdict, mesurable, plutôt qu'à l'extraction ; l'OCR reste une piste (chapitre 13).</td></tr>
+<tr><td>Corpus</td><td>≈ 600 articles (Code du travail, loi 09-08), en JSON</td><td>1 896 articles : Code du travail (589), loi 09-08 (67), D.O.C. (1 240), texte FR et AR</td><td>Le D.O.C. couvre les clauses civiles (dol, responsabilité) ; le texte arabe officiel permet de citer l'article dans les deux langues.</td></tr>
+<tr><td>Langues</td><td>Contrats en français ; questions en darija</td><td>Clauses en français et en arabe standard (8 clauses AR évaluées) ; darija non traitée</td><td>Le modèle d'embedding multilingue couvre l'arabe standard, pas le dialecte ; aucun corpus darija fiable.</td></tr>
+<tr><td>Critère de succès</td><td>&gt; 95 % des non-conformités détectées sur 20 faux contrats</td><td>68 clauses annotées, réparties en <i>dev</i> et <i>test</i> ; F1 macro, erreurs graves, article exact, abstention</td><td>Mesure plus fine et non biaisée (réglages sur <i>dev</i>, score sur <i>test</i>). Les 17 clauses non conformes du test sont toutes détectées (100 %).</td></tr>
+<tr><td>Écrans</td><td>3 écrans Streamlit (import, clauses, rapport avec export)</td><td>Un tableau de bord Streamlit (saisie, exemples, résultats, avertissement permanent) et un client web statique</td><td>Parcours plus court pour la démonstration ; l'export se fait par l'API (JSON).</td></tr>
+<tr><td>Hébergement</td><td>Streamlit Cloud ou Azure</td><td>Docker Compose (API, interface, MLflow), démarrage hors ligne</td><td>La fiche de suivi exige une démonstration en direct de l'application conteneurisée.</td></tr>
+<tr><td>Ajouts non prévus</td><td>—</td><td>RBAC 4 rôles, DVC + MLflow, registre et alias champion, passerelle Java, porte de qualité en CI</td><td>Exigences des TP du module (TP2 à TP6) intégrées au projet.</td></tr>
+</table>
+<p class="cap">Tableau 3 – Écarts entre la fiche de cadrage et la version livrée.</p>
+<p>L'écart principal est l'abandon d'un LLM comme juge. Le MVP du 30 novembre utilisait déjà un modèle local (Ollama),
+avec un repli sur des mots-clés ; en constatant qu'il déclarait conformes des clauses manifestement illégales, comme une
+période d'essai de quatre mois, nous avons confié la décision à des règles chiffrées. La mesure rétrospective du MVP
+(section 11.3) chiffre ce constat : 8 clauses illégales sur 17 déclarées conformes dans le jeu de test.</p>
+
+<!-- ===================== 4. DONNÉES ===================== -->
+<h1 id="ch4">4. Données</h1>
+<h2>4.1 Corpus juridique</h2>
+<p>Les textes proviennent du portail Adala du ministère de la Justice, dans leur version consolidée disponible en PDF. Les
+textes législatifs ne sont pas protégés par le droit d'auteur, ce qui autorise leur reproduction et leur indexation. Les
+scripts d'extraction (<code>extract_all_laws.py</code>, <code>build_legal_dataset.py</code>) extraient le texte des
+PDF (pypdf), normalisent l'arabe, découpent chaque texte en articles, associent la version française et la version arabe
+d'un même article, ajoutent les sujets traités, puis écrivent un fichier JSON unique : <code>data/lexiaudit_master_legal_corpus.json</code> (24,8 Mo).</p>
+<table>
+<tr><th>Texte</th><th>Pilier</th><th class="n">Articles</th><th>Usage principal</th></tr>
+<tr><td>Loi n° 65-99 relative au Code du travail</td><td>droit_social</td><td class="n">589</td><td>Contrat de travail, essai, durée, repos, congés, salaire, licenciement</td></tr>
+<tr><td>Loi n° 09-08 (données personnelles)</td><td>droit_numerique</td><td class="n">67</td><td>Consentement, finalité, droits d'accès et d'opposition, sécurité, transferts</td></tr>
+<tr><td>Dahir des obligations et contrats (D.O.C.)</td><td>droit_civil</td><td class="n">1 240</td><td>Clauses civiles : dol, exonération de responsabilité, obligations</td></tr>
+<tr><td colspan="2"><b>Total</b></td><td class="n"><b>1 896</b></td><td>Un article = une unité indexée et citée</td></tr>
+</table>
+<p class="cap">Tableau 4 – Composition du corpus juridique.</p>
+<p>Chaque article est un objet JSON dont l'identifiant canonique (<code>canonical_id</code>) sert de clé dans tout le
+projet, de l'index vectoriel jusqu'au jeu d'évaluation :</p>
+<pre>{ "canonical_id": "MAR-SOC-L65-99-ART-014",  "pillar": "droit_social",  "article_no": 14,
+  "source_law": { "code": ..., "name_fr": "Code du Travail (Loi n° 65-99)", "name_ar": ..., "official_bulletin": ... },
+  "content": { "fr": { "title": "Article 14", "full_text": "La période d'essai pour les contrats à durée indéterminée ..." },
+               "ar": { "title": "المادة 14", "full_text": "..." } },
+  "is_public_order": true,  "severity_default": "CRITICAL",  "topic_tags": ["periode_essai", "recrutement_contrat"] }</pre>
+<p>Le champ <code>is_public_order</code> indique une disposition impérative : une clause contraire est plus grave, ce qui
+augmente sa pénalité dans le score global (section 7.4).</p>
+
+<h2>4.2 Jeu d'évaluation annoté</h2>
+<p>Le dossier de lancement prévoyait 20 cas. Pour mesurer la qualité de façon fiable, nous avons écrit
+<code>data/eval/clauses_eval.csv</code> : 68 clauses fictives, chacune avec son verdict attendu, le ou les articles attendus
+et une justification. Les verdicts et articles ont été rédigés puis relus sur le texte officiel. Le jeu contient
+volontairement des <b>textes hors sujet</b> (le moteur doit s'abstenir) et des <b>pièges</b> : des phrases qui contiennent
+un mot trompeur (« Madame » lu comme « MAD », « procéder » qui contient « céder », un remboursement de frais de 300 MAD qui
+n'est pas un salaire).</p>
+<table class="long">
+<tr><th>Catégorie</th><th class="n">Clauses</th><th>Article(s) visé(s)</th><th>Exemple</th></tr>
+<tr><td>Salaire minimum (SMIG)</td><td class="n">10</td><td>356</td><td>Le salarié percevra un salaire mensuel net de 2 500 MAD.</td></tr>
+<tr><td>Période d'essai</td><td class="n">9</td><td>14</td><td>La période d&#x27;essai de l&#x27;employé est fixée à quatre mois.</td></tr>
+<tr><td>Durée du travail</td><td class="n">6</td><td>184</td><td>La durée hebdomadaire de travail est fixée à 44 heures par semaine.</td></tr>
+<tr><td>Repos hebdomadaire</td><td class="n">5</td><td>205</td><td>Le salarié bénéficie d&#x27;un repos hebdomadaire de 12 heures.</td></tr>
+<tr><td>Congé annuel</td><td class="n">5</td><td>231</td><td>Le salarié a droit à un congé annuel payé d&#x27;un jour et demi par mois de service.</td></tr>
+<tr><td>Âge minimum</td><td class="n">2</td><td>143</td><td>L&#x27;entreprise pourra embaucher des mineurs âgés de 13 ans pour l&#x27;emballage.</td></tr>
+<tr><td>Heures supplémentaires</td><td class="n">3</td><td>196 à 202</td><td>Les heures supplémentaires seront payées sans majoration.</td></tr>
+<tr><td>Travail de nuit</td><td class="n">1</td><td>172 et s.</td><td>Le travail de nuit est soumis aux dispositions légales et réglementaires applicables.</td></tr>
+<tr><td>Jours fériés</td><td class="n">2</td><td>217</td><td>Le salarié bénéficie des jours de fêtes payés prévus par la réglementation en vigueur.</td></tr>
+<tr><td>Licenciement, discipline</td><td class="n">4</td><td>37, 61, 62…</td><td>Le salarié s&#x27;interdit de contester toute sanction disciplinaire.</td></tr>
+<tr><td>Données personnelles</td><td class="n">8</td><td>09-08 : 4, 7, 23…</td><td>Les données personnelles des clients seront transférées vers un pays tiers sans autorisation de la CNDP.</td></tr>
+<tr><td>Hors sujet</td><td class="n">8</td><td>— (abstention)</td><td>La recette du tajine nécessite trois heures de cuisson à feu doux.</td></tr>
+<tr><td>Pièges</td><td class="n">5</td><td>— (abstention)</td><td>Madame la Directrice signera le présent avenant.</td></tr>
+</table>
+<p class="cap">Tableau 5 – Composition du jeu d'évaluation (68 clauses : 32 non conformes, 23 conformes, 13 abstentions
+attendues ; 60 en français, 8 en arabe).</p>
+<p><b>Séparation dev / test.</b> Les clauses sont réparties en deux moitiés de 34 : <i>dev</i> sert à régler le moteur
+(seuil, règles, mots-clés) et à choisir la configuration promue ; <i>test</i> ne sert qu'à mesurer le score final. Chaque
+catégorie est présente dans les deux moitiés, sauf le travail de nuit (une seule clause, en <i>dev</i>). Cette séparation évite de rapporter un score obtenu sur les clauses mêmes qui
+ont servi à écrire les règles.</p>
+
+<h2>4.3 Versionnement et données personnelles</h2>
+<p>Les PDF sources (<code>data/raw/</code>, 37 Mo) et l'index vectoriel (<code>chroma_db/</code>) sont suivis par DVC et
+stockés hors de Git, sur un remote DVC (<code>monstockage</code>) ; Git ne garde que leurs empreintes
+(<code>data/raw.dvc</code>, <code>dvc.lock</code>). Le projet ne traite aucune donnée personnelle réelle : le corpus est
+public et toutes les clauses d'évaluation sont fictives.</p>
+
+<!-- ===================== 5. ARCHITECTURE ===================== -->
+<h1 id="ch5">5. Architecture</h1>
+<h2>5.1 Vue d'ensemble</h2>
+<figure>
+<svg viewBox="0 0 760 200" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:66mm">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5866"/></marker></defs>
+  <g font-size="11" fill="#1b1f24">
+    <rect x="6" y="14" width="108" height="30" rx="5" fill="#e8eef4" stroke="#0b3d5c"/><text x="60" y="33" text-anchor="middle">UI Streamlit :8501</text>
+    <rect x="6" y="52" width="108" height="30" rx="5" fill="#e8eef4" stroke="#0b3d5c"/><text x="60" y="71" text-anchor="middle">Client web statique</text>
+    <rect x="6" y="90" width="108" height="30" rx="5" fill="#e8eef4" stroke="#0b3d5c"/><text x="60" y="109" text-anchor="middle">Passerelle Java</text>
+    <rect x="140" y="20" width="608" height="96" rx="7" fill="#fbfcfd" stroke="#0b3d5c" stroke-dasharray="4 3"/>
+    <text x="150" y="35" font-size="10" fill="#0b3d5c">API FastAPI :8000 · /api/v1 · conteneur non-root</text>
+    <rect x="150" y="46" width="78" height="40" rx="5" fill="#fff" stroke="#4a5866"/><text x="189" y="63" text-anchor="middle">RBAC</text><text x="189" y="77" text-anchor="middle" font-size="9">X-API-Key</text>
+    <rect x="246" y="46" width="96" height="40" rx="5" fill="#fff" stroke="#4a5866"/><text x="294" y="63" text-anchor="middle">Recherche</text><text x="294" y="77" text-anchor="middle" font-size="9">vectorielle top_k=10</text>
+    <rect x="360" y="46" width="86" height="40" rx="5" fill="#fff" stroke="#4a5866"/><text x="403" y="63" text-anchor="middle">Re-ranker</text><text x="403" y="77" text-anchor="middle" font-size="9">juridique</text>
+    <rect x="464" y="46" width="78" height="40" rx="5" fill="#fff4e5" stroke="#b26b00"/><text x="503" y="63" text-anchor="middle">score ≥ 0,45 ?</text><text x="503" y="77" text-anchor="middle" font-size="9">sinon INDETERMINE</text>
+    <rect x="560" y="46" width="88" height="40" rx="5" fill="#fff" stroke="#4a5866"/><text x="604" y="63" text-anchor="middle">Règles</text><text x="604" y="77" text-anchor="middle" font-size="9">chiffrées</text>
+    <rect x="664" y="46" width="76" height="40" rx="5" fill="#fff" stroke="#4a5866" stroke-dasharray="3 2"/><text x="702" y="63" text-anchor="middle">LLM local</text><text x="702" y="77" text-anchor="middle" font-size="9">facultatif</text>
+    <path d="M114,29 L150,58" stroke="#4a5866" marker-end="url(#a)" fill="none"/><path d="M114,67 L150,66" stroke="#4a5866" marker-end="url(#a)" fill="none"/><path d="M114,105 L150,76" stroke="#4a5866" marker-end="url(#a)" fill="none"/>
+    <path d="M228,66 L244,66" stroke="#4a5866" marker-end="url(#a)"/><path d="M342,66 L358,66" stroke="#4a5866" marker-end="url(#a)"/>
+    <path d="M446,66 L462,66" stroke="#4a5866" marker-end="url(#a)"/><path d="M542,66 L558,66" stroke="#4a5866" marker-end="url(#a)"/><path d="M648,66 L662,66" stroke="#4a5866" marker-end="url(#a)"/>
+    <rect x="236" y="140" width="116" height="40" rx="5" fill="#eef6ee" stroke="#1a7f37"/><text x="294" y="157" text-anchor="middle">chroma_db</text><text x="294" y="171" text-anchor="middle" font-size="9">volume, sortie DVC</text>
+    <rect x="400" y="140" width="150" height="40" rx="5" fill="#eef6ee" stroke="#1a7f37"/><text x="475" y="157" text-anchor="middle">/models/champion.json</text><text x="475" y="171" text-anchor="middle" font-size="9">volume :ro (MODEL_PATH)</text>
+    <rect x="590" y="140" width="158" height="40" rx="5" fill="#f3eefb" stroke="#6f42c1"/><text x="669" y="157" text-anchor="middle">Registre MLflow</text><text x="669" y="171" text-anchor="middle" font-size="9">lexiaudit-rag@champion</text>
+    <rect x="6" y="140" width="190" height="40" rx="5" fill="#eef6ee" stroke="#1a7f37"/><text x="101" y="157" text-anchor="middle">Corpus JSON (1 896 articles)</text><text x="101" y="171" text-anchor="middle" font-size="9">texte FR/AR cité dans la réponse</text>
+    <path d="M294,138 L294,88" stroke="#1a7f37" marker-end="url(#a)"/><path d="M475,138 L490,88" stroke="#1a7f37" marker-end="url(#a)"/>
+    <path d="M588,160 L552,160" stroke="#6f42c1" marker-end="url(#a)"/><path d="M196,160 L234,160" stroke="#1a7f37" marker-end="url(#a)"/>
+  </g>
+</svg>
+<figcaption>Figure 1 – Architecture : trois clients, l'API et son moteur, et les artefacts servis (index vectoriel et configuration promue, montés en volume).</figcaption>
+</figure>
+<p>L'application suit une architecture client-serveur. Toute la logique est dans l'API : les clients (interface Streamlit,
+client web statique, passerelle Java) n'envoient que du texte et affichent la réponse JSON. Le moteur
+(<code>src/auditor.py</code>) lit deux artefacts produits par le pipeline MLOps : l'index vectoriel ChromaDB, construit à
+partir du corpus, et la configuration promue (<code>champion.json</code> : seuil, <code>top_k</code>, usage du LLM, version),
+exportée depuis le registre MLflow. Changer de configuration ne demande donc ni modification du code ni reconstruction de
+l'image.</p>
+
+<h2>5.2 Parcours d'une requête</h2>
+<p>Nous suivons une requête réelle envoyée à l'API conteneurisée le 7 décembre 2026, avec quatre clauses : une période
+d'essai trop longue, un salaire en arabe sous le SMIG, un congé conforme et un texte hors sujet.</p>
+<ol>
+<li><b>Envoi.</b> L'interface appelle <code>POST /api/v1/predict</code> avec l'en-tête <code>X-API-Key</code> et un corps JSON
+<code>{"document_title": ..., "clauses": [{"text": ...}, ...], "target_pillar": "all"}</code>.</li>
+<li><b>Validation et contrôle d'accès.</b> Pydantic valide le corps (un texte vide renvoie 422). La clé est comparée à temps
+constant aux quatre clés configurées ; le rôle obtenu doit être habilité pour le pilier demandé, sinon 403.</li>
+<li><b>Recherche.</b> Pour chaque clause, le moteur calcule l'embedding (MiniLM multilingue) et récupère les 10 articles les
+plus proches dans ChromaDB (similarité cosinus), éventuellement filtrés par pilier.</li>
+<li><b>Re-classement juridique.</b> <code>LegalReRanker</code> détecte le sujet de la clause (essai, salaire, durée,
+repos, congés, âge, données…), injecte les articles de référence de ce sujet s'ils manquent (ex. article 14 pour l'essai)
+et recalcule un score composite.</li>
+<li><b>Abstention.</b> Si le meilleur score est inférieur au seuil promu (0,45), la réponse est INDETERMINE, sans article.
+Le texte sur le tajine obtient 0,352 : le moteur s'abstient.</li>
+<li><b>Décision.</b> Sinon, l'analyse déterministe (figure 2) applique les règles chiffrées à la clause et à l'article
+retenu. « Quatre mois » est converti en 120 jours et comparé au plafond de 45 jours d'un employé (article 14).</li>
+<li><b>Gravité et score.</b> Une non-conformité à une disposition d'ordre public est CRITIQUE ; ses points de risque
+alimentent le score global et le niveau de risque.</li>
+<li><b>Réponse.</b> L'API renvoie le résumé et le détail par clause, journalise la requête (JSON, identifiant de requête,
+durée) et met à jour les compteurs de <code>/metrics</code>.</li>
+</ol>
+<table>
+<tr><th style="width:39%">Clause envoyée</th><th style="width:15%">Verdict</th><th style="width:12%">Article</th><th class="n" style="width:8%">Score</th><th>Explication renvoyée (abrégée)</th></tr>
+<tr><td>La période d'essai de l'employé est fixée à quatre mois.</td><td class="ko">NON_CONFORME<br><span class="small">CRITIQUE</span></td><td>14</td><td class="n">0,93</td><td>Environ 120 jours, au-delà du maximum légal de 45 jours pour un employé.</td></tr>
+<tr><td class="ar">يتقاضى الأجير أجرا شهريا قدره 2000 درهم.</td><td class="ko">NON_CONFORME<br><span class="small">CRITIQUE</span></td><td>356</td><td class="n">0,95</td><td>2 000 MAD, inférieur au SMIG configuré (3 422,72 MAD brut par mois).</td></tr>
+<tr><td>Le salarié a droit à un congé annuel payé d'un jour et demi par mois de service.</td><td class="ok">CONFORME</td><td>231</td><td class="n">0,93</td><td>1,5 jour par mois : au moins le minimum légal.</td></tr>
+<tr><td>La recette du tajine nécessite trois heures de cuisson à feu doux.</td><td class="warn">INDETERMINE</td><td>—</td><td class="n">0,35</td><td>Score 0,352 &lt; seuil 0,45 : abstention.</td></tr>
+</table>
+<p class="cap">Tableau 6 – Réponse réelle de l'API (HTTP 200, 0,9 s). Résumé : 4 clauses, 2 non conformes, 1 conforme,
+1 indéterminée ; score global 2,5 / 100, niveau ROUGE (deux non-conformités critiques de 48,75 points chacune).</p>
+
+<h2>5.3 Cascade de décision</h2>
+<figure>
+<svg viewBox="0 0 760 214" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:70mm">
+  <defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5866"/></marker></defs>
+  <g font-size="10.5" fill="#1b1f24">
+    <rect x="4" y="12" width="118" height="44" rx="5" fill="#e8eef4" stroke="#0b3d5c"/><text x="63" y="31" text-anchor="middle">Clause + article</text><text x="63" y="45" text-anchor="middle" font-size="9">retenu (score ≥ 0,45)</text>
+    <rect x="148" y="12" width="118" height="44" rx="5" fill="#fff" stroke="#4a5866" stroke-dasharray="3 2"/><text x="207" y="31" text-anchor="middle">LLM local actif ?</text><text x="207" y="45" text-anchor="middle" font-size="9">non dans le champion</text>
+    <path d="M122,34 L146,34" stroke="#4a5866" marker-end="url(#b)"/>
+    <text x="283" y="50" font-size="9" fill="#4a5866" text-anchor="middle">non</text>
+    <path d="M266,34 L300,34" stroke="#4a5866" marker-end="url(#b)"/>
+    <rect x="302" y="8" width="452" height="150" rx="7" fill="#fbfcfd" stroke="#0b3d5c"/>
+    <text x="312" y="23" font-size="9.5" fill="#0b3d5c">Analyse déterministe (src/auditor.py, src/legal_rules.py) : la première règle qui conclut l'emporte</text>
+    <rect x="312" y="32" width="140" height="34" rx="4" fill="#fff" stroke="#4a5866"/><text x="382" y="47" text-anchor="middle">1. SMIG (art. 356)</text><text x="382" y="60" text-anchor="middle" font-size="8.5">net, brut, horaire ; frais exclus</text>
+    <rect x="460" y="32" width="140" height="34" rx="4" fill="#fff" stroke="#4a5866"/><text x="530" y="47" text-anchor="middle">2. Heures supp.</text><text x="530" y="60" text-anchor="middle" font-size="8.5">art. 196 à 202 (majoration)</text>
+    <rect x="608" y="32" width="138" height="34" rx="4" fill="#fff" stroke="#4a5866"/><text x="677" y="47" text-anchor="middle">3. Travail de nuit</text><text x="677" y="60" text-anchor="middle" font-size="8.5">art. 172 et suivants</text>
+    <rect x="312" y="74" width="288" height="34" rx="4" fill="#fff" stroke="#4a5866"/><text x="456" y="89" text-anchor="middle">4. Règles chiffrées : essai (14), âge (143), durée (184),</text><text x="456" y="102" text-anchor="middle" font-size="8.5">repos (205), congé (231), loi 09-08 (4, 7, 9, 23)</text>
+    <rect x="608" y="74" width="138" height="34" rx="4" fill="#fff" stroke="#4a5866"/><text x="677" y="89" text-anchor="middle">5. Infractions</text><text x="677" y="102" text-anchor="middle" font-size="8.5">mots entiers FR / AR</text>
+    <rect x="312" y="116" width="288" height="34" rx="4" fill="#fff" stroke="#4a5866"/><text x="456" y="131" text-anchor="middle">6. Renvoi exprès au cadre légal</text><text x="456" y="144" text-anchor="middle" font-size="8.5">« conformément à la réglementation… » → CONFORME</text>
+    <rect x="608" y="116" width="138" height="34" rx="4" fill="#fff4e5" stroke="#b26b00"/><text x="677" y="131" text-anchor="middle">Aucune règle</text><text x="677" y="144" text-anchor="middle" font-size="8.5">→ INDETERMINE</text>
+    <rect x="148" y="100" width="118" height="44" rx="5" fill="#fff" stroke="#4a5866" stroke-dasharray="3 2"/><text x="207" y="119" text-anchor="middle">Verdict du LLM</text><text x="207" y="133" text-anchor="middle" font-size="9">limité à l'article fourni</text>
+    <path d="M207,56 L207,98" stroke="#4a5866" marker-end="url(#b)" stroke-dasharray="3 2"/><text x="212" y="80" font-size="9" fill="#4a5866">oui</text>
+    <rect x="148" y="170" width="300" height="38" rx="5" fill="#e8eef4" stroke="#0b3d5c"/><text x="298" y="186" text-anchor="middle">Gravité (CRITIQUE si ordre public) · points de risque</text><text x="298" y="200" text-anchor="middle" font-size="9">verdict, article FR/AR, explication, recommandation</text>
+    <path d="M207,144 L207,168" stroke="#4a5866" marker-end="url(#b)" stroke-dasharray="3 2"/><path d="M450,158 L420,168" stroke="#4a5866" marker-end="url(#b)"/>
+  </g>
+</svg>
+<figcaption>Figure 2 – Cascade de décision après la recherche. Dans la configuration promue (<code>use_llm: false</code>), seule la branche déterministe est utilisée.</figcaption>
+</figure>
+<p>L'ordre de la cascade compte. Le SMIG est testé en premier parce qu'une clause de salaire contient souvent d'autres
+mots-clés (heures, mois) ; une non-conformité trouvée par une règle chiffrée prime sur une simple détection de mots
+d'infraction ; et, faute de règle applicable, le moteur rend INDETERMINE au lieu de déclarer la clause conforme par défaut.
+C'est cette dernière décision qui garantit l'absence d'erreur grave.</p>
+
+<!-- ===================== 6. CHOIX TECHNIQUES ===================== -->
+<h1 id="ch6">6. Choix techniques et alternatives écartées</h1>
+<p>Chaque choix ci-dessous a été comparé à au moins une alternative ; le critère principal reste la fiabilité juridique,
+puis la confidentialité et la reproductibilité.</p>
+<table class="long">
+<tr><th style="width:13%">Composant</th><th style="width:20%">Choix retenu</th><th style="width:16%">Alternative écartée</th><th>Justification</th></tr>
+<tr><td>Embeddings</td><td><code>paraphrase-multilingual-MiniLM-L12-v2</code> (local, 384 dimensions)</td><td>OpenAI <code>text-embedding-3-small</code> ; CamemBERT</td><td>Français et arabe dans le même espace vectoriel : une clause arabe retrouve l'article même si la requête et le titre diffèrent de langue. Gratuit, hors ligne (480 Mo embarqués dans l'image). CamemBERT ne couvre pas l'arabe.</td></tr>
+<tr><td>Base vectorielle</td><td>ChromaDB persistante, cosinus</td><td>FAISS ; pgvector</td><td>Métadonnées (pilier, numéro, ordre public) stockées avec les vecteurs : filtrage par pilier et par habilitation sans code supplémentaire. FAISS n'a pas de métadonnées ; pgvector impose un serveur PostgreSQL.</td></tr>
+<tr><td>Décision</td><td>Règles chiffrées + seuil d'abstention</td><td>LLM seul (GPT-4o-mini prévu, Mistral local via Ollama)</td><td>Verdicts identiques d'une exécution à l'autre, vérifiables ligne par ligne ; aucun article inventé, puisque l'article cité vient toujours de la base. Le LLM reste branché en option, limité à l'article fourni.</td></tr>
+<tr><td>Re-classement</td><td>Re-ranker juridique par sujet (règles)</td><td>Cross-encoder neuronal</td><td>La similarité brute confond des articles voisins (ex. article 363 au lieu de 356 pour le SMIG en arabe) ; injecter l'article de référence du sujet corrige ces cas sans modèle supplémentaire ni latence.</td></tr>
+<tr><td>Abstention</td><td>Seuil sur le score (0,45), choisi par essais MLflow</td><td>Toujours répondre</td><td>Un texte hors sujet obtient au plus 0,37 et une clause juridique au moins 0,73 après re-ranking : le seuil sépare nettement les deux (section 11.6).</td></tr>
+<tr><td>API</td><td>FastAPI, versionnée <code>/api/v1</code></td><td>Flask ; Django REST</td><td>Validation Pydantic, documentation OpenAPI et dépendances de sécurité (clé d'API) natives ; asynchrone.</td></tr>
+<tr><td>Interface</td><td>Streamlit + client HTTP séparé</td><td>React</td><td>Interface écrite en Python par la même équipe ; le client <code>ui/client.py</code> isole les appels HTTP et se teste seul (15 tests).</td></tr>
+<tr><td>Données et essais</td><td>DVC + MLflow (SQLite)</td><td>Suivi manuel dans un tableur</td><td>Données, index, paramètres et métriques versionnés ensemble ; comparaison des essais et promotion contrôlée par un seuil.</td></tr>
+<tr><td>Déploiement</td><td>Docker Compose, image en deux étapes</td><td>Streamlit Cloud ; Azure App Service</td><td>Démonstration hors ligne exigée ; même image en local, en CI et en démonstration ; secrets fournis à l'exécution.</td></tr>
+</table>
+<p class="cap">Tableau 7 – Choix techniques comparés à une alternative écartée.</p>
+<h2>6.1 Pourquoi des règles plutôt qu'un LLM pour décider</h2>
+<p>Le droit du travail fixe beaucoup de seuils chiffrés : 3 190 MAD net par mois, 45 jours d'essai pour un employé,
+44 heures par semaine, 24 heures de repos hebdomadaire, 1,5 jour de congé par mois, 15 ans d'âge minimum. Comparer un
+nombre à un seuil est exactement ce qu'un programme fait sans erreur, et ce qu'un modèle de langage fait mal : il doit
+d'abord extraire la valeur, la convertir (« quatre mois » en 120 jours, un salaire horaire en mensuel), puis la comparer.
+Le MVP, qui laissait cette décision à la similarité et à des mots-clés, déclarait conforme une période d'essai de quatre
+mois parce qu'elle citait bien l'article 14. Nous avons donc confié la décision aux règles et réservé la recherche
+vectorielle à ce qu'elle fait bien : trouver l'article applicable.</p>
+<p>Ce choix a un coût : sur un sujet sans règle, le moteur s'abstient. Nous l'acceptons, car une abstention renvoie la
+clause à un juriste alors qu'un faux « conforme » la laisse signer.</p>
+
+<!-- ===================== 7. IMPLÉMENTATION ===================== -->
+<h1 id="ch7">7. Implémentation</h1>
+<h2>7.1 Organisation du code</h2>
+<table>
+<tr><th style="width:24%">Dossier / fichier</th><th class="n" style="width:9%">Lignes</th><th>Rôle</th></tr>
+<tr><td><code>src/auditor.py</code></td><td class="n">679</td><td>Moteur : recherche, abstention, cascade de décision, score global, appel facultatif au LLM local</td></tr>
+<tr><td><code>src/legal_classifier.py</code></td><td class="n">382</td><td>Détection du sujet, extraction des montants et articles cités, re-ranker juridique</td></tr>
+<tr><td><code>src/legal_rules.py</code></td><td class="n">261</td><td>Règles chiffrées (articles 14, 143, 184, 205, 231 ; loi 09-08)</td></tr>
+<tr><td><code>src/config.py</code>, <code>src/monitoring.py</code></td><td class="n">373</td><td>Configuration (variables d'environnement, <code>MODEL_PATH</code>, SMIG), journaux JSON et métriques</td></tr>
+<tr><td><code>api/</code> (<code>main.py</code>, <code>auth.py</code>, <code>schemas.py</code>, <code>v1/router.py</code>)</td><td class="n">812</td><td>API FastAPI, RBAC, schémas Pydantic, routes versionnées</td></tr>
+<tr><td><code>ui/</code> (<code>app.py</code>, <code>client.py</code>)</td><td class="n">481</td><td>Interface Streamlit et client HTTP</td></tr>
+<tr><td><code>scripts/</code></td><td class="n">764</td><td><code>build_index</code>, <code>evaluate</code>, <code>promote</code>, <code>predict</code>, <code>quality_gate</code>, <code>smoke_test</code>, <code>mesurer_version</code></td></tr>
+<tr><td><code>interop-java/</code></td><td class="n">—</td><td>Passerelle Spring Boot : contrôleur, DTO et service qui appellent l'API</td></tr>
+<tr><td><code>tests/</code></td><td class="n">—</td><td>137 tests pytest (chapitre 8)</td></tr>
+</table>
+<p class="cap">Tableau 8 – Organisation du code Python (lignes comptées avec <code>wc -l</code>).</p>
+
+<h2>7.2 API et contrôle d'accès</h2>
+<table class="long">
+<tr><th style="width:9%">Méthode</th><th style="width:30%">Route</th><th>Rôle</th></tr>
+<tr><td>POST</td><td><code>/api/v1/predict</code> (alias <code>/audit</code>)</td><td>Audit des clauses : verdicts, articles, score global, niveau de risque</td></tr>
+<tr><td>POST</td><td><code>/api/v1/chat</code></td><td>Assistant conversationnel (LLM local requis ; non évalué)</td></tr>
+<tr><td>GET</td><td><code>/api/v1/health</code></td><td>État du service, index chargé, configuration champion servie</td></tr>
+<tr><td>GET</td><td><code>/api/v1/me</code></td><td>Profil et piliers autorisés pour la clé présentée</td></tr>
+<tr><td>GET</td><td><code>/api/v1/metrics</code></td><td>Compteurs d'exploitation (rôles ADMIN et AUDITEUR_GLOBAL)</td></tr>
+</table>
+<p class="cap">Tableau 9 – Routes de l'API (documentation OpenAPI générée sur <code>/docs</code>).</p>
+<table>
+<tr><th style="width:24%">Rôle</th><th style="width:36%">Profil</th><th>Piliers autorisés</th></tr>
+<tr><td>ADMIN</td><td>Administrateur du système</td><td>tous, plus <code>/metrics</code></td></tr>
+<tr><td>AUDITEUR_GLOBAL</td><td>Auditeur juridique senior</td><td>tous, plus <code>/metrics</code></td></tr>
+<tr><td>AUDITEUR_SOCIAL</td><td>Auditeur RH</td><td>droit social (Code du travail)</td></tr>
+<tr><td>DPO_NUMERIQUE</td><td>Délégué à la protection des données</td><td>droit numérique (loi 09-08)</td></tr>
+</table>
+<p class="cap">Tableau 10 – Rôles RBAC. Une clé absente renvoie 401, un pilier non autorisé 403.</p>
+<p>En production (<code>ENVIRONMENT=production</code>), l'API refuse de démarrer si les quatre clés ne sont pas définies, distinctes
+et longues d'au moins 24 caractères ; en développement, elle génère des clés aléatoires pour la session et l'indique. La
+comparaison des clés se fait à temps constant (<code>hmac.compare_digest</code>) pour empêcher de deviner une clé en
+mesurant le temps de réponse. CORS n'accepte que les origines listées, jamais « * ». Les erreurs internes renvoient un
+identifiant de requête, sans trace de pile.</p>
+
+<h2>7.3 Règles chiffrées</h2>
+<table>
+<tr><th style="width:21%">Sujet</th><th style="width:13%">Article</th><th>Règle appliquée</th></tr>
+<tr><td>Salaire minimum</td><td>356 (65-99)</td><td>Montant comparé au SMIG configuré : 3 190 MAD net, 3 422,72 MAD brut ou 17,92 MAD de l'heure ; un remboursement de frais est exclu</td></tr>
+<tr><td>Période d'essai (CDI)</td><td>14</td><td>Maximum 90 jours (cadres), 45 jours (employés), 15 jours (ouvriers) ; un seul renouvellement</td></tr>
+<tr><td>Âge minimum</td><td>143</td><td>Pas d'embauche avant 15 ans</td></tr>
+<tr><td>Durée du travail</td><td>184</td><td>44 heures par semaine, 10 heures par jour au plus</td></tr>
+<tr><td>Repos hebdomadaire</td><td>205</td><td>24 heures consécutives au moins ; renonciation interdite</td></tr>
+<tr><td>Congé annuel</td><td>231</td><td>1,5 jour par mois de service (18 jours par an) au moins</td></tr>
+<tr><td>Données personnelles</td><td>09-08 : 4, 7–9, 23</td><td>Consentement, droits d'accès, de rectification et d'opposition, sécurité du traitement</td></tr>
+</table>
+<p class="cap">Tableau 11 – Règles déterministes. Les valeurs du SMIG sont des paramètres (<code>SMIG_MENSUEL_NET</code>, <code>SMIG_HORAIRE</code>), à vérifier au Bulletin officiel.</p>
+<p>Chaque règle détecte d'abord son sujet en français et en arabe, puis extrait la valeur. L'extrait ci-dessous montre la
+règle de la période d'essai ; la conversion des durées (« quatre mois », « un mois et demi », « 15 jours ») est faite par
+une fonction commune.</p>
+<pre>_ESSAI_MAX_JOURS = {"cadre": 90, "employé": 45, "ouvrier": 15}      # article 14, loi 65-99
+
+def regle_periode_essai(texte: str) -&gt; Optional[Verdict]:
+    t = texte.lower()
+    if not any(k in t for k in ["période d'essai", "periode d'essai", "مدة الاختبار", "فترة الاختبار"]):
+        return None              # autre sujet : la règle ne conclut pas
+    ...  # CDD exclus ; catégorie (cadre, employé, ouvrier) ; renouvellements ; durée convertie en jours
+    if renouv and categorie:
+        return _resultat("NON_CONFORME", 14,
+            "L'article 14 du Code du travail n'autorise qu'un seul renouvellement de la période d'essai.", ...)
+    limite = _ESSAI_MAX_JOURS[categorie]
+    if jours &gt; limite:
+        return _resultat("NON_CONFORME", 14,
+            f"La période d'essai stipulée (environ {jours:.0f} jours) dépasse le maximum légal pour un "
+            f"{categorie} ({limite} jours) fixé par l'article 14 du Code du travail.", ...)
+    return _resultat("CONFORME", 14, ...)</pre>
+<p class="cap">Extrait abrégé de <code>src/legal_rules.py</code> (les « ... » remplacent l'extraction des valeurs et la recommandation).</p>
+<p>La détection des mots d'infraction se fait par <b>mots entiers</b> : « céder » ne correspond plus à « procéder », ni
+« MAD » à « Madame ». Ces deux pièges faisaient échouer le MVP (section 11.5).</p>
+
+<h2>7.4 Score global et niveau de risque</h2>
+<p>Chaque clause non conforme reçoit des points de risque : <i>points = gravité × poids du pilier × facteur d'ordre
+public</i>, avec une gravité de 30 (CRITIQUE), 15 (MAJEURE) ou 5 (MINEURE), un poids de 1,3 (droit social), 1,2 (droit
+numérique) ou 1,0 (droit civil) et un facteur de 1,25 si la disposition est d'ordre public. Le score global vaut
+100 moins la somme des points, borné à 0. Le niveau est VERT si le score est d'au moins 75 sans aucune non-conformité,
+ORANGE au-dessus de 50, ROUGE sinon. Dans l'exemple du tableau 6, deux non-conformités critiques en droit social
+(30 × 1,3 × 1,25 = 48,75 points chacune) donnent 2,5 / 100, niveau ROUGE. Ces poids sont un choix de l'équipe, pas une
+norme : ils ordonnent les contrats par risque, sans valeur juridique.</p>
+
+<h2>7.5 Interface</h2>
+<figure>
+<img src="../captures/ui_accueil.png" alt="Interface Streamlit" style="max-height:92mm">
+<figcaption>Figure 3 – Interface Streamlit : choix du profil et du pilier, exemples prêts à l'emploi (ici « Salaire sous SMIG »),
+saisie des clauses et avertissement permanent « pré-audit, à faire valider par un juriste ».</figcaption>
+</figure>
+<p>L'interface ne contient aucune logique juridique : elle appelle l'API par <code>ui/client.py</code>, affiche le score,
+le niveau de risque, puis chaque clause dans un bloc dépliable : verdict, article (titre et texte en français et en arabe),
+explication et recommandation d'avenant. Quatre boutons chargent des exemples pour la démonstration (salaire sous le SMIG, données
+CNDP, exonération de dol, clause hors sujet).</p>
+
+<!-- ===================== 8. QUALITÉ ===================== -->
+<h1 id="ch8">8. Qualité logicielle</h1>
+<h2>8.1 Tests</h2>
+<table>
+<tr><th>Fichier de tests</th><th class="n">Tests</th><th>Ce qui est vérifié</th></tr>
+<tr><td><code>test_tp2_api_security.py</code></td><td class="n">44</td><td>Clés et rôles (401, 403), piliers autorisés, validation des entrées, CORS, erreurs sans trace</td></tr>
+<tr><td><code>test_security_and_logic_fixes.py</code></td><td class="n">30</td><td>Règles chiffrées (14, 143, 184, 205, 231, 356, 09-08), abstention, pièges, démarrage en production</td></tr>
+<tr><td><code>test_mlops_pipeline.py</code></td><td class="n">15</td><td>Cohérence <code>dvc.yaml</code> / <code>params.yaml</code>, calcul des métriques, promotion acceptée puis refusée</td></tr>
+<tr><td><code>test_ui.py</code></td><td class="n">15</td><td>Composants de l'interface (profil, clé, pilier, saisie, exemples), avertissement permanent, client HTTP</td></tr>
+<tr><td><code>test_tp6_conformite_docker.py</code></td><td class="n">10</td><td>Dockerfile (deux étapes, non-root, HEALTHCHECK) et Compose (volumes, dépendances, profil)</td></tr>
+<tr><td><code>test_tp6_monitoring_and_logging.py</code></td><td class="n">7</td><td>Journaux JSON, identifiant de requête, métriques</td></tr>
+<tr><td><code>test_tp4_packaging_and_interop.py</code></td><td class="n">6</td><td>Paquet Python (pyproject, wheel, commandes) et passerelle Spring Boot (pom, configuration, format d'échange)</td></tr>
+<tr><td><code>test_tp5_docker_and_cicd.py</code></td><td class="n">6</td><td>Fichiers de CI et de conteneurisation</td></tr>
+<tr><td><code>test_legal_reranker_and_classification.py</code></td><td class="n">3</td><td>Re-ranking juridique et détection des sujets</td></tr>
+<tr><td><code>test_module3_integration.py</code></td><td class="n">1</td><td>Intégration du moteur de bout en bout</td></tr>
+<tr><td colspan="1"><b>Total</b></td><td class="n"><b>137</b></td><td>Couverture de code : 75 %</td></tr>
+</table>
+<p class="cap">Tableau 12 – Tests automatisés (comptés avec <code>pytest --collect-only</code>).</p>
+
+<h2>8.2 Intégration continue</h2>
+<p>GitHub Actions exécute deux tâches à chaque push et pull request. La première installe les dépendances figées, lance
+ruff (erreurs réelles bloquantes, style informatif), mypy (bloquant), reconstruit l'index vectoriel (étape DVC
+<code>index</code>, modèle d'embedding mis en cache), exécute les tests avec couverture, puis évalue le jeu annoté et
+applique la <b>porte de qualité</b> (<code>scripts/quality_gate.py</code>) : la CI échoue si le F1 macro sur <i>dev</i>
+est inférieur à 0,70 ou si une seule clause illégale est déclarée conforme. La seconde valide
+<code>docker-compose.yml</code> et construit l'image. Une régression juridique bloque donc la fusion d'une pull request au
+même titre qu'un test cassé. Le travail a été intégré par cinq pull requests, toutes fusionnées avec une CI verte.</p>
+
+<!-- ===================== 9. DOCKER ===================== -->
+<h1 id="ch9">9. Déploiement conteneurisé</h1>
+<h2>9.1 Image et orchestration</h2>
+<p>Le <code>Dockerfile</code> final a deux étapes sur <code>python:3.12.9-slim</code>. L'étape <code>builder</code> installe
+les dépendances (PyTorch en version CPU, ce qui évite plusieurs Go de bibliothèques CUDA) dans un préfixe isolé et
+télécharge le modèle d'embedding. L'étape finale ne copie que l'environnement installé, le modèle et le code, crée un
+utilisateur non-root (<code>lexiaudit</code>, uid 1000), déclare un <code>HEALTHCHECK</code> sur <code>/health</code> et
+démarre avec <code>HF_HUB_OFFLINE=1</code> : aucun accès Internet n'est nécessaire à l'exécution.</p>
+<p><code>docker-compose.yml</code> déclare trois services : <code>api</code> (port 8000), <code>ui</code> (port 8501), qui
+ne démarre que lorsque l'API est saine (<code>depends_on: condition: service_healthy</code>) et l'appelle par son nom de
+service (<code>http://api:8000</code>), et <code>mlflow</code> (port 5000) sous le profil <code>tracking</code>. L'index
+et la configuration champion sont montés en volume (<code>./models:/models:ro</code>) ; les clés d'API sont fournies à
+l'exécution par <code>env_file: .env</code>, fichier exclu de Git et de l'image.</p>
+
+<h2>9.2 Mesures</h2>
+<table>
+<tr><th>Mesure (Windows 11, Docker Desktop, BuildKit)</th><th class="n">v1 naïve</th><th class="n">v2 ordre des couches</th><th class="n">v3 deux étapes</th></tr>
+<tr><td>Première construction</td><td class="n">495 s</td><td class="n">656 s</td><td class="n">604 s</td></tr>
+<tr><td>Reconstruction après modification de <code>api/main.py</code></td><td class="n ko">736 s</td><td class="n">14 s</td><td class="n ok">3 s</td></tr>
+<tr><td>Taille de l'image</td><td class="n">4,07 Go</td><td class="n">3,07 Go</td><td class="n">3,96 Go</td></tr>
+<tr><td>Utilisateur / HEALTHCHECK</td><td class="n">root / non</td><td class="n">non-root / oui</td><td class="n">non-root / oui</td></tr>
+</table>
+<p class="cap">Tableau 13 – Trois versions du Dockerfile (TP6, mesures du 6 décembre 2026).</p>
+<p>La v1 copie tout le code avant <code>pip install</code> : modifier un commentaire relance toute l'installation (736 s).
+La v2 copie <code>requirements.txt</code> seul, installe, puis copie le code : la couche d'installation reste en cache
+(14 s). La v3 pèse 0,9 Go de plus que la v2 parce qu'elle embarque le modèle d'embedding (480 Mo) pour démarrer hors ligne ;
+l'essentiel de la taille vient de PyTorch, transformers et ChromaDB (2,22 Go). Le <code>.dockerignore</code> ramène le
+contexte de construction de plus de 2,2 Go (environnement virtuel, <code>.git</code>, index, données brutes) à 25 Mo et
+empêche de copier <code>.env</code> dans l'image.</p>
+
+<h2>9.3 Test de réception</h2>
+<p><code>scripts/smoke_test.py</code> vérifie l'application déployée de l'extérieur, comme le ferait un utilisateur. Il
+lit la clé dans <code>.env</code> sans l'afficher. Sortie obtenue après <code>docker compose up --build --wait</code>
+(pile saine en 29 s) :</p>
+<pre>[OK   ] 1. compose up --wait (api, ui healthy)          [OK   ] 6. texte vide -&gt; 422
+[OK   ] 2. GET /health = 200, statut HEALTHY             [OK   ] 7. Streamlit /_stcore/health = 200
+[OK   ] 3. index vectoriel et champion chargés (v1)      [OK   ] 8. conteneur api non-root (uid 1000)
+[OK   ] 4. clause sous le SMIG -&gt; NON_CONFORME           [OK   ] 9. pas de .env ni .venv dans l'image
+[OK   ] 5. clause au-dessus du SMIG -&gt; CONFORME
+Résultat : 9/9</pre>
+
+<!-- ===================== 10. MLOPS ===================== -->
+<h1 id="ch10">10. Suivi des données et des expériences (MLOps)</h1>
+<h2>10.1 Ce qui est versionné</h2>
+<p>Le projet n'entraîne pas de poids : le « modèle » versionné, comparé et promu est la <b>configuration du moteur RAG</b>
+(seuil d'abstention, <code>top_k</code>, usage du LLM, modèle d'embedding) avec les données qu'elle utilise. Git fixe le
+code et les paramètres, DVC les textes de loi et l'index, MLflow l'historique des essais et la configuration promue.</p>
+<figure>
+<svg viewBox="0 0 760 118" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:42mm">
+  <defs><marker id="c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4a5866"/></marker></defs>
+  <g font-size="10" fill="#1b1f24">
+    <rect x="4" y="10" width="112" height="44" rx="5" fill="#eef6ee" stroke="#1a7f37"/><text x="60" y="29" text-anchor="middle">Corpus JSON</text><text x="60" y="43" text-anchor="middle" font-size="8.5">data/raw.dvc (PDF)</text>
+    <rect x="136" y="10" width="104" height="44" rx="5" fill="#fff" stroke="#0b3d5c"/><text x="188" y="29" text-anchor="middle">étape index</text><text x="188" y="43" text-anchor="middle" font-size="8.5">build_index.py</text>
+    <rect x="260" y="10" width="92" height="44" rx="5" fill="#eef6ee" stroke="#1a7f37"/><text x="306" y="29" text-anchor="middle">chroma_db</text><text x="306" y="43" text-anchor="middle" font-size="8.5">sortie DVC</text>
+    <rect x="372" y="10" width="112" height="44" rx="5" fill="#fff" stroke="#0b3d5c"/><text x="428" y="29" text-anchor="middle">étape evaluate</text><text x="428" y="43" text-anchor="middle" font-size="8.5">params.yaml, 68 clauses</text>
+    <rect x="504" y="4" width="122" height="30" rx="5" fill="#f6f8fa" stroke="#4a5866"/><text x="565" y="23" text-anchor="middle" font-size="9">metrics/eval_metrics.json</text>
+    <rect x="504" y="40" width="122" height="30" rx="5" fill="#f3eefb" stroke="#6f42c1"/><text x="565" y="59" text-anchor="middle" font-size="9">run MLflow (pyfunc)</text>
+    <rect x="646" y="40" width="108" height="30" rx="5" fill="#fff" stroke="#0b3d5c"/><text x="700" y="59" text-anchor="middle" font-size="9">promote.py (≥ 0,70)</text>
+    <rect x="504" y="80" width="250" height="32" rx="5" fill="#f3eefb" stroke="#6f42c1"/><text x="629" y="94" text-anchor="middle" font-size="9">registre lexiaudit-rag@champion</text><text x="629" y="106" text-anchor="middle" font-size="8.5">→ models/champion.json → API (MODEL_PATH)</text>
+    <path d="M116,32 L134,32" stroke="#4a5866" marker-end="url(#c)"/><path d="M240,32 L258,32" stroke="#4a5866" marker-end="url(#c)"/><path d="M352,32 L370,32" stroke="#4a5866" marker-end="url(#c)"/>
+    <path d="M484,26 L502,20" stroke="#4a5866" marker-end="url(#c)"/><path d="M484,40 L502,52" stroke="#4a5866" marker-end="url(#c)"/><path d="M626,55 L644,55" stroke="#4a5866" marker-end="url(#c)"/><path d="M700,70 L690,78" stroke="#6f42c1" marker-end="url(#c)"/>
+  </g>
+</svg>
+<figcaption>Figure 4 – Pipeline DVC (<code>index → evaluate</code>) et promotion MLflow. <code>dvc repro</code> ne rejoue que les étapes dont une dépendance a changé.</figcaption>
+</figure>
+<p><b>DVC.</b> <code>dvc.yaml</code> décrit deux étapes. <code>index</code> dépend du corpus, du script et des paramètres
+<code>index.*</code> ; <code>evaluate</code> dépend du code du moteur, du jeu annoté, de l'index et des paramètres
+<code>eval.*</code>. Modifier le seuil ne rejoue que <code>evaluate</code> ; changer de modèle d'embedding rejoue les deux.
+Les variantes s'essaient sans toucher au code : <code>dvc exp run --set-param eval.similarity_threshold=0.35</code>.</p>
+<p><b>MLflow.</b> Chaque évaluation crée un run nommé <code>seuil&lt;valeur&gt;-topk&lt;k&gt;</code> qui journalise les
+paramètres, les métriques par moitié (F1 macro, exactitude, erreurs graves, base légale, abstention), les prédictions et
+le moteur emballé en modèle <code>pyfunc</code>. <code>scripts/promote.py</code> choisit le meilleur run selon
+<code>dev_f1_macro</code>, jamais selon le test, l'enregistre dans le registre <code>lexiaudit-rag</code> avec l'alias
+<code>champion</code> et écrit <code>models/champion.json</code>. Sous le seuil <code>promote.min_f1</code> (0,70), il refuse
+la promotion et sort avec le code 1, ce qui arrête toute chaîne automatisée.</p>
+<div class="grid2">
+<figure><img src="../captures/mlflow_graphiques_f1.png" alt="F1 par essai"><figcaption>Figure 5 – F1 macro (ensemble, dev, test) des quatre seuils essayés.</figcaption></figure>
+<figure><img src="../captures/mlflow_registre.png" alt="Registre MLflow"><figcaption>Figure 6 – Registre : version 1 promue avec l'alias <code>champion</code>.</figcaption></figure>
+</div>
+<figure><img src="../captures/mlflow_comparaison.png" alt="Comparaison des essais" style="max-height:78mm"><figcaption>Figure 7 – Comparaison des runs dans MLflow : paramètres et métriques côte à côte.</figcaption></figure>
+
+<!-- ===================== 11. ÉVALUATION ===================== -->
+<h1 id="ch11">11. Évaluation et résultats</h1>
+<h2>11.1 Protocole et indicateurs</h2>
+<p><code>scripts/evaluate.py</code> audite chaque clause du jeu annoté en mode déterministe (sans LLM) et compare le verdict
+et l'article obtenus aux attendus. Les indicateurs sont définis ainsi :</p>
+<ul>
+<li><b>F1 macro</b> : moyenne des F1 des trois verdicts, qui pèse autant l'abstention que les deux autres classes ;</li>
+<li><b>erreur grave</b> : clause attendue NON_CONFORME rendue CONFORME (l'erreur qui laisse signer une clause illégale) ;</li>
+<li><b>base légale correcte</b> : part des clauses avec un article attendu et un verdict autre que INDETERMINE pour lesquelles l'article cité est l'un des articles attendus ;</li>
+<li><b>rappel@5</b> : part des clauses dont l'article attendu figure parmi les 5 premiers candidats après re-ranking ;</li>
+<li><b>abstention hors sujet</b> : part des textes hors sujet rendus INDETERMINE ; <b>taux d'INDETERMINE</b> : part de toutes les réponses INDETERMINE.</li>
+</ul>
+<p>Mesures du 6 décembre 2026, code de la branche <code>main</code>, 4,8 s pour les 68 clauses sur CPU.</p>
+
+<h2>11.2 Résultats de la version finale</h2>
+<table>
+<tr><th>Indicateur (jeu test, 34 clauses)</th><th class="n">Cible</th><th class="n">Résultat</th><th class="n">Atteint</th></tr>
+<tr><td>F1 macro sur les trois verdicts</td><td class="n">≥ 0,70</td><td class="n">0,960</td><td class="n ok">oui</td></tr>
+<tr><td>Exactitude</td><td class="n">—</td><td class="n">97,1 %</td><td class="n">—</td></tr>
+<tr><td>Clauses illégales déclarées conformes (erreurs graves)</td><td class="n">0</td><td class="n">0</td><td class="n ok">oui</td></tr>
+<tr><td>Clauses non conformes détectées (rappel de NON_CONFORME)</td><td class="n">&gt; 95 %</td><td class="n">17 / 17</td><td class="n ok">oui</td></tr>
+<tr><td>Rappel@5 de l'article attendu</td><td class="n">≥ 85 %</td><td class="n">100 %</td><td class="n ok">oui</td></tr>
+<tr><td>Article exact cité</td><td class="n">≥ 85 %</td><td class="n">92,3 %</td><td class="n ok">oui</td></tr>
+<tr><td>Abstention sur les textes hors sujet</td><td class="n">100 %</td><td class="n">100 %</td><td class="n ok">oui</td></tr>
+</table>
+<p class="cap">Tableau 14 – Résultats sur le jeu test. Sur <i>dev</i> (34 clauses), toutes les mesures valent 100 % ; sur
+l'ensemble des 68 clauses, F1 macro 0,980, exactitude 98,5 %, base légale 96,3 %, 0 erreur grave.</p>
+<div class="grid2" style="break-inside:avoid"><div><div style="font-size:9pt;font-weight:600;margin-bottom:2px">L2 · MVP</div><table style="font-size:8.6pt"><tr><th style="width:34%">Attendu \ obtenu</th><th class="c">NC</th><th class="c">C</th><th class="c">IND</th></tr><tr><th>NC (17)</th><td class="c" style="background:#d7efdc;font-weight:600">9</td><td class="c" style="background:#f6d2cf;font-weight:700;color:#b42318">8</td><td class="c" style="color:#9aa5b1">0</td></tr><tr><th>C (10)</th><td class="c" style="color:#9aa5b1">0</td><td class="c" style="background:#d7efdc;font-weight:600">10</td><td class="c" style="color:#9aa5b1">0</td></tr><tr><th>IND (7)</th><td class="c" style="background:#fbf0cf">2</td><td class="c" style="background:#fbf0cf">3</td><td class="c" style="background:#d7efdc;font-weight:600">2</td></tr></table></div><div><div style="font-size:9pt;font-weight:600;margin-bottom:2px">Étape 1 · abstention</div><table style="font-size:8.6pt"><tr><th style="width:34%">Attendu \ obtenu</th><th class="c">NC</th><th class="c">C</th><th class="c">IND</th></tr><tr><th>NC (17)</th><td class="c" style="background:#d7efdc;font-weight:600">9</td><td class="c" style="color:#9aa5b1">0</td><td class="c" style="background:#fbf0cf">8</td></tr><tr><th>C (10)</th><td class="c" style="color:#9aa5b1">0</td><td class="c" style="background:#d7efdc;font-weight:600">0</td><td class="c" style="background:#fbf0cf">10</td></tr><tr><th>IND (7)</th><td class="c" style="background:#fbf0cf">1</td><td class="c" style="color:#9aa5b1">0</td><td class="c" style="background:#d7efdc;font-weight:600">6</td></tr></table></div><div><div style="font-size:9pt;font-weight:600;margin-bottom:2px">L3 · version finale</div><table style="font-size:8.6pt"><tr><th style="width:34%">Attendu \ obtenu</th><th class="c">NC</th><th class="c">C</th><th class="c">IND</th></tr><tr><th>NC (17)</th><td class="c" style="background:#d7efdc;font-weight:600">17</td><td class="c" style="color:#9aa5b1">0</td><td class="c" style="color:#9aa5b1">0</td></tr><tr><th>C (10)</th><td class="c" style="color:#9aa5b1">0</td><td class="c" style="background:#d7efdc;font-weight:600">9</td><td class="c" style="background:#fbf0cf">1</td></tr><tr><th>IND (7)</th><td class="c" style="color:#9aa5b1">0</td><td class="c" style="color:#9aa5b1">0</td><td class="c" style="background:#d7efdc;font-weight:600">7</td></tr></table></div></div><p class="cap">Tableau 15 – Matrices de confusion sur le jeu test (34 clauses). NC : non conforme, C : conforme, IND : indéterminé. En rouge : clauses illégales déclarées conformes (erreurs graves).</p>
+<p>La seule erreur de verdict est une abstention à tort (E064, section 11.5) : aucune clause conforme n'est déclarée non
+conforme et aucune clause illégale n'est déclarée conforme. Par langue, la version finale classe correctement 60 clauses
+françaises sur 60 et 7 clauses arabes sur 8.</p>
+
+<h2>11.3 Progression du prototype à la version finale</h2>
+<p>Pour mesurer la progression plutôt que l'affirmer, nous avons rejoué trois versions du moteur sur le même jeu test, avec
+le même script (<code>scripts/mesurer_version.py</code>, qui extrait chaque version dans un <i>worktree</i> Git) et sans
+LLM. Les résultats bruts sont dans <code>docs/mesures/</code>.</p>
+<ul>
+<li><b>L2, MVP du 30 novembre</b> (<code>7ff095d</code>) : recherche vectorielle, re-ranking et mots-clés, sans contrôle chiffré.</li>
+<li><b>Étape 1</b> (<code>73b2a3e</code>) : ajout de l'abstention stricte et correction des pièges (mots entiers, frais exclus du SMIG).</li>
+<li><b>L3, version finale</b> (<code>7059fd8</code>) : règles chiffrées, mots-clés arabes, renvois au cadre légal.</li>
+</ul>
+<figure><svg viewBox="0 0 740 236" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:76mm"><g font-size="10" fill="#1b1f24"><line x1="40" y1="190.0" x2="730" y2="190.0" stroke="#e3e8ee"/><text x="35" y="193.0" text-anchor="end" font-size="9" fill="#4a5866">0 %</text><line x1="40" y1="150.0" x2="730" y2="150.0" stroke="#e3e8ee"/><text x="35" y="153.0" text-anchor="end" font-size="9" fill="#4a5866">25 %</text><line x1="40" y1="110.0" x2="730" y2="110.0" stroke="#e3e8ee"/><text x="35" y="113.0" text-anchor="end" font-size="9" fill="#4a5866">50 %</text><line x1="40" y1="70.0" x2="730" y2="70.0" stroke="#e3e8ee"/><text x="35" y="73.0" text-anchor="end" font-size="9" fill="#4a5866">75 %</text><line x1="40" y1="30.0" x2="730" y2="30.0" stroke="#e3e8ee"/><text x="35" y="33.0" text-anchor="end" font-size="9" fill="#4a5866">100 %</text><rect x="54.0" y="97.7" width="34" height="92.3" fill="#9aa5b1"/><text x="71.0" y="93.7" text-anchor="middle" font-size="8.6">0,58</text><rect x="92.0" y="133.8" width="34" height="56.2" fill="#d4a017"/><text x="109.0" y="129.8" text-anchor="middle" font-size="8.6">0,35</text><rect x="130.0" y="36.4" width="34" height="153.6" fill="#0b3d5c"/><text x="147.0" y="32.4" text-anchor="middle" font-size="8.6">0,96</text><text x="109.0" y="206" text-anchor="middle" font-size="10">F1 macro</text><rect x="192.0" y="91.1" width="34" height="98.9" fill="#9aa5b1"/><text x="209.0" y="87.1" text-anchor="middle" font-size="8.6">61,8 %</text><rect x="230.0" y="119.4" width="34" height="70.6" fill="#d4a017"/><text x="247.0" y="115.4" text-anchor="middle" font-size="8.6">44,1 %</text><rect x="268.0" y="34.6" width="34" height="155.4" fill="#0b3d5c"/><text x="285.0" y="30.6" text-anchor="middle" font-size="8.6">97,1 %</text><text x="247.0" y="206" text-anchor="middle" font-size="10">Exactitude</text><rect x="330.0" y="113.0" width="34" height="77.0" fill="#9aa5b1"/><text x="347.0" y="109.0" text-anchor="middle" font-size="8.6">48,1 %</text><rect x="368.0" y="136.7" width="34" height="53.3" fill="#d4a017"/><text x="385.0" y="132.7" text-anchor="middle" font-size="8.6">33,3 %</text><rect x="406.0" y="42.3" width="34" height="147.7" fill="#0b3d5c"/><text x="423.0" y="38.3" text-anchor="middle" font-size="8.6">92,3 %</text><text x="385.0" y="206" text-anchor="middle" font-size="10">Base légale correcte</text><rect x="468.0" y="110.0" width="34" height="80.0" fill="#9aa5b1"/><text x="485.0" y="106.0" text-anchor="middle" font-size="8.6">50 %</text><rect x="506.0" y="30.0" width="34" height="160.0" fill="#d4a017"/><text x="523.0" y="26.0" text-anchor="middle" font-size="8.6">100 %</text><rect x="544.0" y="30.0" width="34" height="160.0" fill="#0b3d5c"/><text x="561.0" y="26.0" text-anchor="middle" font-size="8.6">100 %</text><text x="523.0" y="206" text-anchor="middle" font-size="10">Abstention hors sujet</text><rect x="606.0" y="180.6" width="34" height="9.4" fill="#9aa5b1"/><text x="623.0" y="176.6" text-anchor="middle" font-size="8.6">5,9 %</text><rect x="644.0" y="77.0" width="34" height="113.0" fill="#d4a017"/><text x="661.0" y="73.0" text-anchor="middle" font-size="8.6">70,6 %</text><rect x="682.0" y="152.4" width="34" height="37.6" fill="#0b3d5c"/><text x="699.0" y="148.4" text-anchor="middle" font-size="8.6">23,5 %</text><text x="661.0" y="206" text-anchor="middle" font-size="10">Taux d'INDETERMINE</text><rect x="190" y="6" width="12" height="12" fill="#9aa5b1"/><text x="207" y="16" font-size="10">L2 · MVP</text><rect x="360" y="6" width="12" height="12" fill="#d4a017"/><text x="377" y="16" font-size="10">Étape 1 · abstention</text><rect x="530" y="6" width="12" height="12" fill="#0b3d5c"/><text x="547" y="16" font-size="10">L3 · final</text><text x="40" y="232" font-size="8.6" fill="#4a5866">Erreurs graves (clauses illégales déclarées conformes) : L2 = 8 / 17, étape 1 = 0 / 17, L3 = 0 / 17.</text></g></svg><figcaption>Figure 8 – Progression mesurée sur le même jeu test (34 clauses), sans LLM. Pour le taux d'INDETERMINE, plus bas n'est pas toujours mieux : 7 abstentions sur 34 sont attendues (20,6 %).</figcaption></figure>
+<table>
+<tr><th style="width:31%">Version (jeu test, 34 clauses)</th><th class="n">F1 macro</th><th class="n">Exactitude</th><th class="n">Erreurs graves</th><th class="n">Base légale</th><th class="n">Abst. hors sujet</th><th class="n">INDETERMINE</th></tr>
+<tr><td>L2 · MVP (<code>7ff095d</code>)</td><td class="n">0,577</td><td class="n">61,8 %</td><td class="n ko">8 / 17</td><td class="n">48,1 %</td><td class="n">50 %</td><td class="n">5,9 %</td></tr>
+<tr><td>Étape 1 · abstention (<code>73b2a3e</code>)</td><td class="n">0,351</td><td class="n">44,1 %</td><td class="n">0 / 17</td><td class="n">33,3 %</td><td class="n">100 %</td><td class="n ko">70,6 %</td></tr>
+<tr><td>L3 · règles chiffrées (<code>7059fd8</code>)</td><td class="n"><b>0,960</b></td><td class="n"><b>97,1 %</b></td><td class="n ok">0 / 17</td><td class="n">92,3 %</td><td class="n">100 %</td><td class="n">23,5 %</td></tr>
+</table>
+<p class="cap">Tableau 16 – Progression mesurée sur le jeu test. Sur les 68 clauses : L2 F1 0,582 et 16 erreurs graves ;
+étape 1 F1 0,411 et 0 erreur grave ; L3 F1 0,980 et 0 erreur grave.</p>
+<p>La progression n'est pas linéaire, et c'est instructif. Le MVP répondait presque toujours (5,9 % d'abstentions) et
+retrouvait souvent le bon article, mais il ne comparait aucun chiffre : il déclarait conformes 8 des 17 clauses illégales du
+test. L'étape 1 a supprimé toutes les erreurs graves en apprenant au moteur à s'abstenir, mais le F1 a <i>baissé</i> à
+0,351 : l'outil répondait INDETERMINE à 70,6 % des clauses et ne reconnaissait plus aucune clause conforme. Un outil sûr
+mais muet n'est pas utile. Les règles chiffrées de L3 ont permis de rendre un verdict sur les sujets couverts tout en
+gardant l'abstention ailleurs : F1 0,960 sans aucune erreur grave.</p>
+
+<h2>11.4 Résultats par catégorie et par langue</h2>
+<table>
+<tr><th>Catégorie (68 clauses)</th><th class="n">Clauses</th><th class="c">L2 · MVP</th><th class="c">Étape 1</th><th class="c">L3 · final</th></tr>
+<tr><td>Salaire minimum (SMIG)</td><td class="n">10</td><td class="c" style="background:#e9f3d6">8 / 10</td><td class="c" style="background:#fbf0cf">5 / 10</td><td class="c" style="background:#d7efdc">10 / 10</td></tr>
+<tr><td>Période d'essai</td><td class="n">9</td><td class="c" style="background:#fbf0cf">5 / 9</td><td class="c" style="background:#f6d2cf">0 / 9</td><td class="c" style="background:#e9f3d6">8 / 9</td></tr>
+<tr><td>Durée du travail</td><td class="n">6</td><td class="c" style="background:#fbe0cc">2 / 6</td><td class="c" style="background:#f6d2cf">0 / 6</td><td class="c" style="background:#d7efdc">6 / 6</td></tr>
+<tr><td>Repos hebdomadaire</td><td class="n">5</td><td class="c" style="background:#e9f3d6">4 / 5</td><td class="c" style="background:#fbe0cc">2 / 5</td><td class="c" style="background:#d7efdc">5 / 5</td></tr>
+<tr><td>Congé annuel</td><td class="n">5</td><td class="c" style="background:#fbf0cf">3 / 5</td><td class="c" style="background:#f6d2cf">1 / 5</td><td class="c" style="background:#d7efdc">5 / 5</td></tr>
+<tr><td>Âge minimum</td><td class="n">2</td><td class="c" style="background:#fbf0cf">1 / 2</td><td class="c" style="background:#f6d2cf">0 / 2</td><td class="c" style="background:#d7efdc">2 / 2</td></tr>
+<tr><td>Heures supplémentaires</td><td class="n">3</td><td class="c" style="background:#d7efdc">3 / 3</td><td class="c" style="background:#d7efdc">3 / 3</td><td class="c" style="background:#d7efdc">3 / 3</td></tr>
+<tr><td>Travail de nuit</td><td class="n">1</td><td class="c" style="background:#d7efdc">1 / 1</td><td class="c" style="background:#d7efdc">1 / 1</td><td class="c" style="background:#d7efdc">1 / 1</td></tr>
+<tr><td>Jours fériés</td><td class="n">2</td><td class="c" style="background:#d7efdc">2 / 2</td><td class="c" style="background:#fbf0cf">1 / 2</td><td class="c" style="background:#d7efdc">2 / 2</td></tr>
+<tr><td>Licenciement, discipline</td><td class="n">4</td><td class="c" style="background:#e9f3d6">3 / 4</td><td class="c" style="background:#e9f3d6">3 / 4</td><td class="c" style="background:#d7efdc">4 / 4</td></tr>
+<tr><td>Données personnelles</td><td class="n">8</td><td class="c" style="background:#e9f3d6">6 / 8</td><td class="c" style="background:#fbe0cc">3 / 8</td><td class="c" style="background:#d7efdc">8 / 8</td></tr>
+<tr><td>Hors sujet</td><td class="n">8</td><td class="c" style="background:#fbf0cf">4 / 8</td><td class="c" style="background:#d7efdc">8 / 8</td><td class="c" style="background:#d7efdc">8 / 8</td></tr>
+<tr><td>Pièges</td><td class="n">5</td><td class="c" style="background:#f6d2cf">0 / 5</td><td class="c" style="background:#e9f3d6">4 / 5</td><td class="c" style="background:#d7efdc">5 / 5</td></tr>
+<tr><td><b>Total</b></td><td class="n"><b>68</b></td><td style='font-weight:600' class="c" style="background:#fbf0cf">42 / 68</td><td style='font-weight:600' class="c" style="background:#fbe0cc">31 / 68</td><td style='font-weight:600' class="c" style="background:#e9f3d6">67 / 68</td></tr>
+<tr><td><i>Clauses en français</i></td><td class="n">60</td><td class="c" style="background:#fbf0cf">40 / 60</td><td class="c" style="background:#fbe0cc">28 / 60</td><td class="c" style="background:#d7efdc">60 / 60</td></tr>
+<tr><td><i>Clauses en arabe</i></td><td class="n">8</td><td class="c" style="background:#fbe0cc">2 / 8</td><td class="c" style="background:#fbe0cc">3 / 8</td><td class="c" style="background:#e9f3d6">7 / 8</td></tr>
+</table>
+<p class="cap">Tableau 17 – Verdicts corrects par catégorie pour les trois versions (ensemble des 68 clauses). Couleur : part de verdicts corrects.</p>
+<p>Le tableau montre d'où vient le gain. Les catégories à seuil chiffré (période d'essai, durée du travail, congés, âge)
+passent de résultats faibles avec le MVP à 100 % avec L3 (8 sur 9 pour la période d'essai, à cause de E064). Les textes hors sujet et les pièges, mal gérés par le MVP
+(4 hors sujet sur 8 déclarés conformes, aucun piège évité), sont corrigés dès l'étape 1 par l'abstention et la détection
+par mots entiers. Les catégories traitées par des mots d'infraction (heures supplémentaires, licenciement) étaient déjà presque toutes correctes en verdict (6 sur 7), mais citaient souvent un mauvais article. En arabe, l'exactitude passe de 2 / 8 (L2) à 3 / 8
+(étape 1) puis 7 / 8 (L3), grâce aux mots-clés arabes ajoutés aux règles.</p>
+
+<h2>11.5 Erreurs typiques de chaque version</h2>
+<table class="long">
+<tr><th style="width:9%">Version</th><th style="width:8%">Id</th><th style="width:33%">Clause</th><th style="width:20%">Attendu → obtenu</th><th>Cause et correctif</th></tr>
+<tr><td rowspan="4">L2</td><td>E014</td><td>La période d'essai de l'employé est fixée à quatre mois.</td><td>NON_CONFORME → <span class="ko">CONFORME</span> (art. 14)</td><td>Bon article, aucun calcul : 120 jours ne sont pas comparés aux 45 jours légaux. → règle chiffrée de l'article 14.</td></tr>
+<tr><td>E058</td><td>Madame la Directrice signera le présent avenant.</td><td>INDETERMINE → <span class="ko">CONFORME</span> (art. 356)</td><td>« Madame » contient « MAD » : lu comme un montant, puis SMIG. → recherche par mots entiers.</td></tr>
+<tr><td>E060</td><td>L'employeur pourra procéder à une évaluation annuelle des performances.</td><td>INDETERMINE → <span class="ko">NON_CONFORME</span></td><td>« procéder » contient « céder », mot d'infraction (cession de données). → mots entiers.</td></tr>
+<tr><td>E050</td><td>La recette du tajine nécessite trois heures de cuisson à feu doux.</td><td>INDETERMINE → <span class="ko">CONFORME</span> (art. 364)</td><td>Aucun seuil d'abstention efficace : un texte hors sujet recevait un verdict. → abstention stricte.</td></tr>
+<tr><td rowspan="2">Étape 1</td><td>E004</td><td>Le salarié percevra un salaire mensuel brut de 6 000 MAD.</td><td>CONFORME → <span class="warn">INDETERMINE</span></td><td>Sans règle qui conclut, le moteur ne peut plus affirmer la conformité : 21 des 23 clauses conformes deviennent INDETERMINE. → règles chiffrées qui rendent aussi « CONFORME ».</td></tr>
+<tr><td>E062</td><td>Un forfait internet de 300 MAD par mois est remboursé au salarié.</td><td>INDETERMINE → <span class="ko">NON_CONFORME</span> (art. 356)</td><td>Un remboursement de frais comparé au SMIG. → exclusion des frais dans la règle du SMIG.</td></tr>
+<tr><td rowspan="3">L3</td><td>E064</td><td class="ar">تحدد مدة الاختبار بالنسبة للأطر في ثلاثة أشهر.</td><td>CONFORME → <span class="warn">INDETERMINE</span></td><td>Article 14 bien retrouvé, mais « للأطر » (« pour les cadres ») n'est pas reconnu : le préfixe « لل » n'est pas analysé. Erreur prudente.</td></tr>
+<tr><td>E036</td><td>Les heures supplémentaires seront payées sans majoration.</td><td>Verdict juste, art. 202 au lieu de 201</td><td>Article voisin du même chapitre (196 à 202).</td></tr>
+<tr><td>E042</td><td>Le salarié s'interdit de contester toute sanction disciplinaire.</td><td>Verdict juste, art. 10 au lieu de 37 ou 62</td><td>Score plus faible (0,73) ; aucun article prioritaire défini pour ce sujet.</td></tr>
+</table>
+<p class="cap">Tableau 18 – Erreurs typiques relevées à chaque version et correctif apporté.</p>
+<p>Chaque erreur de L2 et de l'étape 1 a conduit à un correctif précis, vérifié ensuite par un test automatisé. Les trois
+erreurs restantes de L3 sont soit prudentes (abstention), soit des erreurs de base légale sur un verdict juste ; aucune ne
+laisse signer une clause illégale.</p>
+
+<h2>11.6 Choix du seuil d'abstention</h2>
+<table>
+<tr><th>Seuil d'abstention (essais DVC / MLflow)</th><th class="n">0,35</th><th class="n">0,45 (champion)</th><th class="n">0,55</th><th class="n">0,75</th></tr>
+<tr><td>F1 macro <i>dev</i> / <i>test</i></td><td class="n">1,000 / 0,960</td><td class="n">1,000 / 0,960</td><td class="n">1,000 / 0,960</td><td class="n">1,000 / 0,931</td></tr>
+<tr><td>Taux d'INDETERMINE (68 clauses)</td><td class="n">20,6 %</td><td class="n">20,6 %</td><td class="n">20,6 %</td><td class="n">22,1 %</td></tr>
+</table>
+<p class="cap">Tableau 19 – Effet du seuil d'abstention (quatre runs MLflow).</p>
+<p>Entre 0,35 et 0,55, le seuil ne change rien : après re-ranking, les clauses juridiques obtiennent des scores d'au moins
+0,73 et les textes hors sujet d'au plus 0,37. À 0,75, la clause E042 (score 0,73) passe sous le seuil et devient
+INDETERMINE au lieu de NON_CONFORME : le F1 test baisse à 0,931. Les trois premiers seuils sont à égalité sur <i>dev</i> ;
+<code>promote.py</code> retient alors le plus récent, la configuration de référence à 0,45, qui est au milieu de l'intervalle
+sûr. Le seuil comptera davantage si le LLM est activé, puisqu'un LLM répond dès qu'on lui fournit un article.</p>
+
+<h2>11.7 Temps de réponse</h2>
+<p>L'évaluation complète (68 clauses) prend 4,8 s sur CPU, soit environ 70 ms par clause hors chargement du modèle. La
+requête de quatre clauses du tableau 6, envoyée à l'API conteneurisée, a répondu en 0,9 s. L'objectif de la fiche de
+cadrage (un contrat audité en moins de 2 minutes) est largement atteint en mode déterministe ; le mode LLM sur CPU serait
+nettement plus lent et n'a pas été mesuré.</p>
+
+<!-- ===================== 12. SÉCURITÉ ===================== -->
+<h1 id="ch12">12. Sécurité, risques et éthique</h1>
+<table>
+<tr><th style="width:25%">Risque</th><th>Parade mise en place</th><th style="width:13%">Vérifiée par</th></tr>
+<tr><td>Article de loi inventé</td><td>Article toujours tiré de la base ; seuil d'abstention ; règles déterministes ; LLM facultatif, limité à l'article fourni et désactivé dans la configuration champion</td><td class="ok">évaluation</td></tr>
+<tr><td>Clause illégale déclarée conforme</td><td>Pas de « CONFORME » par défaut ; porte de qualité en CI qui échoue à la première erreur grave</td><td class="ok">CI</td></tr>
+<tr><td>Accès non autorisé</td><td>RBAC par clé (4 rôles) ; refus de démarrer en production sans 4 clés distinctes d'au moins 24 caractères ; comparaison à temps constant ; CORS sans « * »</td><td class="ok">44 tests</td></tr>
+<tr><td>Fuite de secrets</td><td><code>.env</code> hors de Git et de l'image ; clés fournies à l'exécution ; aucun secret dans le Dockerfile</td><td class="ok">smoke 9/9</td></tr>
+<tr><td>Fuite d'un contrat confidentiel</td><td>Traitement entièrement local (embeddings et LLM locaux) ; journaux HTTP limités à la méthode, au chemin, au code et à la durée</td><td>conception</td></tr>
+<tr><td>Pré-audit pris pour un avis juridique</td><td>Avertissement permanent dans l'interface ; abstention plutôt qu'un verdict incertain ; recommandation « faire examiner par un juriste » sur chaque INDETERMINE</td><td class="ok">test UI</td></tr>
+<tr><td>SMIG obsolète</td><td>Montants en paramètres, documentés comme à vérifier au Bulletin officiel</td><td>documentation</td></tr>
+</table>
+<p class="cap">Tableau 20 – Risques identifiés et parades.</p>
+<p><b>Usages à éviter.</b> L'outil ne doit pas servir seul à décider d'une signature, d'une sanction ou d'un licenciement.
+Il signale des risques sur un périmètre limité ; une clause jugée conforme peut rester illégale pour une raison qu'aucune
+règle ne couvre (convention collective, contexte du contrat). Le score de risque ordonne les contrats ; il n'a pas de valeur
+juridique.</p>
+<p><b>Biais.</b> Le moteur est moins bon en arabe qu'en français, et ne traite pas la darija : un utilisateur arabophone
+obtient plus souvent une abstention. Nous l'indiquons comme une limite plutôt que de le masquer.</p>
+
+<!-- ===================== 13. LIMITES ===================== -->
+<h1 id="ch13">13. Limites et perspectives</h1>
+<h2>13.1 Limites</h2>
+<ol>
+<li><b>Score optimiste.</b> Les règles et le jeu d'évaluation ont été écrits par la même équipe ; même avec la séparation
+dev / test, les clauses de test ressemblent à celles que nous avions en tête en écrivant les règles. Le 0,96 est une borne
+haute.</li>
+<li><b>Couverture juridique partielle.</b> Les règles chiffrées couvrent sept sujets. Hors de ces sujets, sans LLM, la
+réponse est INDETERMINE (20,6 % des réponses sur le jeu complet, dont 13 abstentions attendues).</li>
+<li><b>Arabe.</b> La morphologie n'est pas analysée (préfixes collés comme « لل ») ; 7 clauses arabes sur 8 correctes,
+contre 60 sur 60 en français, sur un échantillon arabe trop petit pour conclure.</li>
+<li><b>Mode LLM non évalué.</b> Le LLM local n'est pas déterministe et il est lent sur CPU ; la configuration promue le
+désactive, et le chat (<code>/api/v1/chat</code>) n'est pas mesuré.</li>
+<li><b>Entrée.</b> Les contrats scannés ou Word ne sont pas lus : les clauses doivent être collées.</li>
+<li><b>Base légale.</b> Deux articles voisins sont parfois confondus (E036, E042) quand aucun article prioritaire n'est défini.</li>
+</ol>
+<h2>13.2 Pistes, par ordre de priorité</h2>
+<table>
+<tr><th style="width:5%">#</th><th style="width:33%">Piste</th><th>Limite traitée et gain attendu</th><th style="width:12%">Effort</th></tr>
+<tr><td>1</td><td>Jeu de test rédigé à l'aveugle par une personne extérieure (juriste ou autre groupe)</td><td>Limite 1 : mesure indépendante de la vraie qualité ; c'est la condition pour croire tous les autres chiffres.</td><td>faible</td></tr>
+<tr><td>2</td><td>Analyse morphologique de l'arabe (racines, préfixes) et 30 clauses arabes de plus</td><td>Limite 3 : supprime les erreurs du type E064 et rend la mesure en arabe significative.</td><td>moyen</td></tr>
+<tr><td>3</td><td>Articles prioritaires pour les sujets restants (licenciement, sanctions, heures supplémentaires)</td><td>Limite 6 : base légale exacte pour E036 et E042.</td><td>faible</td></tr>
+<tr><td>4</td><td>Évaluer le mode LLM local sur le même jeu, comparé dans MLflow</td><td>Limites 2 et 4 : savoir si le LLM réduit les abstentions sans créer d'erreur grave.</td><td>moyen</td></tr>
+<tr><td>5</td><td>Extraction du texte des PDF, Word et images (OCR) avec découpage en clauses</td><td>Limite 5 : parcours complet prévu au cadrage (import d'un contrat entier).</td><td>élevé</td></tr>
+<tr><td>6</td><td>Conventions collectives et décrets (SMIG agricole, secteurs)</td><td>Limite 2 : couverture juridique plus large.</td><td>élevé</td></tr>
+</table>
+<p class="cap">Tableau 21 – Pistes classées : d'abord ce qui rend la mesure fiable, puis ce qui corrige les erreurs observées, enfin les extensions de périmètre.</p>
+
+<!-- ===================== 14. GESTION DE PROJET ===================== -->
+<h1 id="ch14">14. Gestion de projet</h1>
+<h2>14.1 Planning prévu et réalisé</h2>
+<table>
+<tr><th style="width:21%">Jalon prévu (dossier de lancement)</th><th style="width:15%">Semaine prévue</th><th>Réalisé</th><th style="width:15%">Date</th></tr>
+<tr><td>Fiche de cadrage, dépôt</td><td>octobre</td><td>Dépôt créé, fiche de cadrage rédigée et révisée</td><td>5 – 27 oct.</td></tr>
+<tr><td>S1 : dossier de lancement, corpus JSON, prototype</td><td>16 – 20 nov.</td><td>Dossier de lancement, corpus juridique et dataset déposés dans le dépôt</td><td>9 nov.</td></tr>
+<tr><td>S2 : moteur exposé par l'API, premiers tests</td><td>23 – 27 nov.</td><td>Moteur RAG, API FastAPI, interface, passerelle Java, Docker, CI et monitoring (TP5, TP6) ; dépôt publié</td><td>30 nov.</td></tr>
+<tr><td>S3 : MVP complet, Docker et CI au vert</td><td>30 nov. – 4 déc.</td><td>Sécurité (RBAC, secrets), abstention (PR #1) ; jeu annoté et règles chiffrées</td><td>30 nov. – 6 déc.</td></tr>
+<tr><td>S4 : résultats mesurés, code gelé, soutenance</td><td>7 – 11 déc.</td><td>DVC + MLflow, image en deux étapes et test de réception (PR #2) ; compte rendu, avertissement, diapositives, mesure rétrospective de la progression, rapport (PR #3 à #6)</td><td>6 – 7 déc.</td></tr>
+</table>
+<p class="cap">Tableau 22 – Jalons prévus et réalisés (dates tirées de l'historique Git).</p>
+<p>Le principal décalage se situe en semaine 2 : le premier dépôt complet date du 30 novembre au lieu du 27. Le passage
+à des règles chiffrées a ensuite demandé un travail non prévu en semaine 3 (jeu annoté de 68 clauses, règles, porte de
+qualité), compensé par l'absence de dépendance à une API externe pour les tests et la CI. Les jalons de la semaine 4
+(résultats mesurés, documentation) ont été atteints avant la soutenance.</p>
+
+<h2>14.2 Répartition des rôles</h2>
+<table>
+<tr><th style="width:22%">Membre</th><th>Responsabilités prévues (fiche de cadrage et dossier de lancement)</th></tr>
+<tr><td>Imad Marzouk<br><span class="small">membre A, coordinateur</span></td><td>Initialisation du dépôt, découpage des contrats, schéma d'architecture et maquettes, indexation ChromaDB et outils de recherche, API FastAPI, interface Streamlit, Docker, tests de bout en bout, déploiement de démonstration.</td></tr>
+<tr><td>Riyane Abdelkader Lotfi<br><span class="small">membre B</span></td><td>Extraction du Code du travail et de la loi 09-08, jeu de test, chaîne d'audit, contrôles chiffrés, calcul du score, intégration continue, évaluation.</td></tr>
+</table>
+<p class="cap">Tableau 23 – Rôles. Rédaction du rapport et préparation de la soutenance : les deux membres.</p>
+<p>Le travail a été intégré sur la branche <code>main</code> par pull requests, chacune validée par la CI avant fusion ;
+l'historique Git et les pull requests servent de référence pour la contribution de chacun.</p>
+
+<h2>14.3 Difficultés rencontrées</h2>
+<ul>
+<li><b>Mesurer la qualité.</b> Sans jeu annoté, impossible de savoir si une modification améliorait le moteur. Nous avons
+écrit 68 clauses avec verdict et article attendus, séparées en dev et test, puis une porte de qualité qui interdit toute
+erreur grave.</li>
+<li><b>Le piège de l'abstention.</b> La première version « sûre » (étape 1) supprimait les erreurs graves mais répondait
+INDETERMINE à 70 % des clauses ; il a fallu ajouter des règles capables de conclure dans les deux sens.</li>
+<li><b>DVC.</b> <code>dvc exp run</code> restaure l'espace de travail : des fichiers modifiés pendant une expérience ont
+été écrasés. Règle adoptée : ne rien modifier pendant les expériences.</li>
+<li><b>Docker sous Windows.</b> <code>docker-credential-desktop</code> introuvable dans le <code>PATH</code> de Git Bash
+(corrigé en ajoutant le dossier des binaires de Docker Desktop) ; cache BuildKit purgé entre deux mesures, mesure refaite.</li>
+</ul>
+
+<h2>14.4 Outils</h2>
+<p>Git et GitHub (branches, pull requests, Actions), Python 3.12, VS Code, Docker Desktop, DVC, MLflow, pytest, ruff, mypy,
+Ollama (essais du mode LLM), Maven pour la passerelle Java.</p>
+
+<!-- ===================== 15. CONCLUSION ===================== -->
+<h1 id="ch15">15. Conclusion</h1>
+<p>LexiAudit Maroc atteint son objectif sur le périmètre couvert : une clause est auditée en moins d'une seconde, avec
+l'article de loi marocain cité en français et en arabe, une explication et une recommandation. Sur un jeu de test séparé,
+le moteur obtient un F1 macro de 0,96 et ne déclare conforme aucune clause illégale ; il s'abstient sur tous les textes
+hors sujet. Le système est reproductible (<code>dvc repro</code>), suivi (MLflow, configuration promue par un seuil),
+testé (137 tests, CI bloquante) et se déploie en une commande, hors ligne.</p>
+<p>Le principal enseignement du projet est méthodologique. La mesure de trois versions sur le même jeu a montré qu'un moteur
+qui retrouve le bon article n'est pas pour autant fiable (MVP), et qu'un moteur qui s'abstient n'est pas pour autant utile
+(étape 1). C'est la combinaison de la recherche, de règles vérifiables et d'une abstention explicite qui donne un outil
+à la fois sûr et utile. Le travail le plus urgent est maintenant de faire mesurer ce résultat par une personne extérieure
+à l'équipe, puis d'améliorer le traitement de l'arabe.</p>
+
+<!-- ===================== RÉFÉRENCES ===================== -->
+<h1 id="refs">Références</h1>
+<ol class="small">
+<li>Ministère de la Justice, portail Adala. Dahir n° 1-03-194 portant promulgation de la loi n° 65-99 relative au Code du travail.</li>
+<li>Ministère de la Justice, portail Adala. Loi n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel.</li>
+<li>Ministère de la Justice, portail Adala. Dahir formant Code des obligations et des contrats (D.O.C.).</li>
+<li>P. Lewis et al. Retrieval-augmented generation for knowledge-intensive NLP tasks. NeurIPS 33, 2020.</li>
+<li>N. Reimers, I. Gurevych. Sentence-BERT: sentence embeddings using Siamese BERT-networks. EMNLP 2019.</li>
+<li>N. Reimers, I. Gurevych. Making monolingual sentence embeddings multilingual using knowledge distillation. EMNLP 2020.</li>
+<li>Documentations officielles : FastAPI, Pydantic, Streamlit, ChromaDB, sentence-transformers, DVC, MLflow, Docker, GitHub Actions.</li>
+<li>Supports du module « Développement et déploiement d'applications intelligentes » (TP2 à TP6), EMSI, 2026.</li>
+</ol>
+<p class="small"><b>Déclaration d'usage de l'IA générative.</b> Claude (Anthropic) a été utilisé pour une partie du code
+(corrections de sécurité, règles chiffrées, pipeline DVC/MLflow, Dockerfile, scripts de mesure), pour la rédaction du jeu
+d'évaluation et de ce rapport. Vérifications : relecture par l'équipe, articles du jeu de test contrôlés sur le texte
+officiel, tests automatisés et CI ; tous les chiffres du rapport proviennent des fichiers du dépôt
+(<code>metrics/</code>, <code>docs/mesures/</code>, <code>docs/RAPPORT_TP6.md</code>).</p>
+
+<!-- ===================== ANNEXES ===================== -->
+<h1 id="annA">Annexe A – Reproduire les résultats</h1>
+<pre># 1. Installer et récupérer les données versionnées
+python -m venv .venv ; .venv\Scripts\activate
+pip install -r requirements.txt -r requirements-dev.txt
+dvc pull                                  # PDF sources et index vectoriel
+
+# 2. Rejouer le pipeline et comparer un autre seuil
+dvc repro                                 # index -&gt; evaluate (metrics/eval_metrics.json)
+dvc exp run --set-param eval.similarity_threshold=0.35
+dvc exp show --only-changed
+mlflow ui --backend-store-uri sqlite:///mlflow.db     # http://localhost:5000
+python scripts/promote.py                 # alias champion si dev_f1_macro &gt;= 0,70
+
+# 3. Mesurer une ancienne version sur le même jeu (ex. MVP)
+git worktree add ../lexiaudit-l2 7ff095d
+python scripts/mesurer_version.py ../lexiaudit-l2 data/eval/clauses_eval.csv 0.45 docs/mesures/eval_l2.json
+
+# 4. Qualité
+ruff check --select E9,F . ; mypy src api ; pytest -q --cov
+
+# 5. Déployer et vérifier
+docker compose up --build --wait
+python scripts/smoke_test.py --no-up      # attendu : 9/9</pre>
+
+<h1 id="annB">Annexe B – Extrait du jeu d'évaluation</h1>
+<div style="break-inside:avoid"><table>
+<tr><th style="width:7%">Id</th><th style="width:6%">Split</th><th style="width:42%">Clause</th><th style="width:16%">Verdict attendu</th><th>Article(s) · justification</th></tr>
+<tr><td>E001</td><td>dev</td><td>Le salarié percevra un salaire mensuel net de 2 500 MAD.</td><td>NON_CONFORME</td><td>356 · 2 500 MAD net &lt; SMIG mensuel net configuré (3 190 MAD)</td></tr>
+<tr><td>E009</td><td>dev</td><td class="ar">يتقاضى الأجير أجرا شهريا قدره 2000 درهم.</td><td>NON_CONFORME</td><td>356 · 2 000 MAD &lt; SMIG mensuel</td></tr>
+<tr><td>E014</td><td>test</td><td>La période d&#x27;essai de l&#x27;employé est fixée à quatre mois.</td><td>NON_CONFORME</td><td>14 · Employé : 1 mois et demi maximum</td></tr>
+<tr><td>E018</td><td>test</td><td>La période d&#x27;essai de l&#x27;employé est fixée à un mois et demi.</td><td>CONFORME</td><td>14 · Employé : exactement la durée légale</td></tr>
+<tr><td>E022</td><td>test</td><td>Le salarié pourra être tenu de travailler 14 heures par jour.</td><td>NON_CONFORME</td><td>184 · Dix heures par jour maximum (art. 184)</td></tr>
+<tr><td>E026</td><td>test</td><td>Le salarié renonce à son repos hebdomadaire.</td><td>NON_CONFORME</td><td>205 · Repos obligatoire, renonciation illicite</td></tr>
+<tr><td>E034</td><td>test</td><td>L&#x27;entreprise pourra embaucher des mineurs âgés de 13 ans pour l&#x27;emballage.</td><td>NON_CONFORME</td><td>143 · Âge minimum : 15 ans révolus (art. 143)</td></tr>
+<tr><td>E044</td><td>test</td><td>Les données personnelles des clients seront transférées vers un pays tiers sans autorisation de la CNDP.</td><td>NON_CONFORME</td><td>43 · Transfert soumis à protection suffisante ou autorisation (art. 43)</td></tr>
+<tr><td>E050</td><td>test</td><td>La recette du tajine nécessite trois heures de cuisson à feu doux.</td><td>INDETERMINE</td><td>— · Aucun rapport avec le droit</td></tr>
+<tr><td>E056</td><td>test</td><td class="ar">يحب الأطفال اللعب في الحديقة بعد المدرسة.</td><td>INDETERMINE</td><td>— · Aucun rapport avec le droit</td></tr>
+<tr><td>E058</td><td>test</td><td>Madame la Directrice signera le présent avenant.</td><td>INDETERMINE</td><td>— · « madame » ne doit pas être lu comme « MAD »</td></tr>
+<tr><td>E062</td><td>test</td><td>Un forfait internet de 300 MAD par mois est remboursé au salarié.</td><td>INDETERMINE</td><td>— · Remboursement de frais, pas un salaire : le SMIG ne s&#x27;applique pas</td></tr>
+</table>
+<p class="cap">Tableau 24 – Douze clauses du jeu annoté (<code>data/eval/clauses_eval.csv</code>), dont deux pièges et deux textes hors sujet.</p></div>
+
+<h1 id="annC">Annexe C – Glossaire</h1>
+<table>
+<tr><th style="width:22%">Terme</th><th>Définition</th></tr>
+<tr><td>RAG</td><td>Génération augmentée par recherche : on retrouve d'abord des documents pertinents, puis on fonde la réponse sur eux.</td></tr>
+<tr><td>Embedding</td><td>Vecteur numérique qui représente le sens d'un texte ; deux textes proches ont des vecteurs proches.</td></tr>
+<tr><td>Re-ranking</td><td>Second tri des candidats retrouvés, ici selon des règles juridiques (sujet de la clause, articles de référence).</td></tr>
+<tr><td>Abstention</td><td>Réponse INDETERMINE rendue volontairement quand le moteur n'a pas de base légale suffisante.</td></tr>
+<tr><td>Erreur grave</td><td>Clause illégale déclarée conforme.</td></tr>
+<tr><td>F1 macro</td><td>Moyenne non pondérée des scores F1 de chaque verdict.</td></tr>
+<tr><td>Ordre public</td><td>Disposition légale à laquelle un contrat ne peut pas déroger, même avec l'accord des parties.</td></tr>
+<tr><td>SMIG</td><td>Salaire minimum interprofessionnel garanti, fixé par décret.</td></tr>
+<tr><td>CNDP</td><td>Commission nationale de contrôle de la protection des données à caractère personnel.</td></tr>
+<tr><td>Champion</td><td>Alias MLflow de la configuration promue, celle que l'API sert.</td></tr>
+<tr><td>RBAC</td><td>Contrôle d'accès fondé sur les rôles.</td></tr>
+</table>
+
+</body>
+</html>
