@@ -20,9 +20,9 @@ Légende : ✅ conforme · ⚠️ partiel ou à faire par l'équipe · ❌ absen
 | D4 Commits réguliers, PR relues | 5 | ⚠️ | Commits par étape, PR #1 et #2 avec CI verte ; **aucun commit ni relecture d'Imad** |
 | S1 Cadrage et squelette | 5 | ✅ | Fiche de cadrage, dossier de lancement |
 | S2 MVP mesuré | 10 | ✅ | Évaluation reproductible (`dvc repro`) |
-| S3 Déployé, évalué, soutenu | 10 | ⚠️ | Pile Docker démarrée et vérifiée (smoke test 9/9) ; soutenance à préparer |
-| Soutenance (démo conteneurisée) | 20 | ⚠️ | `scripts/smoke_test.py` passe (9/9) ; démo à répéter, idéalement sur une autre machine |
-| Compte rendu (6 pages max) | 15 | ✅ | `Compte_rendu_LexiAudit_Maroc.pdf` (6 pages, source `docs/compte_rendu/compte_rendu.html`) |
+| S3 Déployé, évalué, soutenu | 10 | ⚠️ | Pile Docker vérifiée (smoke test 9/9), progression L2 → L3 mesurée (`docs/mesures/`) ; soutenance à faire |
+| Soutenance (démo conteneurisée) | 20 | ⚠️ | Diapositives `docs/soutenance/presentation.pdf` (S1 à S5) et déroulé minuté avec démo et questions probables (`deroule_soutenance.md`) ; démo à répéter |
+| Compte rendu (6 pages max) | 15 | ✅ | `Compte_rendu_LexiAudit_Maroc.pdf` (6 pages) : R1 écarts et parcours d'une requête, R2 alternatives écartées, R3 progression L2 → L3 chiffrée et erreurs analysées, R4 pistes classées, R5 figures et sources |
 
 ## 2. TP5 : MLflow, DVC, MLOps
 
@@ -61,5 +61,5 @@ Légende : ✅ conforme · ⚠️ partiel ou à faire par l'équipe · ❌ absen
    une mesure indépendante. Les PR #1 et #2 ont été fusionnées sans sa relecture.
 2. Relire le compte rendu, en particulier la section 9 (rôles et contributions), et l'ajuster si besoin.
 3. Déplacer le tag `tp6` sur le dernier commit (`git tag -f -a tp6` puis `git push -f origin refs/tags/tp6`).
-4. Répéter la démo de soutenance (20 minutes, démo conteneurisée en direct).
+4. Répéter la démo de soutenance en suivant `docs/soutenance/deroule_soutenance.md` (12 minutes de présentation et de démo, 8 minutes de questions ; chacun répond seul à au moins une question).
 5. Régénérer les clés d'API de `.env` avant la démo.

@@ -46,7 +46,7 @@
     Imad Marzouk · Riyane Abdelkader Lotfi<br>
     EMSI 5 · Enseignant : A. Larhlimi<br>
     Dépôt : github.com/Rayanelo17/Imad-Marzouk-Lotfi-Riyane<br>
-    Version rendue : v2.0 · 6 décembre 2026
+    Version rendue : v2.1 · 7 décembre 2026
   </div>
 </div>
 
@@ -141,13 +141,11 @@ salaire, durée du travail, repos, congés, âge, données personnelles…), pui
 gravité, l'explication et la recommandation ; l'article cité vient toujours de la base, jamais d'un texte généré.</p>
 
 <h2>5. Implémentation</h2>
-<table>
-<tr><th style="width:18%">Dossier</th><th>Contenu</th></tr>
-<tr><td><code>src/</code></td><td><code>auditor.py</code> (moteur), <code>legal_classifier.py</code> (re-ranker), <code>legal_rules.py</code> (règles), configuration, monitoring</td></tr>
-<tr><td><code>api/</code>, <code>ui/</code></td><td>API versionnée <code>/api/v1</code>, schémas Pydantic, authentification ; interface Streamlit et client HTTP séparé</td></tr>
-<tr><td><code>scripts/</code></td><td><code>build_index</code>, <code>evaluate</code>, <code>promote</code>, <code>predict</code>, <code>quality_gate</code>, <code>smoke_test</code></td></tr>
-<tr><td><code>etapes/</code>, <code>docs/</code></td><td>Dockerfile v1 et v2 du TP6 ; rapport TP6, tableau de conformité, captures MLflow</td></tr>
-</table>
+<p><b>Organisation du code.</b> <code>src/</code> : moteur (<code>auditor.py</code>), re-ranker (<code>legal_classifier.py</code>),
+règles (<code>legal_rules.py</code>), configuration ; <code>api/</code> et <code>ui/</code> : API versionnée <code>/api/v1</code>
+(schémas Pydantic, authentification), interface Streamlit et client HTTP séparé ; <code>scripts/</code> : <code>build_index</code>,
+<code>evaluate</code>, <code>promote</code>, <code>quality_gate</code>, <code>smoke_test</code>, <code>mesurer_version</code> ;
+<code>etapes/</code> : Dockerfile v1 et v2 du TP6.</p>
 <table>
 <tr><th style="width:9%">Méthode</th><th style="width:22%">Route</th><th>Rôle</th></tr>
 <tr><td>POST</td><td><code>/api/v1/predict</code> (alias <code>/audit</code>)</td><td>Reçoit les clauses, renvoie verdicts, articles, score global et niveau de risque</td></tr>
@@ -215,6 +213,18 @@ et compare verdict et article obtenus aux attendus. Les réglages sont choisis s
 <tr><td>Article exact cité (clauses avec article attendu)</td><td class="n">≥ 85 %</td><td class="n">92,3 %</td><td class="n ok">oui</td></tr>
 <tr><td>Abstention sur les textes hors sujet</td><td class="n">100 %</td><td class="n">100 %</td><td class="n ok">oui</td></tr>
 </table>
+<p><b>Progression de L2 à L3.</b> Les trois versions ont été mesurées sur le même jeu test, avec le même script
+(<code>scripts/mesurer_version.py</code>) et sans LLM ; résultats bruts dans <code>docs/mesures/</code>.</p>
+<table>
+<tr><th style="width:36%">Version (jeu test, 34 clauses)</th><th class="n">F1 macro</th><th class="n">Exactitude</th><th class="n">Erreurs graves</th><th class="n">Base légale</th><th class="n">Abst. hors sujet</th><th class="n">INDETERMINE</th></tr>
+<tr><td>L2 · MVP du 30 nov. (<code>7ff095d</code>)</td><td class="n">0,577</td><td class="n">61,8 %</td><td class="n ko">8 / 17</td><td class="n">48,1 %</td><td class="n">50 %</td><td class="n">5,9 %</td></tr>
+<tr><td>Étape 1 · abstention (<code>73b2a3e</code>)</td><td class="n">0,351</td><td class="n">44,1 %</td><td class="n">0 / 17</td><td class="n">33,3 %</td><td class="n">100 %</td><td class="n ko">70,6 %</td></tr>
+<tr><td>L3 · règles chiffrées (<code>7059fd8</code>)</td><td class="n"><b>0,960</b></td><td class="n"><b>97,1 %</b></td><td class="n ok">0 / 17</td><td class="n">92,3 %</td><td class="n">100 %</td><td class="n">23,5 %</td></tr>
+</table>
+<p>Le MVP retrouvait souvent le bon article mais ne comparait aucun chiffre : « période d'essai de l'employé fixée à quatre
+mois » (E014) était déclarée conforme à l'article 14, comme 8 des 17 clauses illégales du jeu test (erreurs graves : clause illégale jugée conforme). L'étape 1 a supprimé
+ces erreurs graves par l'abstention, au prix d'un outil peu utile (70,6 % de réponses INDETERMINE, aucune clause
+conforme reconnue). Les règles chiffrées de L3 rendent un verdict sur les sujets couverts et gardent l'abstention ailleurs.</p>
 <table>
 <tr><th>Seuil d'abstention (essais DVC / MLflow)</th><th class="n">0,35</th><th class="n">0,45 (champion)</th><th class="n">0,55</th><th class="n">0,75</th></tr>
 <tr><td>F1 macro dev / test</td><td class="n">1,000 / 0,960</td><td class="n">1,000 / 0,960</td><td class="n">1,000 / 0,960</td><td class="n">1,000 / 0,931</td></tr>
@@ -248,7 +258,7 @@ est INDETERMINE. Les montants du SMIG sont configurables et doivent être vérif
 <tr><td>Oct. 2026</td><td>Fiche de cadrage, dossier de lancement, corpus juridique JSON</td><td class="ok">oui</td></tr>
 <tr><td>Nov. 2026</td><td>Moteur RAG, API, interface, passerelle Java, Docker et CI de base</td><td class="ok">oui (dépôt publié le 30/11)</td></tr>
 <tr><td>Début déc.</td><td>Sécurité (RBAC, secrets), abstention, jeu annoté, règles chiffrées</td><td class="ok">oui (PR #1 et #2)</td></tr>
-<tr><td>6 déc. 2026</td><td>DVC + MLflow (TP5), image deux étapes et test de réception (TP6), rapport</td><td class="ok">oui ; soutenance à venir</td></tr>
+<tr><td>6–7 déc.</td><td>DVC + MLflow (TP5), image deux étapes et test de réception (TP6), mesure de la progression L2 → L3, rapport et diapositives</td><td class="ok">oui ; soutenance à venir</td></tr>
 </table>
 <p><b>Rôles prévus au cadrage.</b> Imad Marzouk : corpus juridique, chaîne d'audit, évaluation, CI. Riyane Abdelkader Lotfi :
 extraction, API, interface, Docker. L'historique Git du dépôt regroupe les commits publiés depuis le compte Rayanelo17.</p>
