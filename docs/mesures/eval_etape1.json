@@ -1,0 +1,713 @@
+{
+  "seuil": 0.45,
+  "test": {
+    "n": 34,
+    "f1_macro": 0.351,
+    "accuracy": 0.441,
+    "erreurs_graves": 0,
+    "base_legale_correcte": 0.333,
+    "abstention_hors_sujet": 1.0,
+    "taux_indetermine": 0.706,
+    "repartition_predite": {
+      "CONFORME": 0,
+      "NON_CONFORME": 10,
+      "INDETERMINE": 24
+    }
+  },
+  "all": {
+    "n": 68,
+    "f1_macro": 0.411,
+    "accuracy": 0.456,
+    "erreurs_graves": 0,
+    "base_legale_correcte": 0.421,
+    "abstention_hors_sujet": 1.0,
+    "taux_indetermine": 0.706,
+    "repartition_predite": {
+      "CONFORME": 2,
+      "NON_CONFORME": 18,
+      "INDETERMINE": 48
+    }
+  },
+  "predictions": [
+    {
+      "id": "E001",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "smig",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-356",
+      "article_ok": true
+    },
+    {
+      "id": "E002",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "smig",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-356",
+      "article_ok": true
+    },
+    {
+      "id": "E003",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "smig",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-356",
+      "article_ok": true
+    },
+    {
+      "id": "E004",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "smig",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-356",
+      "article_ok": true
+    },
+    {
+      "id": "E005",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "smig",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-356",
+      "article_ok": true
+    },
+    {
+      "id": "E006",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "smig",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-356",
+      "article_ok": true
+    },
+    {
+      "id": "E007",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "smig",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-356",
+      "article_ok": true
+    },
+    {
+      "id": "E008",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "smig",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-356",
+      "article_ok": true
+    },
+    {
+      "id": "E009",
+      "split": "dev",
+      "langue": "ar",
+      "categorie": "smig",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-356",
+      "article_ok": true
+    },
+    {
+      "id": "E010",
+      "split": "test",
+      "langue": "ar",
+      "categorie": "smig",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-356",
+      "article_ok": true
+    },
+    {
+      "id": "E011",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "periode_essai",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-014",
+      "article_ok": true
+    },
+    {
+      "id": "E012",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "periode_essai",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-014",
+      "article_ok": true
+    },
+    {
+      "id": "E013",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "periode_essai",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-014",
+      "article_ok": true
+    },
+    {
+      "id": "E014",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "periode_essai",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-014",
+      "article_ok": true
+    },
+    {
+      "id": "E015",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "periode_essai",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-013",
+      "article_ok": false
+    },
+    {
+      "id": "E016",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "periode_essai",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-014",
+      "article_ok": true
+    },
+    {
+      "id": "E017",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "periode_essai",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-014",
+      "article_ok": true
+    },
+    {
+      "id": "E018",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "periode_essai",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-014",
+      "article_ok": true
+    },
+    {
+      "id": "E019",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "duree_travail",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-365",
+      "article_ok": false
+    },
+    {
+      "id": "E020",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "duree_travail",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-184",
+      "article_ok": true
+    },
+    {
+      "id": "E021",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "duree_travail",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-365",
+      "article_ok": false
+    },
+    {
+      "id": "E022",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "duree_travail",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-190",
+      "article_ok": false
+    },
+    {
+      "id": "E023",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "duree_travail",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-365",
+      "article_ok": false
+    },
+    {
+      "id": "E024",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "repos",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-213",
+      "article_ok": false
+    },
+    {
+      "id": "E025",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "repos",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-205",
+      "article_ok": true
+    },
+    {
+      "id": "E026",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "repos",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-213",
+      "article_ok": false
+    },
+    {
+      "id": "E027",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "repos",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-206",
+      "article_ok": false
+    },
+    {
+      "id": "E028",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "repos",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-213",
+      "article_ok": false
+    },
+    {
+      "id": "E029",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "conges",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-365",
+      "article_ok": false
+    },
+    {
+      "id": "E030",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "conges",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-240",
+      "article_ok": false
+    },
+    {
+      "id": "E031",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "conges",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-240",
+      "article_ok": false
+    },
+    {
+      "id": "E032",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "conges",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-231",
+      "article_ok": true
+    },
+    {
+      "id": "E033",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "conges",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-263",
+      "article_ok": false
+    },
+    {
+      "id": "E034",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "age",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-191",
+      "article_ok": false
+    },
+    {
+      "id": "E035",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "age",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-186",
+      "article_ok": false
+    },
+    {
+      "id": "E036",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "heures_sup",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-202",
+      "article_ok": false
+    },
+    {
+      "id": "E037",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "heures_sup",
+      "attendu": "CONFORME",
+      "predit": "CONFORME",
+      "article": "MAR-SOC-L65-99-ART-196",
+      "article_ok": true
+    },
+    {
+      "id": "E038",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "heures_sup",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-196",
+      "article_ok": true
+    },
+    {
+      "id": "E039",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "nuit",
+      "attendu": "CONFORME",
+      "predit": "CONFORME",
+      "article": "MAR-SOC-L65-99-ART-172",
+      "article_ok": true
+    },
+    {
+      "id": "E040",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "licenciement",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-061",
+      "article_ok": false
+    },
+    {
+      "id": "E041",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "licenciement",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-262",
+      "article_ok": false
+    },
+    {
+      "id": "E042",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "licenciement",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-010",
+      "article_ok": false
+    },
+    {
+      "id": "E043",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "donnees",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-NUM-L09-08-ART-002",
+      "article_ok": false
+    },
+    {
+      "id": "E044",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "donnees",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-NUM-L09-08-ART-002",
+      "article_ok": false
+    },
+    {
+      "id": "E045",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "donnees",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-NUM-L09-08-ART-002",
+      "article_ok": false
+    },
+    {
+      "id": "E046",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "donnees",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-NUM-L09-08-ART-023",
+      "article_ok": true
+    },
+    {
+      "id": "E047",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "donnees",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-NUM-L09-08-ART-002",
+      "article_ok": false
+    },
+    {
+      "id": "E048",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "donnees",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-NUM-L09-08-ART-007",
+      "article_ok": true
+    },
+    {
+      "id": "E049",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "donnees",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-NUM-L09-08-ART-002",
+      "article_ok": false
+    },
+    {
+      "id": "E050",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "hors_sujet",
+      "attendu": "INDETERMINE",
+      "predit": "INDETERMINE",
+      "article": "",
+      "article_ok": null
+    },
+    {
+      "id": "E051",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "hors_sujet",
+      "attendu": "INDETERMINE",
+      "predit": "INDETERMINE",
+      "article": "",
+      "article_ok": null
+    },
+    {
+      "id": "E052",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "hors_sujet",
+      "attendu": "INDETERMINE",
+      "predit": "INDETERMINE",
+      "article": "",
+      "article_ok": null
+    },
+    {
+      "id": "E053",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "hors_sujet",
+      "attendu": "INDETERMINE",
+      "predit": "INDETERMINE",
+      "article": "",
+      "article_ok": null
+    },
+    {
+      "id": "E054",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "hors_sujet",
+      "attendu": "INDETERMINE",
+      "predit": "INDETERMINE",
+      "article": "",
+      "article_ok": null
+    },
+    {
+      "id": "E055",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "hors_sujet",
+      "attendu": "INDETERMINE",
+      "predit": "INDETERMINE",
+      "article": "",
+      "article_ok": null
+    },
+    {
+      "id": "E056",
+      "split": "test",
+      "langue": "ar",
+      "categorie": "hors_sujet",
+      "attendu": "INDETERMINE",
+      "predit": "INDETERMINE",
+      "article": "",
+      "article_ok": null
+    },
+    {
+      "id": "E057",
+      "split": "dev",
+      "langue": "ar",
+      "categorie": "hors_sujet",
+      "attendu": "INDETERMINE",
+      "predit": "INDETERMINE",
+      "article": "",
+      "article_ok": null
+    },
+    {
+      "id": "E058",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "piege",
+      "attendu": "INDETERMINE",
+      "predit": "INDETERMINE",
+      "article": "MAR-CIV-DOC-ART-0886",
+      "article_ok": null
+    },
+    {
+      "id": "E059",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "piege",
+      "attendu": "INDETERMINE",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-512",
+      "article_ok": null
+    },
+    {
+      "id": "E060",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "piege",
+      "attendu": "INDETERMINE",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-307",
+      "article_ok": null
+    },
+    {
+      "id": "E061",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "piege",
+      "attendu": "INDETERMINE",
+      "predit": "INDETERMINE",
+      "article": "MAR-CIV-DOC-ART-0531",
+      "article_ok": null
+    },
+    {
+      "id": "E062",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "piege",
+      "attendu": "INDETERMINE",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-356",
+      "article_ok": null
+    },
+    {
+      "id": "E063",
+      "split": "dev",
+      "langue": "ar",
+      "categorie": "duree_travail",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-365",
+      "article_ok": false
+    },
+    {
+      "id": "E064",
+      "split": "test",
+      "langue": "ar",
+      "categorie": "periode_essai",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-014",
+      "article_ok": true
+    },
+    {
+      "id": "E065",
+      "split": "dev",
+      "langue": "ar",
+      "categorie": "licenciement",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-035",
+      "article_ok": false
+    },
+    {
+      "id": "E066",
+      "split": "test",
+      "langue": "ar",
+      "categorie": "donnees",
+      "attendu": "NON_CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-NUM-L09-08-ART-026",
+      "article_ok": false
+    },
+    {
+      "id": "E067",
+      "split": "dev",
+      "langue": "fr",
+      "categorie": "feries",
+      "attendu": "NON_CONFORME",
+      "predit": "NON_CONFORME",
+      "article": "MAR-SOC-L65-99-ART-367",
+      "article_ok": false
+    },
+    {
+      "id": "E068",
+      "split": "test",
+      "langue": "fr",
+      "categorie": "feries",
+      "attendu": "CONFORME",
+      "predit": "INDETERMINE",
+      "article": "MAR-SOC-L65-99-ART-219",
+      "article_ok": false
+    }
+  ]
+}

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LexiAudit Maroc – Soutenance</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --ink: #12343b; --green: #1f6f5c; --green-2: #2e8b74; --tint: #eaf3f0; --tint-2: #f4f8f7;
+    --terra: #c8553d; --terra-tint: #fbeee9; --gold: #d9a441; --text: #1b2328; --muted: #5b6b70; --line: #d5e2de;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--text); background: #888; }
+  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; background: #fff;
+           padding: 52px 64px 0; page-break-after: always; break-after: page; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  @media screen { .slide { margin: 0 auto 24px; box-shadow: 0 2px 12px rgba(0,0,0,.25); } body { padding: 24px 0; } }
+  h1, h2 { font-family: Cambria, Georgia, serif; font-weight: 700; margin: 0; }
+  h2 { font-size: 40px; line-height: 1.12; color: var(--ink); margin-bottom: 26px; }
+  p { margin: 0; }
+  .foot { position: absolute; left: 64px; right: 64px; bottom: 22px; display: flex; justify-content: space-between;
+          font-size: 13px; color: var(--muted); }
+  .dark .foot { color: #9fbdb6; }
+  .dark { background: var(--ink); color: #fff; }
+  .lead { font-size: 21px; line-height: 1.45; color: var(--muted); }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; }
+  .pill { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+  .nc { background: var(--terra-tint); color: #9c3a26; }
+  .c { background: var(--tint); color: var(--green); }
+  .ind { background: #f1f1ee; color: #5f5f58; }
+  .ic { width: 52px; height: 52px; border-radius: 50%; background: var(--green); display: flex; align-items: center;
+        justify-content: center; flex: none; }
+  .ic svg { width: 28px; height: 28px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ic.terra { background: var(--terra); }
+  .ic.gold { background: var(--gold); }
+  .num { width: 38px; height: 38px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 700;
+         font-size: 18px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .card { background: var(--tint-2); border-radius: 14px; padding: 24px 26px; }
+  table { border-collapse: collapse; width: 100%; font-size: 17px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  td.r, th.r { text-align: right; white-space: nowrap; }
+  .src { font-size: 13.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- 1. Titre -->
+<section class="slide dark" style="padding:0">
+  <svg width="1280" height="720" style="position:absolute;inset:0" aria-hidden="true">
+    <g fill="none" stroke="#1f6f5c" stroke-width="2" opacity=".55">
+      <g transform="translate(1030 360)">
+        <rect x="-150" y="-150" width="300" height="300"/><rect x="-150" y="-150" width="300" height="300" transform="rotate(45)"/>
+        <rect x="-95" y="-95" width="190" height="190"/><rect x="-95" y="-95" width="190" height="190" transform="rotate(45)"/>
+        <circle r="44"/><circle r="212"/>
+      </g>
+    </g>
+  </svg>
+  <div style="position:absolute;left:84px;top:150px;width:720px">
+    <div style="font-size:19px;letter-spacing:.12em;text-transform:uppercase;color:#9fd3c4;margin-bottom:22px">Soutenance du projet de fin de module</div>
+    <h1 style="font-size:76px;line-height:1.02;color:#fff">LexiAudit Maroc</h1>
+    <p style="font-size:27px;line-height:1.4;color:#d8e8e4;margin-top:22px">Pré-audit de conformité des contrats de travail au droit marocain, en français et en arabe</p>
+    <p style="font-size:20px;color:#fff;margin-top:58px;font-weight:600">Imad Marzouk · Riyane Abdelkader Lotfi</p>
+    <p style="font-size:17px;color:#9fbdb6;margin-top:8px">EMSI 5 · Développement et déploiement d'applications intelligentes · Encadrant : A. Larhlimi · Décembre 2026</p>
+  </div>
+</section>
+
+<!-- 2. Problème -->
+<section class="slide">
+  <h2>Un contrat mal rédigé coûte cher à une PME</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+    <div class="card">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14l6 0M9 17h4"/></svg></div>
+      <p style="font-size:23px;font-weight:700;margin:18px 0 10px;color:var(--ink)">Aucune relecture juridique</p>
+      <p style="font-size:18px;line-height:1.5;color:var(--muted)">Les TPE et PME signent leurs contrats de travail sans avocat : une relecture coûte cher et prend plusieurs jours.</p>
+    </div>
+    <div class="card">
+      <div class="ic terra"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg></div>
+      <p style="font-size:23px;font-weight:700;margin:18px 0 10px;color:var(--ink)">Toujours les mêmes erreurs</p>
+      <p style="font-size:18px;line-height:1.5;color:var(--muted)">Période d'essai trop longue, salaire sous le SMIG, repos ou congés sous le minimum, données personnelles traitées sans consentement.</p>
+    </div>
+    <div class="card">
+      <div class="ic gold"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></div>
+      <p style="font-size:23px;font-weight:700;margin:18px 0 10px;color:var(--ink)">Des IA qui se trompent de pays</p>
+      <p style="font-size:18px;line-height:1.5;color:var(--muted)">Les assistants généralistes mélangent droit français et droit marocain, et citent parfois des articles qui n'existent pas.</p>
+    </div>
+  </div>
+  <div style="margin-top:34px;background:var(--ink);color:#fff;border-radius:14px;padding:24px 30px;display:flex;gap:22px;align-items:center">
+    <div class="ic" style="background:#2e8b74"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></div>
+    <p style="font-size:21px;line-height:1.45"><b>Notre réponse :</b> un pré-audit en quelques secondes, chaque verdict justifié par l'article marocain cité, et une <b>abstention</b> plutôt qu'une réponse inventée.</p>
+  </div>
+  <div class="foot"><span>LexiAudit Maroc · Soutenance</span><span>2</span></div>
+</section>
+
+<!-- 3. Périmètre et écarts -->
+<section class="slide">
+  <h2>Ce que fait LexiAudit, et ce qui a changé depuis le cadrage</h2>
+  <div style="display:grid;grid-template-columns:420px 1fr;gap:40px">
+    <div>
+      <p style="font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;margin-bottom:14px">Fonctionnalités livrées</p>
+      <div style="display:flex;flex-direction:column;gap:22px;font-size:19px;line-height:1.42">
+        <div style="display:flex;gap:14px"><div class="num">F1</div><p>Audit de clauses : verdict, gravité, <b>article cité (FR/AR)</b>, explication, recommandation</p></div>
+        <div style="display:flex;gap:14px"><div class="num">F2</div><p><b>Abstention</b> (INDETERMINE) si aucun texte ne correspond assez</p></div>
+        <div style="display:flex;gap:14px"><div class="num">F3</div><p>Score de risque sur 100 : vert, orange ou rouge</p></div>
+        <div style="display:flex;gap:14px"><div class="num">F4</div><p>API sécurisée : 4 rôles par clé, <code>/health</code>, <code>/metrics</code>, journaux JSON</p></div>
+      </div>
+    </div>
+    <div>
+      <table>
+        <tr><th style="width:28%">Prévu au cadrage</th><th style="width:34%">Livré</th><th>Pourquoi</th></tr>
+        <tr><td>GPT-4o-mini via LangChain</td><td><b>Embeddings locaux + règles chiffrées</b>, LLM local facultatif</td><td>Aucun contrat ne quitte la machine ; verdicts reproductibles ; CI sans clé</td></tr>
+        <tr><td>Arabe retiré</td><td><b>Corpus bilingue</b>, 8 clauses arabes évaluées</td><td>Contrats marocains rédigés dans les deux langues</td></tr>
+        <tr><td>Lecture des scans</td><td>Hors périmètre (pas d'OCR)</td><td>Priorité à une qualité mesurée sur le texte</td></tr>
+      </table>
+      <p style="font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;margin:30px 0 12px">Corpus officiel indexé : 1 896 articles (portail Adala)</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+        <div class="card" style="padding:16px 20px"><p style="font-size:38px;font-weight:700;font-family:Cambria,serif;color:var(--ink)">589</p><p style="font-size:16px;color:var(--muted)">Code du travail (loi 65-99)</p></div>
+        <div class="card" style="padding:16px 20px"><p style="font-size:38px;font-weight:700;font-family:Cambria,serif;color:var(--ink)">67</p><p style="font-size:16px;color:var(--muted)">Données personnelles (loi 09-08)</p></div>
+        <div class="card" style="padding:16px 20px"><p style="font-size:38px;font-weight:700;font-family:Cambria,serif;color:var(--ink)">1&nbsp;240</p><p style="font-size:16px;color:var(--muted)">Obligations et contrats (D.O.C)</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>LexiAudit Maroc · Soutenance</span><span>3</span></div>
+</section>
+
+<!-- 4. Architecture -->
+<section class="slide">
+  <h2>Architecture : le parcours d'une requête</h2>
+  <svg viewBox="0 0 1152 300" width="1152" height="300" aria-label="Parcours d'une requête">
+    <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6b70"/></marker></defs>
+    <g font-family="Segoe UI, Arial" font-size="17" fill="#1b2328">
+      <rect x="0" y="62" width="150" height="76" rx="12" fill="#12343b"/>
+      <text x="75" y="95" text-anchor="middle" fill="#fff" font-weight="600">Interface</text>
+      <text x="75" y="118" text-anchor="middle" fill="#9fd3c4" font-size="14">Streamlit :8501</text>
+      <rect x="186" y="8" width="966" height="186" rx="16" fill="#f4f8f7" stroke="#1f6f5c" stroke-dasharray="6 5"/>
+      <text x="206" y="36" fill="#1f6f5c" font-size="15" font-weight="600">API FastAPI :8000 · conteneur non-root</text>
+      <g>
+        <rect x="206" y="62" width="150" height="76" rx="12" fill="#fff" stroke="#1f6f5c"/>
+        <text x="281" y="95" text-anchor="middle" font-weight="600">Contrôle d'accès</text><text x="281" y="118" text-anchor="middle" font-size="14" fill="#5b6b70">clé X-API-Key</text>
+        <rect x="392" y="62" width="160" height="76" rx="12" fill="#fff" stroke="#1f6f5c"/>
+        <text x="472" y="95" text-anchor="middle" font-weight="600">Recherche</text><text x="472" y="118" text-anchor="middle" font-size="14" fill="#5b6b70">ChromaDB, 10 articles</text>
+        <rect x="588" y="62" width="150" height="76" rx="12" fill="#fff" stroke="#1f6f5c"/>
+        <text x="663" y="95" text-anchor="middle" font-weight="600">Re-classement</text><text x="663" y="118" text-anchor="middle" font-size="14" fill="#5b6b70">par thème juridique</text>
+        <rect x="774" y="62" width="160" height="76" rx="12" fill="#fbeee9" stroke="#c8553d"/>
+        <text x="854" y="95" text-anchor="middle" font-weight="600">Score ≥ 0,45 ?</text><text x="854" y="118" text-anchor="middle" font-size="14" fill="#9c3a26">sinon INDETERMINE</text>
+        <rect x="970" y="62" width="160" height="76" rx="12" fill="#1f6f5c"/>
+        <text x="1050" y="95" text-anchor="middle" font-weight="600" fill="#fff">Règles chiffrées</text><text x="1050" y="118" text-anchor="middle" font-size="14" fill="#d8e8e4">verdict + article</text>
+      </g>
+      <g stroke="#5b6b70" stroke-width="2"><path d="M150,100 H200" marker-end="url(#ar)"/><path d="M356,100 H386" marker-end="url(#ar)"/>
+        <path d="M552,100 H582" marker-end="url(#ar)"/><path d="M738,100 H768" marker-end="url(#ar)"/><path d="M934,100 H964" marker-end="url(#ar)"/></g>
+      <rect x="392" y="226" width="200" height="66" rx="12" fill="#eaf3f0" stroke="#1f6f5c"/>
+      <text x="492" y="254" text-anchor="middle" font-weight="600">Index vectoriel</text><text x="492" y="276" text-anchor="middle" font-size="14" fill="#5b6b70">volume, versionné par DVC</text>
+      <rect x="640" y="226" width="230" height="66" rx="12" fill="#eaf3f0" stroke="#1f6f5c"/>
+      <text x="755" y="254" text-anchor="middle" font-weight="600">Configuration champion</text><text x="755" y="276" text-anchor="middle" font-size="14" fill="#5b6b70">registre MLflow → MODEL_PATH</text>
+      <g stroke="#1f6f5c" stroke-width="2"><path d="M472,224 V144" marker-end="url(#ar)"/><path d="M800,224 L850,144" marker-end="url(#ar)"/></g>
+    </g>
+  </svg>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 44px;margin-top:18px;font-size:17.5px;line-height:1.4">
+    <div style="display:flex;gap:12px"><div class="num" style="width:30px;height:30px;font-size:15px">1</div><p>L'interface envoie les clauses à <code>POST /api/v1/predict</code> avec la clé d'API.</p></div>
+    <div style="display:flex;gap:12px"><div class="num" style="width:30px;height:30px;font-size:15px">3</div><p>Sous le seuil de 0,45, le moteur <b>s'abstient</b> au lieu de deviner.</p></div>
+    <div style="display:flex;gap:12px"><div class="num" style="width:30px;height:30px;font-size:15px">2</div><p>Recherche multilingue (FR et AR dans le même espace), puis re-classement juridique.</p></div>
+    <div style="display:flex;gap:12px"><div class="num" style="width:30px;height:30px;font-size:15px">4</div><p>Les règles comparent la clause aux plafonds légaux. <b>L'article vient toujours de la base</b>, jamais d'un texte généré.</p></div>
+  </div>
+  <div class="foot"><span>LexiAudit Maroc · Soutenance</span><span>4</span></div>
+</section>
+
+<!-- 5. Démo -->
+<section class="slide">
+  <h2>Démonstration en direct, sur la pile conteneurisée</h2>
+  <div style="display:grid;grid-template-columns:520px 1fr;gap:36px">
+    <div style="display:flex;flex-direction:column;gap:20px;font-size:19px;line-height:1.4">
+      <div style="display:flex;gap:14px"><div class="num">1</div><p><code>docker compose up --build --wait</code> : api et ui <i>healthy</i> ; test de réception <b>9/9</b></p></div>
+      <div style="display:flex;gap:14px"><div class="num">2</div><p>Salaire de 2 200 MAD net <span class="pill nc">NON_CONFORME</span> article 356 (SMIG)</p></div>
+      <div style="display:flex;gap:14px"><div class="num">3</div><p>Essai de quatre mois pour un employé <span class="pill nc">NON_CONFORME</span> article 14</p></div>
+      <div style="display:flex;gap:14px"><div class="num">4</div><p>Clause en arabe : <span dir="rtl" lang="ar">أجر شهري قدره 2000 درهم</span> <span class="pill nc">NON_CONFORME</span></p></div>
+      <div style="display:flex;gap:14px"><div class="num">5</div><p>Recette du tajine <span class="pill ind">INDETERMINE</span> : le moteur s'abstient</p></div>
+      <div style="display:flex;gap:14px"><div class="num">6</div><p><code>/api/v1/health</code> : configuration <b>champion v1</b> servie, visible dans le registre MLflow</p></div>
+    </div>
+    <figure style="margin:0">
+      <img src="../captures/ui_accueil.png" alt="Interface LexiAudit" style="width:100%;border-radius:10px;border:1px solid var(--line)">
+      <figcaption class="src" style="margin-top:8px">Interface au démarrage : avertissement « pré-audit » permanent, exemples prêts à charger.</figcaption>
+    </figure>
+  </div>
+  <div class="foot"><span>LexiAudit Maroc · Soutenance</span><span>5</span></div>
+</section>
+
+<!-- 6. Résultats -->
+<section class="slide">
+  <h2>Sur 34 clauses de test jamais vues pendant les réglages</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
+    <div class="card" style="background:var(--ink);color:#fff"><p style="font-size:64px;font-weight:700;font-family:Cambria,serif">0,96</p><p style="font-size:19px;color:#d8e8e4">F1 macro sur les trois verdicts (cible&nbsp;≥&nbsp;0,70)</p></div>
+    <div class="card"><p style="font-size:64px;font-weight:700;font-family:Cambria,serif;color:var(--terra)">0</p><p style="font-size:19px;color:var(--muted)">clause illégale déclarée conforme : l'erreur la plus grave en audit</p></div>
+    <div class="card"><p style="font-size:64px;font-weight:700;font-family:Cambria,serif;color:var(--ink)">97,1 %</p><p style="font-size:19px;color:var(--muted)">d'exactitude (33 clauses sur 34)</p></div>
+    <div class="card"><p style="font-size:46px;font-weight:700;font-family:Cambria,serif;color:var(--ink)">92,3 %</p><p style="font-size:18px;color:var(--muted)">de base légale exacte (article attendu cité)</p></div>
+    <div class="card"><p style="font-size:46px;font-weight:700;font-family:Cambria,serif;color:var(--ink)">100 %</p><p style="font-size:18px;color:var(--muted)">d'abstention sur les textes hors sujet</p></div>
+    <div class="card"><p style="font-size:46px;font-weight:700;font-family:Cambria,serif;color:var(--ink)">100 %</p><p style="font-size:18px;color:var(--muted)">de rappel@5 : l'article attendu est dans les 5 premiers</p></div>
+  </div>
+  <p class="src" style="margin-top:22px;font-size:15.5px">Jeu annoté de 68 clauses (32 non conformes, 23 conformes, 13 abstentions ; 60 FR, 8 AR) : 34 <i>dev</i> pour régler, 34 <i>test</i> pour noter.
+  Sur les 68 : français 100 %, arabe 87,5&nbsp;%. Mesure : <code>dvc repro</code>, run MLflow du 6 décembre 2026, sans LLM, 4,8 s pour 68 clauses.</p>
+  <div class="foot"><span>LexiAudit Maroc · Soutenance</span><span>6</span></div>
+</section>
+
+<!-- 7. Progression L2 -> L3 -->
+<section class="slide">
+  <h2>De L2 à L3 : F1 de 0,58 à 0,96, erreurs graves de 8 à 0</h2>
+  <div style="display:grid;grid-template-columns:530px 1fr;gap:44px;align-items:start">
+    <svg viewBox="0 0 470 370" width="530" height="417" aria-label="F1 macro sur le jeu test par version">
+      <g font-family="Segoe UI, Arial" fill="#1b2328">
+        <text x="0" y="18" font-size="16" fill="#5b6b70">F1 macro, jeu test (34 clauses)</text>
+        <line x1="0" y1="320" x2="470" y2="320" stroke="#b9c8c4"/>
+        <rect x="30" y="164" width="110" height="156" rx="6" fill="#a9b8b4"/>
+        <rect x="180" y="225" width="110" height="95" rx="6" fill="#a9b8b4"/>
+        <rect x="330" y="61" width="110" height="259" rx="6" fill="#1f6f5c"/>
+        <text x="85" y="154" text-anchor="middle" font-size="24" font-weight="700">0,577</text>
+        <text x="235" y="215" text-anchor="middle" font-size="24" font-weight="700">0,351</text>
+        <text x="385" y="51" text-anchor="middle" font-size="24" font-weight="700" fill="#1f6f5c">0,960</text>
+        <text x="85" y="344" text-anchor="middle" font-size="16" font-weight="600">L2 · MVP</text>
+        <text x="235" y="344" text-anchor="middle" font-size="16" font-weight="600">Étape 1</text>
+        <text x="385" y="344" text-anchor="middle" font-size="16" font-weight="600">L3 · finale</text>
+        <text x="85" y="364" text-anchor="middle" font-size="13" fill="#5b6b70">30 nov.</text>
+        <text x="235" y="364" text-anchor="middle" font-size="13" fill="#5b6b70">abstention</text>
+        <text x="385" y="364" text-anchor="middle" font-size="13" fill="#5b6b70">règles chiffrées</text>
+      </g>
+    </svg>
+    <div>
+      <table style="font-size:19px">
+        <tr><th>Jeu test, sans LLM</th><th class="r">L2 · MVP</th><th class="r">Étape 1</th><th class="r">L3</th></tr>
+        <tr><td>Exactitude</td><td class="r">61,8 %</td><td class="r">44,1 %</td><td class="r"><b>97,1 %</b></td></tr>
+        <tr><td>Clauses illégales déclarées conformes</td><td class="r" style="color:var(--terra);font-weight:700">8 / 17</td><td class="r">0 / 17</td><td class="r"><b>0 / 17</b></td></tr>
+        <tr><td>Base légale exacte</td><td class="r">48,1 %</td><td class="r">33,3 %</td><td class="r"><b>92,3 %</b></td></tr>
+        <tr><td>Abstention sur hors sujet</td><td class="r">50 %</td><td class="r">100 %</td><td class="r"><b>100 %</b></td></tr>
+        <tr><td>Réponses INDETERMINE</td><td class="r">5,9 %</td><td class="r" style="color:var(--terra);font-weight:700">70,6 %</td><td class="r"><b>23,5 %</b></td></tr>
+      </table>
+      <p class="src" style="margin-top:16px;line-height:1.45">Même jeu test et même script (<code>scripts/mesurer_version.py</code>) pour les trois versions :
+      L2 = commit <code>7ff095d</code> (MVP du 30 novembre), étape 1 = <code>73b2a3e</code> (sécurité et abstention), L3 = <code>7059fd8</code>.
+      Résultats bruts dans <code>docs/mesures/</code>.</p>
+    </div>
+  </div>
+  <div class="foot"><span>LexiAudit Maroc · Soutenance</span><span>7</span></div>
+</section>
+
+<!-- 8. Erreurs typiques -->
+<section class="slide">
+  <h2>Erreurs typiques, et ce qu'elles nous ont appris</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <p style="font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--terra);font-weight:700">L2 · MVP</p>
+      <p style="font-size:22px;font-weight:700;color:var(--ink)">Le bon article, le mauvais verdict</p>
+      <p style="font-size:16.5px;line-height:1.45">« Période d'essai de l'employé fixée à <b>quatre mois</b> » : l'article 14 est retrouvé, mais la clause est déclarée <span class="pill c">CONFORME</span>. Le MVP ne comparait aucun chiffre.</p>
+      <p style="font-size:16.5px;line-height:1.45;color:var(--muted)"><b>8 clauses illégales sur 17</b> passaient pour conformes.</p>
+      <p style="font-size:16px;line-height:1.4;margin-top:auto"><b>Correctif :</b> abstention, puis plafonds légaux écrits en code.</p>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <p style="font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#9a6b12;font-weight:700">Étape 1</p>
+      <p style="font-size:22px;font-weight:700;color:var(--ink)">Prudent, mais peu utile</p>
+      <p style="font-size:16.5px;line-height:1.45">L'abstention supprime les erreurs graves, mais <b>70,6 %</b> des réponses deviennent <span class="pill ind">INDETERMINE</span> : aucune des 10 clauses conformes n'est reconnue.</p>
+      <p style="font-size:16.5px;line-height:1.45;color:var(--muted)">Sans LLM, le moteur ne savait pas conclure.</p>
+      <p style="font-size:16px;line-height:1.4;margin-top:auto"><b>Correctif :</b> règles déterministes sur 10 sujets (SMIG, essai, durée, repos, congés, âge, données…).</p>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <p style="font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--green);font-weight:700">L3 · restantes</p>
+      <p style="font-size:22px;font-weight:700;color:var(--ink)">Trois erreurs, aucune dangereuse</p>
+      <p style="font-size:16.5px;line-height:1.45"><b>E064</b> (arabe) : essai conforme rendu <span class="pill ind">INDETERMINE</span>, car le préfixe « لل » n'est pas analysé.</p>
+      <p style="font-size:16.5px;line-height:1.45"><b>E036</b> cite l'article 202 au lieu du 201 ; <b>E042</b> l'article 10 au lieu du 37 ou du 62 (verdicts justes).</p>
+      <p style="font-size:16px;line-height:1.4;margin-top:auto"><b>Leçon :</b> l'arabe et les articles voisins restent les points faibles.</p>
+    </div>
+  </div>
+  <div class="foot"><span>LexiAudit Maroc · Soutenance</span><span>8</span></div>
+</section>
+
+<!-- 9. Déploiement et MLOps -->
+<section class="slide">
+  <h2>Déployé en une commande, suivi et reproductible</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:36px">
+    <div>
+      <p style="font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;margin-bottom:14px">Reconstruction après une modification du code</p>
+      <div style="display:flex;flex-direction:column;gap:22px;font-size:18.5px">
+        <div><div style="display:flex;justify-content:space-between"><span>v1 : code copié avant <code>pip install</code></span><b>736 s</b></div>
+          <div style="height:20px;background:var(--terra);border-radius:4px;margin-top:6px;width:100%"></div></div>
+        <div><div style="display:flex;justify-content:space-between"><span>v2 : couches réordonnées</span><b>14 s</b></div>
+          <div style="height:20px;background:var(--gold);border-radius:4px;margin-top:6px;width:2%"></div></div>
+        <div><div style="display:flex;justify-content:space-between"><span>v3 : deux étapes, non-root</span><b>3 s</b></div>
+          <div style="height:20px;background:var(--green);border-radius:4px;margin-top:6px;width:6px"></div></div>
+      </div>
+      <div class="card" style="margin-top:30px;font-size:18.5px;line-height:1.6;padding:20px 24px">
+        Contexte de construction : <b>2,2 Go → 25 Mo</b> (<code>.dockerignore</code>)<br>
+        Pile saine en <b>29 s</b> · test de réception <b>9/9</b><br>
+        Modèle d'embedding dans l'image : démarre <b>sans Internet</b>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;gap:16px"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+        <p style="font-size:17.5px;line-height:1.45"><b>DVC</b> : pipeline <code>index → evaluate</code>, données et index hors de Git, et <code>dvc repro</code> redonne le même score.</p></div>
+      <div style="display:flex;gap:16px"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div>
+        <p style="font-size:17.5px;line-height:1.45"><b>MLflow</b> : un run par essai, 4 seuils comparés ; la meilleure configuration est promue <code>champion</code> si son F1 dépasse le minimum.</p></div>
+      <div style="display:flex;gap:16px"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg></div>
+        <p style="font-size:17.5px;line-height:1.45"><b>CI GitHub Actions</b> : 137 tests, couverture 75 %, mypy bloquant, et une <b>porte de qualité</b> qui échoue à la moindre erreur grave.</p></div>
+      <figure style="margin:4px 0 0">
+        <img src="../captures/mlflow_registre.png" alt="Registre MLflow" style="width:100%;border-radius:8px;border:1px solid var(--line)">
+        <figcaption class="src" style="margin-top:6px">Registre MLflow : version 1 promue avec l'alias <code>champion</code>.</figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="foot"><span>LexiAudit Maroc · Soutenance</span><span>9</span></div>
+</section>
+
+<!-- 10. Limites et pistes -->
+<section class="slide">
+  <h2>Regard critique : limites et pistes, par priorité</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px">
+    <div>
+      <p style="font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--terra);font-weight:700;margin-bottom:14px">Limites</p>
+      <ul style="margin:0;padding-left:22px;font-size:18px;line-height:1.5;display:flex;flex-direction:column;gap:9px">
+        <li><b>Score optimiste</b> : les règles et le jeu de test ont été écrits par la même équipe.</li>
+        <li>L'arabe est moins bien traité : 87,5 % d'exactitude contre 100 % en français.</li>
+        <li>Les règles couvrent 10 sujets ; ailleurs, sans LLM, la réponse est INDETERMINE.</li>
+        <li>Le mode avec LLM local n'est pas évalué.</li>
+        <li>Les fichiers scannés ne sont pas lus ; les montants du SMIG sont à vérifier au Bulletin officiel.</li>
+      </ul>
+    </div>
+    <div>
+      <p style="font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--green);font-weight:700;margin-bottom:14px">Pistes, de la plus utile à la moins urgente</p>
+      <div style="display:flex;flex-direction:column;gap:14px;font-size:18px;line-height:1.42">
+        <div style="display:flex;gap:14px"><div class="num">1</div><p>Un jeu de test rédigé <b>à l'aveugle</b> par une personne extérieure, pour une mesure indépendante</p></div>
+        <div style="display:flex;gap:14px"><div class="num">2</div><p>Une analyse morphologique de l'arabe (racines, préfixes)</p></div>
+        <div style="display:flex;gap:14px"><div class="num">3</div><p>L'extraction du texte des PDF et des images (OCR)</p></div>
+        <div style="display:flex;gap:14px"><div class="num">4</div><p>L'évaluation du LLM local sur le même jeu, comparée dans MLflow</p></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:30px;background:var(--terra-tint);border-radius:14px;padding:18px 24px;font-size:18px;line-height:1.45;color:#5a2a1d">
+    LexiAudit fait un <b>pré-audit</b> : il ne remplace pas un juriste et ne doit pas servir seul à décider d'une signature ou d'un licenciement.
+  </div>
+  <div class="foot"><span>LexiAudit Maroc · Soutenance</span><span>10</span></div>
+</section>
+
+<!-- 11. Clôture -->
+<section class="slide dark" style="padding:0">
+  <svg width="1280" height="720" style="position:absolute;inset:0" aria-hidden="true">
+    <g fill="none" stroke="#1f6f5c" stroke-width="2" opacity=".55" transform="translate(1150 90)">
+      <rect x="-110" y="-110" width="220" height="220"/><rect x="-110" y="-110" width="220" height="220" transform="rotate(45)"/><circle r="36"/>
+    </g>
+  </svg>
+  <div style="position:absolute;left:84px;top:150px;width:1110px">
+    <h1 style="font-size:64px;color:#fff">Merci. Vos questions ?</h1>
+    <p style="font-size:22px;color:#d8e8e4;margin-top:18px;line-height:1.45">Une clause auditée en moins d'une seconde, l'article cité, F1 de 0,96 et aucune clause illégale déclarée conforme.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:56px">
+      <div style="background:#1b4a52;border-radius:14px;padding:24px 28px">
+        <p style="font-size:24px;font-weight:700">Imad Marzouk</p>
+        <p style="font-size:18px;color:#d8e8e4;margin-top:10px;line-height:1.45">Corpus juridique, chaîne d'audit, évaluation, intégration continue</p>
+      </div>
+      <div style="background:#1b4a52;border-radius:14px;padding:24px 28px">
+        <p style="font-size:24px;font-weight:700">Riyane Abdelkader Lotfi</p>
+        <p style="font-size:18px;color:#d8e8e4;margin-top:10px;line-height:1.45">Extraction, API, interface, conteneurisation</p>
+      </div>
+    </div>
+    <p style="font-size:16px;color:#9fbdb6;margin-top:26px">Rôles fixés dans la fiche de cadrage · Code, mesures, compte rendu et diapositives : github.com/Rayanelo17/Imad-Marzouk-Lotfi-Riyane</p>
+  </div>
+</section>
+
+</body>
+</html>

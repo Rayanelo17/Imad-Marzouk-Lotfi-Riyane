@@ -68,11 +68,11 @@ flowchart LR
 | `src/` | moteur d'audit (`auditor.py`), re-ranker (`legal_classifier.py`), règles chiffrées (`legal_rules.py`), configuration, monitoring |
 | `api/` | API FastAPI versionnée `/api/v1`, schémas Pydantic, authentification |
 | `ui/` | interface Streamlit et client HTTP découplé |
-| `scripts/` | `build_index.py`, `evaluate.py`, `promote.py`, `predict.py`, `quality_gate.py`, `smoke_test.py` |
+| `scripts/` | `build_index.py`, `evaluate.py`, `promote.py`, `predict.py`, `quality_gate.py`, `smoke_test.py`, `mesurer_version.py` |
 | `data/` | corpus juridique JSON (Git), `raw/` (DVC), `eval/clauses_eval.csv` (jeu annoté) |
 | `etapes/` | Dockerfile v1 et v2 (versions intermédiaires du TP6) |
 | `interop-java/` | passerelle Spring Boot |
-| `docs/` | rapport TP6, tableau de conformité |
+| `docs/` | rapport TP6, tableau de conformité, compte rendu (`compte_rendu/`), mesures L2 → L3 (`mesures/`), diapositives et déroulé de soutenance (`soutenance/`) |
 
 ## MLOps : DVC + MLflow (TP5)
 
@@ -112,6 +112,14 @@ attendue (hors sujet et pièges), dont 8 en arabe ; 34 en `dev` (réglages), 34 
 
 Sur le jeu test : exactitude 97,1 %, rappel@5 des articles 100 %, abstention correcte sur 100 % des textes
 hors sujet, **0 clause illégale déclarée conforme**. Exactitude : 100 % en français, 87,5 % en arabe.
+
+Progression mesurée sur le même jeu test, avec `scripts/mesurer_version.py` et sans LLM (détails dans `docs/mesures/`) :
+
+| Version | F1 macro test | Clauses illégales déclarées conformes |
+|---|---|---|
+| L2 · MVP du 30 novembre (`7ff095d`) | 0,577 | 8 / 17 |
+| Étape 1 · sécurité et abstention (`73b2a3e`) | 0,351 | 0 / 17 |
+| L3 · version rendue (`7059fd8`) | 0,960 | 0 / 17 |
 
 ## Limites
 
