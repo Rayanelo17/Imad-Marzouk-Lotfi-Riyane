@@ -45,3 +45,6 @@ mlflow-server/
 # Couverture de tests
 .coverage
 coverage.xml
+
+# Fichiers de verrouillage Office
+~$*

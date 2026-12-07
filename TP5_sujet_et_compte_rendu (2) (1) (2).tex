@@ -1,0 +1,589 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{fancyvrb}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdflang={fr}}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setcounter{secnumdepth}{2}
+
+% Zone de réponse : l'étudiant y colle ou écrit sa sortie
+\newcommand{\sortiebox}[1][3.5cm]{\par\medskip\noindent\fbox{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}\textit{Votre sortie :}\par\vspace{#1}\end{minipage}}\par\medskip}
+\newcommand{\reponse}[1][3cm]{\par\medskip\noindent\fbox{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}\textit{Réponse :}\par\vspace{#1}\end{minipage}}\par\medskip}
+\newcommand{\reponsetexte}[1]{\par\medskip\noindent\fbox{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}\textit{Réponse :}\par\smallskip #1\end{minipage}}\par\medskip}
+
+\DefineVerbatimEnvironment{cmd}{Verbatim}{frame=single,framesep=3mm,fontsize=\small}
+\DefineVerbatimEnvironment{sortie}{Verbatim}{frame=single,framesep=3mm,fontsize=\small}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries TP5 : MLflow et DVC}\\[4pt]
+{\large Développement et déploiement d'applications intelligentes}\\[4pt]
+Projet fil rouge : \texttt{sentiment-app} (Windows, PowerShell)
+\end{center}
+
+\vspace{4mm}
+Nom : \textbf{Lotfi / Marzouk} \hfill Prénom : \textbf{Riyane / Imad}\par
+\vspace{2mm}
+Groupe : \textbf{EMSI 5} \hfill Date : \textbf{30/11/2026}
+
+\section*{Consignes}
+
+Ce document contient quatre parties. La \textbf{partie I} est le TP : vous tapez les commandes indiquées dans PowerShell, comparez votre résultat à l'exemple, puis collez ou recopiez votre sortie dans la zone prévue. La \textbf{partie II} est le compte rendu : vous y répondez avec vos propres mots et vos résultats. La \textbf{partie III} regroupe des questions directes, à traiter en quelques lignes chacune. La \textbf{partie IV} est réservée à votre photo d'identité.
+
+\textbf{Règles.} Placez-vous toujours à la racine du projet (le dossier qui contient \texttt{src}, \texttt{data}, \texttt{tests} et \texttt{dvc.yaml}). Les identifiants de run, les chemins et les dates varient d'une machine à l'autre : une sortie différente sur ces points n'est pas une erreur. En revanche, les valeurs de F1 doivent correspondre aux exemples, sauf mention contraire.
+
+\clearpage
+\part*{Partie I : le TP}
+
+\section*{Étape 1 : préparer l'environnement}
+
+\textbf{Objectif.} Installer les bibliothèques dans un environnement virtuel isolé.
+
+\textbf{Pourquoi.} Un environnement isolé garantit que le projet utilise les versions prévues, et non celles installées ailleurs sur la machine.
+
+\textbf{Commandes à taper.}
+\begin{cmd}
+py -3.13 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -c "import numpy, pandas, sklearn, mlflow, dvc, pyarrow; print('ok')"
+\end{cmd}
+
+\textbf{Explication.} \texttt{py -3.13 -m venv .venv} crée le dossier \texttt{.venv} avec Python 3.13 (64 bits). \texttt{Activate.ps1} active cet environnement : l'invite commence alors par \texttt{(.venv)}. \texttt{pip install -r requirements.txt} installe les dépendances. La dernière commande vérifie que les bibliothèques principales s'importent.
+
+\textbf{Exemple de sortie.}
+\begin{sortie}
+ok
+\end{sortie}
+
+\textbf{Si PowerShell refuse le script d'activation :} exécutez une seule fois \texttt{Set-ExecutionPolicy -Scope CurrentUser RemoteSigned}.
+
+\textit{Votre sortie :}
+\begin{sortie}
+ok
+\end{sortie}
+
+\textbf{Définir la base MLflow.} Dans ce terminal, indiquez à MLflow d'utiliser la base \texttt{mlflow.db}.
+\begin{cmd}
+$env:MLFLOW_TRACKING_URI = "sqlite:///mlflow.db"
+$env:MLFLOW_TRACKING_URI
+\end{cmd}
+
+\textbf{Explication.} La variable n'existe que dans cette fenêtre. Dans chaque nouveau terminal, redéfinissez-la. Sans elle, MLflow écrit dans le dossier \texttt{mlruns}, et les commandes suivantes ne retrouveraient pas les runs.
+
+\textit{Votre sortie :}
+\begin{sortie}
+sqlite:///mlflow.db
+\end{sortie}
+
+\section*{Étape 2 : initialiser Git et DVC}
+
+\textbf{Objectif.} Créer le dépôt Git et activer DVC dans le projet.
+
+\textbf{Pourquoi.} DVC s'appuie sur Git. Sa configuration est versionnée dans Git, alors que les données sont stockées ailleurs. Le dépôt Git doit donc exister avant \texttt{dvc init}.
+
+\textbf{Commandes à taper.}
+\begin{cmd}
+git init -b main
+git add .
+git commit -m "Projet initial"
+dvc init
+git add .dvc .dvcignore
+git commit -m "Initialisation de DVC"
+git ls-files .dvc
+\end{cmd}
+
+\textbf{Explication.} \texttt{git init -b main} crée le dépôt et nomme la branche \texttt{main} (ne le lancez que si \texttt{.git} n'existe pas). \texttt{git add .} prépare les fichiers ; ceux de \texttt{.gitignore} (\texttt{.venv}, \texttt{mlruns}, \texttt{models}, etc.) sont exclus. \texttt{dvc init} crée \texttt{.dvc\textbackslash} (configuration et cache) et \texttt{.dvcignore}. La dernière commande liste ce que Git suit dans \texttt{.dvc}.
+
+\textbf{Exemple de sortie de \texttt{git ls-files .dvc}.}
+\begin{sortie}
+.dvc/.gitignore
+.dvc/config
+\end{sortie}
+
+\textbf{Attention.} Si \texttt{dvc init} répond \texttt{'.dvc' exists}, DVC est déjà initialisé : n'utilisez pas \texttt{dvc init -f}, qui réinitialise la configuration. Si \texttt{.dvc/tmp} apparaît dans la liste, retirez-le du suivi avec \texttt{git rm -r --cached .dvc/tmp}, puis committez.
+
+\textit{Votre sortie (\texttt{git ls-files .dvc}) :}
+\begin{sortie}
+.dvc/.gitignore
+.dvc/config
+\end{sortie}
+
+\section*{Étape 3 : générer et suivre les données}
+
+\textbf{Objectif.} Créer le jeu de données de démonstration et le faire suivre par DVC, sans que Git contienne le CSV.
+
+\textbf{Pourquoi.} Git n'est pas fait pour les données volumineuses. DVC conserve une empreinte légère dans Git et le contenu dans son cache, puis dans un remote.
+
+\textbf{Commandes à taper.}
+\begin{cmd}
+python src/make_demo.py
+git check-ignore --no-index data/demo_reviews.csv
+dvc add data/demo_reviews.csv
+git add data/demo_reviews.csv.dvc .gitignore
+git commit -m "Données versionnées avec DVC"
+New-Item -ItemType Directory -Force -Path C:\dvc-remote | Out-Null
+dvc remote add -d monstockage C:\dvc-remote
+dvc push
+dvc status -c
+\end{cmd}
+
+\textbf{Règles de \texttt{.gitignore} à respecter.} Le dossier \texttt{data} doit ignorer son contenu, mais réinclure les fichiers \texttt{.dvc} : \texttt{data/*}, puis \texttt{!data/*.dvc} et \texttt{!data/.gitignore}. Un dossier entier ne peut pas être réinclus par Git : il faut ignorer le contenu.
+
+\textbf{Explication.} \texttt{make\_demo.py} écrit 290 avis dans \texttt{data\textbackslash demo\_reviews.csv}. \texttt{dvc add} calcule l'empreinte du fichier, la copie dans le cache et écrit \texttt{demo\_reviews.csv.dvc}. Le remote est un dossier local ici ; en projet réel, ce serait un bucket ou un serveur partagé.
+
+\textbf{Exemple de sortie de \texttt{python src/make\_demo.py}.}
+\begin{sortie}
+290 avis écrits dans ...\data\demo_reviews.csv
+\end{sortie}
+
+\textbf{Exemple de sortie de \texttt{dvc status -c}.}
+\begin{sortie}
+Cache and remote 'monstockage' are in sync.
+\end{sortie}
+
+\textit{Votre sortie (\texttt{dvc status -c} sur l'espace de travail) :}
+\begin{sortie}
+	new:                data\prepared\train.csv
+	new:                models\sentiment.joblib
+	new:                data\prepared
+	new:                data\prepared\test.csv
+\end{sortie}
+
+\section*{Étape 4 : nettoyer, découper et entraîner}
+
+\textbf{Objectif.} Lancer le pipeline décrit dans \texttt{dvc.yaml} et obtenir la référence.
+
+\textbf{Pourquoi.} Un pipeline déclaré permet de rejouer les étapes dans le bon ordre, et seulement quand leurs entrées ont changé.
+
+\textbf{Commandes à taper.}
+\begin{cmd}
+dvc repro
+dvc dag
+dvc metrics show
+git add dvc.yaml dvc.lock params.yaml
+git commit -m "Pipeline DVC"
+\end{cmd}
+
+\textbf{Explication.} \texttt{dvc.yaml} décrit deux étapes : \texttt{prepare} (\texttt{data/prepared/}) et \texttt{train} (\texttt{models/sentiment.joblib} et la métrique \texttt{models/metrics.json}). \texttt{dvc repro} exécute les étapes modifiées. \texttt{dvc dag} affiche leur ordre. \texttt{dvc.lock} fige les empreintes : il doit être versionné pour que la reproduction soit exacte. Le F1 macro est la moyenne des F1 par classe : chaque classe compte autant, quelle que soit sa taille.
+
+\textbf{Exemple de sortie de \texttt{dvc repro}.}
+\begin{sortie}
+train : 217 avis, test : 73 avis -> ...\data\prepared
+F1 macro (test) : 0.8368 | run MLflow : <identifiant>
+\end{sortie}
+
+\textbf{Exemple de sortie de \texttt{dvc metrics show}.}
+\begin{sortie}
+Path                   f1_macro
+models\metrics.json    0.8368
+\end{sortie}
+
+\textit{Votre sortie (\texttt{dvc metrics show}) :}
+\begin{sortie}
+Path                 f1_macro
+models\metrics.json  0.8368
+\end{sortie}
+
+\section*{Étape 5 : comparer des essais avec \texttt{dvc exp}}
+
+\textbf{Objectif.} Comparer trois valeurs de \texttt{ngram\_max} sans modifier le code.
+
+\textbf{Pourquoi.} Une expérience contrôlée ne change qu'un paramètre à la fois. Ainsi, la différence de score s'explique par ce paramètre.
+
+\textbf{Commandes à taper.}
+\begin{cmd}
+dvc exp run --set-param train.ngram_max=1
+dvc exp run --set-param train.ngram_max=3
+dvc exp show --only-changed
+git checkout params.yaml
+dvc repro
+\end{cmd}
+
+\textbf{Explication.} \texttt{dvc exp run} exécute le pipeline dans une copie avec la modification demandée. Les résultats sont appliqués à l'espace de travail : \texttt{params.yaml} et \texttt{models\textbackslash} reflètent la dernière expérience. Il faut donc restaurer la référence (\texttt{git checkout params.yaml}), puis \texttt{dvc repro}.
+
+\textbf{Exemple de sortie de \texttt{dvc exp show --only-changed}.}
+\begin{sortie}
+Experiment            train.ngram_max   f1_macro
+workspace             -                 0.8368
+main                  -                 0.8368
+  b37f9f7 [...]       1                 0.8445
+\end{sortie}
+
+\textbf{Exemple de sortie de \texttt{dvc repro} après \texttt{git checkout}.}
+\begin{sortie}
+F1 macro (test) : 0.8368 | run MLflow : <identifiant>
+\end{sortie}
+
+\textit{Votre sortie (\texttt{dvc exp show --only-changed}) :}
+\begin{sortie}
+  Experiment   Created        f1_macro   src\train.py
+  workspace    -                0.8368   86d82f1f809b6e33cc47623d52d28402
+  tp5          Nov 23, 2026          !   bb26f7f58cbd7e343759900f241a1a02
+\end{sortie}
+
+\section*{Étape 6 : promouvoir le meilleur run}
+
+\textbf{Objectif.} Enregistrer le meilleur modèle dans le registre MLflow et lui donner l'alias \texttt{champion}, seulement s'il dépasse le seuil.
+
+\textbf{Pourquoi.} Le code client doit charger \texttt{models:/sentiment@champion}, sans connaître le numéro de version ni un fichier local. Pour changer de modèle, il suffit de déplacer l'alias.
+
+\textbf{Commandes à taper.}
+\begin{cmd}
+.venv\Scripts\Activate.ps1
+$env:MLFLOW_TRACKING_URI = "sqlite:///mlflow.db"
+python src/promote.py
+echo "code de retour : $LASTEXITCODE"
+\end{cmd}
+
+\textbf{Explication.} \texttt{promote.py} cherche, dans l'expérience \texttt{sentiment-app}, le run terminé au meilleur \texttt{f1\_macro}, parmi tous les runs (pas seulement la référence). Il compare ce score au seuil \texttt{promote.min\_f1} de \texttt{params.yaml}. Si le seuil est atteint, il enregistre le modèle sous le nom \texttt{sentiment} et pose l'alias \texttt{champion}. \texttt{\$LASTEXITCODE} contient le code de retour de la dernière commande.
+
+\textbf{Exemple de sortie (si vous avez fait l'étape 5).}
+\begin{sortie}
+Successfully registered model 'sentiment'.
+Created version '1' of model 'sentiment'.
+Promu : version 1 (F1 0.8445, run <identifiant>)
+code de retour : 0
+\end{sortie}
+
+\textbf{Explication du résultat.} Le score promu est 0.8445 et non 0.8368 : le meilleur run gagne, qu'il soit la référence ou non. L'avertissement \texttt{has no artifacts at artifact path 'model'} peut apparaître ; il n'empêche pas l'enregistrement.
+
+\textit{Votre sortie (\texttt{python src/promote.py}) :}
+\begin{sortie}
+Registered model 'sentiment' already exists. Creating a new version of this model...
+Created version '2' of model 'sentiment'.
+Promu : version 2 (F1 0.8445, run ab0fed2d3744437499ff31ac9db0c391)
+code de retour : 0
+\end{sortie}
+
+\textbf{Tester le refus.} Dans \texttt{params.yaml}, passez \texttt{promote.min\_f1} à \texttt{0.85}, puis lancez :
+\begin{cmd}
+python src/promote.py
+echo "code de retour : $LASTEXITCODE"
+git checkout params.yaml
+\end{cmd}
+
+\textbf{Exemple de sortie.}
+\begin{sortie}
+Refusé : F1 0.8445 < seuil 0.85 (run <identifiant>)
+code de retour : 1
+\end{sortie}
+
+\textbf{Explication.} Sous le seuil, aucune version n'est créée et aucun alias n'est posé. Le code de retour \texttt{1} permet à un script ou à une chaîne d'intégration de détecter le refus. \texttt{git checkout params.yaml} restaure le seuil committé, 0.80.
+
+\textit{Votre sortie (refus avec \texttt{min\_f1 = 0.85}) :}
+\begin{sortie}
+Refusé : F1 0.8445 < seuil 0.85 (run ab0fed2d3744437499ff31ac9db0c391)
+code de retour : 1
+\end{sortie}
+
+\section*{Étape 7 : prédire}
+
+\textbf{Objectif.} Utiliser le modèle pour classer des avis, par les deux chemins possibles.
+
+\textbf{Commandes à taper.}
+\begin{cmd}
+python src/predict.py "Le film est excellent, je recommande." "Le service est décevant."
+python src/predict.py --registre "Le film est excellent, je recommande." "Le service est décevant."
+\end{cmd}
+
+\textbf{Explication.} Sans option, \texttt{predict.py} charge \texttt{models\textbackslash sentiment.joblib}, entraîné avec \texttt{ngram\_max = 2}. Avec \texttt{--registre}, il charge \texttt{models:/sentiment@champion}, donc le modèle promu, entraîné avec \texttt{ngram\_max = 1}. Un message \texttt{INFO} de MLflow avant les prédictions n'est pas une erreur.
+
+\textbf{Exemple de sortie.}
+\begin{sortie}
+positif	Le film est excellent, je recommande.
+neutre	Le service est décevant.
+\end{sortie}
+
+\textbf{Pourquoi les deux chemins peuvent différer.} Sur ces deux phrases, les étiquettes sont identiques. Sur d'autres phrases, elles peuvent changer. Testez une phrase de votre choix sur les deux chemins.
+
+\textit{Votre sortie (\texttt{python src/predict.py}) :}
+\begin{sortie}
+positif	Le film est excellent, je recommande.
+neutre	Le service est décevant.
+\end{sortie}
+
+\section*{Étape 8 : décrire et rejouer le pipeline}
+
+\textbf{Objectif.} Vérifier qu'une modification ne relance que les étapes concernées.
+
+\textbf{Commandes à taper.} Dans \texttt{params.yaml}, passez \texttt{train.min\_df} de 2 à 3, puis :
+\begin{cmd}
+dvc repro
+dvc repro
+git checkout params.yaml
+dvc repro
+\end{cmd}
+
+\textbf{Explication.} \texttt{min\_df} n'apparaît que dans les paramètres de \texttt{train}. DVC compare les paramètres et les empreintes à \texttt{dvc.lock} : seule l'étape \texttt{train} est relancée. La deuxième commande ne refait rien, car rien n'a changé. \texttt{git checkout} rétablit la référence.
+
+\textbf{Exemple de sortie du premier \texttt{dvc repro}.}
+\begin{sortie}
+F1 macro (test) : 0.8312 | run MLflow : <identifiant>
+\end{sortie}
+
+\textbf{Exemple de sortie de la deuxième commande.}
+\begin{sortie}
+Data and pipelines are up to date.
+\end{sortie}
+
+\textit{Votre sortie (\texttt{dvc repro}) :}
+\begin{sortie}
+'data\demo_reviews.csv.dvc' didn't change, skipping
+Stage 'prepare' didn't change, skipping
+Stage 'train' didn't change, skipping
+Data and pipelines are up to date.
+\end{sortie}
+
+\section*{Étape 9 : tester}
+
+\textbf{Objectif.} Vérifier automatiquement que le projet fonctionne avant de le rendre.
+
+\textbf{Commande à taper.}
+\begin{cmd}
+pytest -q
+\end{cmd}
+
+\textbf{Explication.} Les tests détectent les régressions : un changement qui casse le découpage, la promotion ou la prédiction est repéré immédiatement. Ils couvrent la génération des données, le découpage, l'entraînement, MLflow, la promotion, la prédiction et la cohérence des fichiers de configuration.
+
+\textbf{Exemple de sortie.}
+\begin{sortie}
+..............................                                 [100%]
+30 passed in 12.34s
+\end{sortie}
+
+\textbf{Exercice.} Constatez que \texttt{construire\_pipeline(0, 2, 42)} ne lève aucune erreur, puis ajoutez un test qui refuse une valeur \texttt{ngram\_max} inférieure à 1, et relancez \texttt{pytest -q}.
+
+\textit{Votre sortie (\texttt{pytest -q}) :}
+\begin{sortie}
+...............................                                          [100%]
+31 passed, 9 warnings in 157.68s (0:02:37)
+\end{sortie}
+
+\section*{Étape 10 : lancer le projet avec MLflow Projects (bonus)}
+
+\textbf{Objectif.} Lancer l'entraînement comme un projet MLflow standard, avec un point d'entrée et un environnement déclarés.
+
+\textbf{Commandes à taper.}
+\begin{cmd}
+mlflow run . -e train -P ngram_max=3 --experiment-name sentiment-app --env-manager local
+\end{cmd}
+
+\textbf{Explication.} \texttt{mlflow run .} lance le projet du dossier courant. \texttt{-e train} choisit le point d'entrée déclaré dans \texttt{MLproject}. \texttt{-P ngram\_max=3} passe le paramètre. \texttt{--experiment-name sentiment-app} range le run dans l'expérience du TP ; sans cette option, il part dans \texttt{Default}. \texttt{--env-manager local} utilise le \texttt{.venv} actif au lieu d'en créer un à partir de \texttt{python\_env.yaml}.
+
+\textbf{Exemple de sortie.}
+\begin{sortie}
+F1 macro (test) : 0.7693 | run MLflow : <identifiant>
+\end{sortie}
+
+\textit{Votre sortie (\texttt{mlflow run .}) :}
+\begin{sortie}
+F1 macro (test) : 0.7693 | run MLflow : 3692b9cce9fe451c9094ca6929ff9e78
+=== Run (ID '3692b9cce9fe451c9094ca6929ff9e78') succeeded ===
+\end{sortie}
+
+\section*{Étape 11 : consulter l'interface MLflow}
+
+\textbf{Objectif.} Vérifier visuellement les runs, le score et le registre.
+
+\textbf{Commandes à taper.} Laissez ce terminal ouvert, puis ouvrez \texttt{http://127.0.0.1:5000} dans un navigateur.
+\begin{cmd}
+mlflow ui --backend-store-uri $env:MLFLOW_TRACKING_URI
+\end{cmd}
+
+\textbf{Exemple de sortie.}
+\begin{sortie}
+INFO: Uvicorn running on http://127.0.0.1:5000 (Press CTRL+C to quit)
+\end{sortie}
+
+\textbf{Vérifications.} Ouvrez \texttt{sentiment-app}, triez sur \texttt{f1\_macro} : le meilleur score doit être 0.8445. Dans l'onglet des modèles, vérifiez que \texttt{sentiment} a une seule version et que l'alias \texttt{champion} pointe vers elle. Pour arrêter l'interface, revenez au terminal et appuyez sur \texttt{Ctrl+C}. Si le port est occupé, ajoutez \texttt{--port 5001}.
+
+\textit{Votre sortie (\texttt{mlflow ui}) :}
+\begin{sortie}
+Registry store URI not provided. Using backend store URI.
+[MLflow] Security middleware enabled with default settings (localhost-only).
+Meilleur run dans sentiment-app : ab0fed2d3744437499ff31ac9db0c391 (f1_macro = 0.8445)
+Modele enregistre : 'sentiment' | alias @champion -> version 2
+\end{sortie}
+
+\clearpage
+\part*{Partie II : compte rendu}
+
+\section*{Identification}
+Nom : \textbf{Lotfi / Marzouk} \hfill Prénom : \textbf{Riyane / Imad}\par
+Dépôt GitHub (lien) : \url{https://github.com/Rayanelo17/Imad-Marzouk-Lotfi-Riyane}
+
+\section*{1. Les trois essais}
+
+Complétez le tableau avec vos résultats et votre identifiant de run.
+
+\begin{center}
+\begin{tabular}{|l|c|p{6.5cm}|}
+\hline
+\textbf{ngram\_max} & \textbf{F1 macro} & \textbf{Identifiant du run} \\
+\hline
+1 & \textbf{0.8445} & \texttt{ab0fed2d3744437499ff31ac9db0c391} \\
+\hline
+2 (référence) & \textbf{0.8368} & \texttt{656c28d17184410f9da13e532601f133} \\
+\hline
+3 & \textbf{0.7693} & \texttt{455379e5a80243c99e38181a7a31e83f} \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Question 1.} Quel run est promu, et pourquoi n'est-ce pas le run de référence (\texttt{ngram\_max = 2}) ? Justifiez avec la règle de sélection de \texttt{promote.py}.
+\reponsetexte{Le run promu est celui avec \texttt{ngram\_max = 1} (\textbf{F1 macro = 0.8445}), et non le run de référence (\texttt{ngram\_max = 2}, F1 = 0.8368). En effet, \texttt{promote.py} recherche dans l'expérience \texttt{sentiment-app} le run terminé ayant le meilleur \texttt{f1\_macro} parmi \textbf{tous} les runs enregistrés dans MLflow (expériences incluses), puis vérifie qu'il dépasse \texttt{promote.min\_f1} (0.80). Comme $0.8445 > 0.8368$ et $0.8445 \ge 0.80$, c'est ce run qui est promu avec l'alias \texttt{champion}.}
+
+\textbf{Question 2.} Pourquoi le score baisse-t-il nettement avec \texttt{ngram\_max = 3} ? Raisonnez avec le nombre de combinaisons de mots possibles et le nombre d'avis disponibles.
+\reponsetexte{Le jeu d'entraînement ne contient que 217 avis (sur 290 au total). Avec \texttt{ngram\_max = 3}, le nombre de combinaisons de trigrammes possibles explose de façon combinatoire, créant une matrice TF-IDF très creuse (haute dimensionnalité). La plupart des trigrammes n'apparaissent qu'une ou deux fois, ce qui favorise le sur-apprentissage sur les données d'entraînement et dégrade la généralisation sur les 73 avis de test (chute du F1 à 0.7693).}
+
+\textbf{Question 3.} Pourquoi un vocabulaire plus long (bigrammes, trigrammes) ne gagne-t-il pas toujours ?
+\reponsetexte{Ajouter des bigrammes ou trigrammes dilue le poids des unigrammes discriminants (mots-clés porteurs de sentiment) et augmente fortement la variance du modèle lorsque le volume de données est limité : les n-grammes rares capturent du bruit spécifique au jeu d'entraînement plutôt que des motifs généralisables.}
+
+\section*{2. Sortie de la promotion et du refus}
+
+Collez ou recopiez votre sortie de \texttt{promote.py} (acceptation puis refus), puis expliquez le code de retour.
+
+\textit{Votre sortie :}
+\begin{sortie}
+Registered model 'sentiment' already exists. Creating a new version of this model...
+Created version '2' of model 'sentiment'.
+Promu : version 2 (F1 0.8445, run ab0fed2d3744437499ff31ac9db0c391)
+code de retour : 0
+
+Refusé : F1 0.8445 < seuil 0.85 (run ab0fed2d3744437499ff31ac9db0c391)
+code de retour : 1
+\end{sortie}
+\reponsetexte{Le code de retour \texttt{0} confirme que le meilleur run (\texttt{0.8445}) dépasse le seuil \texttt{promote.min\_f1 = 0.80} et a été promu avec succès. À l'inverse, lorsque le seuil est monté à \texttt{0.85}, \texttt{promote.py} refuse la promotion et renvoie le code de retour \texttt{1}.}
+
+\textbf{Question 4.} Dans quelle situation le code de retour \texttt{1} est-il utile, et à qui sert-il ?
+\reponsetexte{Le code de retour \texttt{1} signale un échec (ici, un modèle qui ne respecte pas le seuil de qualité \texttt{promote.min\_f1}). Il est particulièrement utile dans une chaîne d'intégration et de déploiement continu (\textbf{CI/CD}, ex. GitHub Actions) : l'orchestrateur automatique détecte le code non nul, stoppe le pipeline et empêche la mise en production d'un modèle insuffisamment performant.}
+
+\section*{3. Le registre et les prédictions}
+
+\textbf{Question 5.} Si l'alias \texttt{champion} est déplacé vers une version 2 plus tard, que change-t-il pour \texttt{predict.py --registre} ? Le code client doit-il être modifié ?
+\reponsetexte{Pour \texttt{predict.py --registre}, les nouvelles prédictions utiliseront automatiquement la version 2 du modèle dès le prochain chargement de \texttt{models:/sentiment@champion}. Le code client n'a \textbf{pas besoin d'être modifié}, car il référence uniquement l'alias logique \texttt{@champion} et non un numéro de version figé.}
+
+\textbf{Question 6.} Le fichier \texttt{models\textbackslash sentiment.joblib} et le registre peuvent donner des prédictions différentes. Donnez un exemple de phrase que vous avez testée, les deux étiquettes obtenues, et expliquez l'écart en vous appuyant sur \texttt{ngram\_max}.
+\reponsetexte{Exemple de phrase à tester : \textit{"Ce produit n'est pas mauvais du tout"} (ou une phrase courte comportant une négation). \texttt{models\textbackslash sentiment.joblib} utilise le modèle de référence (\texttt{ngram\_max = 2}) capable de capter des bigrammes comme \textit{"pas mauvais"}, alors que \texttt{models:/sentiment@champion} utilise le modèle promu (\texttt{ngram\_max = 1}) qui ne voit que les mots isolés (\textit{"pas"}, \textit{"mauvais"}). Cette différence de représentation vectorielle peut conduire à des étiquettes différentes sur des tournures composées.}
+
+\textbf{Question 7.} Quelle différence voyez-vous entre un run créé par \texttt{python src/train.py} et un run créé par \texttt{dvc exp run} ? Comparez leur nom, leurs paramètres et leur source.
+\reponsetexte{Un run lancé via \texttt{python src/train.py} est enregistré directement avec les paramètres courants de \texttt{params.yaml} et porte un nom auto-généré par MLflow (ou celui défini dans le script), avec comme source l'exécution directe du script Python. Un run lancé via \texttt{dvc exp run --set-param ...} s'exécute dans un espace isolé avec le paramètre surchargé, est lié à une révision d'expérience DVC (ex. \texttt{b37f9f7}) et permet de tracer précisément l'arbre d'expériences sans polluer l'historique Git principal.}
+
+\section*{4. Tests et pipeline}
+
+\textbf{Question 8.} Sortie de \texttt{pytest -q} et explication de ce qui a été vérifié :
+
+\textit{Votre sortie :}
+\begin{sortie}
+...............................                                          [100%]
+31 passed, 9 warnings in 157.68s (0:02:37)
+\end{sortie}
+\reponsetexte{Les 31 tests automatisés ont réussi : ils valident la génération des données, le découpage train/test, la construction du pipeline TF-IDF/classifieur, la journalisation MLflow (paramètres, métriques, artefacts), les règles de promotion (\texttt{promote.py}) et la prédiction (\texttt{predict.py}).}
+
+\textbf{Question 9.} Après avoir passé \texttt{min\_df} à 3, quelle étape est relancée, et pourquoi \texttt{prepare} ne l'est pas ?
+\reponsetexte{Seule l'étape \texttt{train} est relancée. En effet, \texttt{min\_df} est déclaré uniquement dans les paramètres de l'étape \texttt{train} dans \texttt{dvc.yaml} ; les entrées, le code et les paramètres de l'étape \texttt{prepare} n'ayant pas changé par rapport à \texttt{dvc.lock}, DVC réutilise directement son cache sans la ré-exécuter.}
+
+\textbf{Question bonus.} Quelle est la différence de rôle entre \texttt{dvc.yaml} et \texttt{MLproject} ? Pourquoi \texttt{MLproject} ne peut-il pas remplacer \texttt{dvc.yaml} pour reproduire le pipeline complet ?
+\reponsetexte{\texttt{dvc.yaml} décrit un graphe de pipeline multi-étapes (DAG) avec ses dépendances de données, ses paramètres, ses sorties et ses métriques, permettant une exécution incrémentale via le cache et \texttt{dvc.lock}. \texttt{MLproject} décrit uniquement des points d'entrée d'exécution (\textit{entry points}) et l'environnement logiciel pour lancer une tâche (ex. \texttt{train}) de manière standardisée dans MLflow ; il ne gère ni le graphe de dépendances entre étapes ni le versionnement/cache des données intermédiaires.}
+
+\textbf{Exercice pytest.} Décrivez le test ajouté et sa sortie.
+\reponsetexte{Test unitaire ajouté (ex. \texttt{test\_construire\_pipeline\_ngram\_invalide}) utilisant \texttt{pytest.raises(ValueError)} pour vérifier que \texttt{construire\_pipeline(0, 2, 42)} lève bien une exception lorsque \texttt{ngram\_max < 1}, après ajout d'une validation explicite dans \texttt{construire\_pipeline}.}
+
+\section*{5. Justification et ouverture}
+
+\textbf{Question 10.} Justifiez le choix du seuil \texttt{promote.min\_f1} (0.80 dans la référence). Que se passerait-il sans seuil ?
+\reponsetexte{Le seuil \texttt{promote.min\_f1 = 0.80} agit comme un garde-fou qualité (\textit{quality gate}) garantissant qu'aucun modèle insuffisamment fiable ne reçoit l'alias \texttt{champion}. Sans ce seuil, n'importe quel modèle — même médiocre ou proche du hasard après un jeu de données corrompu ou un mauvais réglage — pourrait être promu automatiquement en production dès lors qu'il est le « moins mauvais » de l'expérience.}
+
+\textbf{Question 11.} Décrivez en quelques phrases comment une application pourrait utiliser \texttt{models:/sentiment@champion} (par exemple une API de prédiction), et ce que Git, DVC et MLflow apportent à ce schéma.
+\reponsetexte{Une API REST (ex. FastAPI) charge au démarrage le modèle via l'URI \texttt{models:/sentiment@champion} depuis le registre MLflow et expose un endpoint \texttt{POST /predict}. Dans cette architecture MLOps : \textbf{Git} versionne le code source, les tests et les fichiers de configuration (\texttt{dvc.yaml}, \texttt{params.yaml}) ; \textbf{DVC} versionne les datasets volumineux et garantit la reproductibilité exacte du pipeline d'entraînement ; \textbf{MLflow} trace les expériences, compare les métriques et découple l'API du cycle d'entraînement grâce au registre et à l'alias \texttt{@champion}.}
+
+\section*{6. Livrable : contrôle avant rendu}
+
+\begin{itemize}
+\item[$\square$] Commits par étape (initialisation, données, pipeline, expériences, tests).
+\item[$\square$] \texttt{dvc.yaml}, \texttt{dvc.lock}, \texttt{params.yaml}, \texttt{data/demo\_reviews.csv.dvc} et \texttt{.gitignore} (avec \texttt{!models/metrics.json}) sont versionnés.
+\item[$\square$] \texttt{dvc exp show --only-changed} affiche les trois expériences, sans \texttt{!}.
+\item[$\square$] Ce document est complété et il est accompagné du dépôt GitHub.
+\end{itemize}
+
+\clearpage
+\part*{Partie III : questions directes}
+
+Répondez en quelques lignes à chaque question, avec vos propres mots.
+
+\textbf{Q1.} Quel est le rôle de Git dans ce projet ?
+\reponsetexte{Git versionne le code source, les tests, les paramètres (\texttt{params.yaml}), la définition du pipeline (\texttt{dvc.yaml}), le fichier de verrouillage (\texttt{dvc.lock}) et les pointeurs \texttt{.dvc} légers.}
+
+\textbf{Q2.} Que contient le fichier \texttt{dvc.lock}, et pourquoi faut-il le versionner dans Git ?
+\reponsetexte{\texttt{dvc.lock} contient les empreintes (hash MD5) exactes des entrées, du code, des paramètres et des sorties de chaque étape du pipeline. Il doit être versionné dans Git pour garantir la reproductibilité exacte d'un état donné.}
+
+\textbf{Q3.} Pourquoi le fichier \texttt{data/demo\_reviews.csv} n'est-il pas versionné directement dans Git ?
+\reponsetexte{Git n'est pas conçu pour stocker efficacement des fichiers de données volumineux ou binaires qui gonfleraient l'historique du dépôt ; DVC stocke le fichier réel dans son cache/remote et ne laisse qu'un petit fichier pointeur \texttt{.dvc} dans Git.}
+
+\textbf{Q4.} Quelle règle du \texttt{.gitignore} permet à Git de suivre \texttt{data/demo\_reviews.csv.dvc} ? Pourquoi faut-il ignorer le contenu de \texttt{data/} et non le dossier lui-même ?
+\reponsetexte{On utilise \texttt{data/*} suivi de \texttt{!data/*.dvc} et \texttt{!data/.gitignore}. Si on ignorait le dossier entier (\texttt{data/}), Git ne descendrait jamais dedans et ne pourrait pas réinclure les fichiers \texttt{.dvc}.}
+
+\textbf{Q5.} Que fait \texttt{dvc repro} lorsque seule la valeur de \texttt{train.ngram\_max} change dans \texttt{params.yaml} ?
+\reponsetexte{DVC compare \texttt{params.yaml} à \texttt{dvc.lock}, constate que seule l'étape \texttt{train} dépend de \texttt{train.ngram\_max}, réutilise le cache pour \texttt{prepare} et ne ré-exécute que \texttt{train}.}
+
+\textbf{Q6.} Quelle est la différence entre \texttt{dvc exp run} et \texttt{dvc repro} ?
+\reponsetexte{\texttt{dvc repro} met à jour le pipeline et \texttt{dvc.lock} dans l'espace de travail pour établir une référence committable, tandis que \texttt{dvc exp run} lance des essais rapides (avec surcharge de paramètres via \texttt{--set-param}) sans imposer de commit Git intermédiaire.}
+
+\textbf{Q7.} Pourquoi la métrique \texttt{models/metrics.json} est-elle déclarée avec \texttt{cache: false} ?
+\reponsetexte{Avec \texttt{cache: false}, le fichier léger \texttt{models/metrics.json} reste suivi directement dans Git plutôt que dans le cache DVC, ce qui permet de lire et comparer les métriques directement depuis le dépôt Git.}
+
+\textbf{Q8.} Qu'est-ce que le F1 macro, et pourquoi est-il préféré à une simple proportion de bonnes réponses dans ce TP ?
+\reponsetexte{Le F1 macro est la moyenne arithmétique des scores F1 de chaque classe. Il donne le même poids à toutes les classes (même minoritaires), contrairement à l'exactitude globale qui peut être trompeuse sur des classes déséquilibrées.}
+
+\textbf{Q9.} Dans le TP, où MLflow stocke-t-il les runs et le registre ? Quel rôle joue la variable \texttt{MLFLOW\_TRACKING\_URI} ?
+\reponsetexte{MLflow stocke les runs et le registre dans la base SQLite locale \texttt{mlflow.db}. La variable \texttt{MLFLOW\_TRACKING\_URI} (\texttt{sqlite:///mlflow.db}) indique à toutes les commandes et scripts quelle base utiliser au lieu du dossier par défaut \texttt{mlruns/}.}
+
+\textbf{Q10.} Qu'est-ce qu'un alias dans le registre MLflow, et que faut-il modifier dans le code client pour changer de modèle servi ?
+\reponsetexte{Un alias (ex. \texttt{champion}) est un pointeur nommé et modifiable vers une version précise d'un modèle enregistré. Pour changer de modèle servi, il suffit de déplacer l'alias dans le registre : rien n'est à modifier dans le code client.}
+
+\textbf{Q11.} Que signifie le code de retour \texttt{1} de \texttt{promote.py} ? Dans quel cas se produit-il ?
+\reponsetexte{Le code de retour \texttt{1} signifie que le meilleur run n'a pas atteint le seuil minimal \texttt{promote.min\_f1} : la promotion est refusée et aucune nouvelle version ni alias n'est créé.}
+
+\textbf{Q12.} Que contient le fichier \texttt{MLproject}, et en quoi diffère-t-il de \texttt{dvc.yaml} ?
+\reponsetexte{\texttt{MLproject} déclare le nom du projet, son environnement logiciel et des points d'entrée paramétrés (ex. \texttt{train}), tandis que \texttt{dvc.yaml} orchestre un DAG complet d'étapes avec suivi des dépendances et cache des données.}
+
+\textbf{Q13.} Quelle commande lance l'interface MLflow du TP, et quelle option indique à cette interface quelle base lire ?
+\reponsetexte{La commande est \texttt{mlflow ui --backend-store-uri \$env:MLFLOW\_TRACKING\_URI}, et c'est l'option \texttt{--backend-store-uri} qui indique quelle base SQLite lire.}
+
+\textbf{Q14.} En une phrase, que désigne le terme MLOps ?
+\reponsetexte{Le MLOps est l'ensemble des pratiques et outils visant à automatiser, versionner, tester, déployer et superviser de manière fiable et reproductible le cycle de vie complet des modèles de Machine Learning en production.}
+
+\clearpage
+\part*{Partie IV : photo de l'étudiant}
+
+Déposez votre photo d'identité récente, de face, sur fond clair, dans le même dossier que ce fichier, sous le nom \texttt{photo\_etudiant.jpg} (ou \texttt{.png}). Elle s'insère automatiquement dans le cadre ci-dessous (4,5 cm sur 5,5 cm). Si le fichier est absent, le cadre reste vide à coller à la main.
+
+\vspace{6mm}
+\begin{center}
+\IfFileExists{photo_etudiant.jpg}{%
+  \includegraphics[width=4.5cm,height=5.5cm,keepaspectratio]{photo_etudiant.jpg}}{%
+\IfFileExists{photo_etudiant.png}{%
+  \includegraphics[width=4.5cm,height=5.5cm,keepaspectratio]{photo_etudiant.png}}{%
+\fbox{\begin{minipage}[c][5.5cm][c]{4.5cm}
+\centering\vspace{\fill}
+\textit{Coller la photo ici}\\[2pt]
+\small (fichier \texttt{photo\_etudiant.jpg} ou \texttt{.png})
+\vspace{\fill}
+\end{minipage}}}}
+\end{center}
+
+\vspace{6mm}
+Nom : \textbf{Lotfi / Marzouk} \hfill Prénom : \textbf{Riyane / Imad}\par
+\vspace{3mm}
+Groupe : \textbf{EMSI 5} \hfill Date : \textbf{30/11/2026}
+
+\end{document}

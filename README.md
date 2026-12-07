@@ -72,7 +72,7 @@ flowchart LR
 | `data/` | corpus juridique JSON (Git), `raw/` (DVC), `eval/clauses_eval.csv` (jeu annoté) |
 | `etapes/` | Dockerfile v1 et v2 (versions intermédiaires du TP6) |
 | `interop-java/` | passerelle Spring Boot |
-| `docs/` | rapport de projet complet (`rapport/`, PDF `Rapport_LexiAudit_Maroc.pdf`, 24 pages), synthèse de 6 pages (`compte_rendu/`), rapport TP6, tableau de conformité, mesures L2 → L3 (`mesures/`), diapositives et déroulé de soutenance (`soutenance/`) |
+| `docs/` | rapport de projet complet (`rapport/`, PDF `Rapport_LexiAudit_Maroc.pdf`, 24 pages), synthèse de 6 pages (`compte_rendu/`), rapport TP6, tableau de conformité, mesures L2 → L3 (`mesures/`), diapositives PowerPoint et PDF, déroulé de soutenance (`soutenance/`) |
 
 ## MLOps : DVC + MLflow (TP5)
 

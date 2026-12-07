@@ -7,7 +7,7 @@ enregistrée plafonne le critère S2 au niveau « Passable ». Chaque membre doi
 Barème de la soutenance : S1 problème et architecture (4), S2 démonstration (6), S3 résultats et regard critique (4),
 S4 réponses aux questions (5, noté par membre), S5 forme et temps (1).
 
-Support : `docs/soutenance/presentation.pdf` (source `presentation.html`), 11 diapositives.
+Support : `docs/soutenance/LexiAudit_Maroc_soutenance.pptx` (PowerPoint, notes de l'orateur incluses) ou `docs/soutenance/presentation.pdf` (source `presentation.html`), 11 diapositives.
 
 ## Avant la séance (la veille et 15 minutes avant)
 
@@ -29,16 +29,16 @@ Support : `docs/soutenance/presentation.pdf` (source `presentation.html`), 11 di
 
 | Temps | Diapositive | Qui | Message à faire passer |
 |---|---|---|---|
-| 0:00 – 0:30 | 1. Titre | Riyane | Le projet en une phrase |
-| 0:30 – 1:30 | 2. Problème | Imad | Pourquoi une PME en a besoin ; abstention plutôt qu'invention |
-| 1:30 – 2:30 | 3. Périmètre et écarts | Imad | Ce qui a changé depuis le cadrage, et pourquoi |
-| 2:30 – 3:30 | 4. Architecture | Riyane | Le parcours d'une requête, de l'interface à l'article cité |
-| 3:30 – 8:30 | 5. Démonstration en direct | Riyane (clavier), Imad (commente) | Voir ci-dessous |
-| 8:30 – 9:15 | 6. Résultats | Imad | 0,96 de F1 et 0 erreur grave sur un jeu test séparé |
-| 9:15 – 10:00 | 7. Progression L2 → L3 | Imad | La progression est mesurée, pas affirmée |
-| 10:00 – 10:45 | 8. Erreurs typiques | Imad | Chaque erreur a mené à un correctif |
-| 10:45 – 11:20 | 9. Déploiement et MLOps | Riyane | Une commande, des mesures, une CI qui bloque |
-| 11:20 – 11:50 | 10. Limites et pistes | Riyane | Regard critique, pistes classées |
+| 0:00 – 0:30 | 1. Titre | Imad | Le projet en une phrase |
+| 0:30 – 1:30 | 2. Problème | Riyane | Pourquoi une PME en a besoin ; abstention plutôt qu'invention |
+| 1:30 – 2:30 | 3. Périmètre et écarts | Riyane | Ce qui a changé depuis le cadrage, et pourquoi |
+| 2:30 – 3:30 | 4. Architecture | Imad | Le parcours d'une requête, de l'interface à l'article cité |
+| 3:30 – 8:30 | 5. Démonstration en direct | Imad (clavier), Riyane (commente) | Voir ci-dessous |
+| 8:30 – 9:15 | 6. Résultats | Riyane | 0,96 de F1 et 0 erreur grave sur un jeu test séparé |
+| 9:15 – 10:00 | 7. Progression L2 → L3 | Riyane | La progression est mesurée, pas affirmée |
+| 10:00 – 10:45 | 8. Erreurs typiques | Riyane | Chaque erreur a mené à un correctif |
+| 10:45 – 11:20 | 9. Déploiement et MLOps | Imad | Une commande, des mesures, une CI qui bloque |
+| 11:20 – 11:50 | 10. Limites et pistes | Imad | Regard critique, pistes classées |
 | 11:50 – 12:00 | 11. Questions | les deux | |
 
 La répartition « Qui » est une proposition : adaptez-la, mais gardez la règle de la fiche, chacun doit présenter et
