@@ -22,7 +22,7 @@ Légende : ✅ conforme · ⚠️ partiel ou à faire par l'équipe · ❌ absen
 | S2 MVP mesuré | 10 | ✅ | Évaluation reproductible (`dvc repro`) |
 | S3 Déployé, évalué, soutenu | 10 | ⚠️ | Pile Docker vérifiée (smoke test 9/9), progression L2 → L3 mesurée (`docs/mesures/`) ; soutenance à faire |
 | Soutenance (démo conteneurisée) | 20 | ⚠️ | Diapositives `docs/soutenance/presentation.pdf` (S1 à S5) et déroulé minuté avec démo et questions probables (`deroule_soutenance.md`) ; démo à répéter |
-| Compte rendu (6 pages max) | 15 | ✅ | `Compte_rendu_LexiAudit_Maroc.pdf` (6 pages) : R1 écarts et parcours d'une requête, R2 alternatives écartées, R3 progression L2 → L3 chiffrée et erreurs analysées, R4 pistes classées, R5 figures et sources |
+| Compte rendu (30 pages max) | 15 | ✅ | `Rapport_LexiAudit_Maroc.pdf` (24 pages, source `docs/rapport/rapport.html`) : R1 écarts avec la fiche de cadrage (ch. 3) et parcours d'une requête réelle (ch. 5), R2 choix comparés à une alternative écartée (ch. 6), R3 progression L2 → étape 1 → L3 chiffrée, matrices de confusion, résultats par catégorie et erreurs typiques de chaque version (ch. 11), R4 limites et pistes classées (ch. 13), R5 figures commentées et références. Synthèse de 6 pages : `Compte_rendu_LexiAudit_Maroc.pdf` |
 
 ## 2. TP5 : MLflow, DVC, MLOps
 
@@ -59,7 +59,7 @@ Légende : ✅ conforme · ⚠️ partiel ou à faire par l'équipe · ❌ absen
 
 1. Imad ajoute au moins un commit, par exemple 20 à 30 clauses de test rédigées sans regarder les règles, pour
    une mesure indépendante. Les PR #1 et #2 ont été fusionnées sans sa relecture.
-2. Relire le compte rendu, en particulier la section 9 (rôles et contributions), et l'ajuster si besoin.
+2. Relire le rapport, en particulier la section 14.2 (rôles et contributions), et l'ajuster si besoin.
 3. Déplacer le tag `tp6` sur le dernier commit (`git tag -f -a tp6` puis `git push -f origin refs/tags/tp6`).
 4. Répéter la démo de soutenance en suivant `docs/soutenance/deroule_soutenance.md` (12 minutes de présentation et de démo, 8 minutes de questions ; chacun répond seul à au moins une question).
 5. Régénérer les clés d'API de `.env` avant la démo.
