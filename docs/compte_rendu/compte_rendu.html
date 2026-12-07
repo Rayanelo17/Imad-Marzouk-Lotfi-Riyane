@@ -171,7 +171,7 @@ def regle_periode_essai(texte: str) -&gt; Optional[Verdict]:
 (durée du travail), 205 (repos hebdomadaire), 231 (congé annuel), 356 (SMIG) et les articles 4, 7, 9 et 23 de la loi 09-08.</p>
 
 <h2>6. Qualité logicielle et déploiement</h2>
-<p><b>Tests et typage.</b> 136 tests pytest (unitaires, API, règles juridiques, pipeline MLOps, conformité Docker),
+<p><b>Tests et typage.</b> 137 tests pytest (unitaires, API, règles juridiques, pipeline MLOps, conformité Docker),
 couverture de 75 % ; ruff sans erreur ; mypy sans erreur et bloquant en CI. <b>Intégration continue</b> (GitHub Actions, à
 chaque push et pull request) : installation des dépendances figées, ruff, mypy, reconstruction de l'index, tests avec
 couverture, évaluation du jeu annoté et <b>porte de qualité</b> (échec si F1 macro dev &lt; 0,70 ou si une clause illégale
@@ -236,7 +236,7 @@ score plus faible (0,73). Entre 0,35 et 0,55, le seuil ne change rien car les cl
 <tr><td>Accès non autorisé à l'API</td><td>RBAC par clé (4 rôles) ; en production, refus de démarrer sans 4 clés distinctes d'au moins 24 caractères ; CORS sans « * »</td><td class="ok">oui (tests)</td></tr>
 <tr><td>Fuite de secrets</td><td><code>.env</code> hors de Git et de l'image (<code>.dockerignore</code>) ; clés fournies à l'exécution par <code>env_file</code></td><td class="ok">oui (smoke 9/9)</td></tr>
 <tr><td>Fuite d'un contrat confidentiel</td><td>Traitement entièrement local (embeddings et LLM locaux) ; aucun appel à un service externe</td><td>par conception</td></tr>
-<tr><td>Pré-audit pris pour un avis juridique</td><td>Abstention (INDETERMINE) plutôt qu'un verdict incertain ; limites rappelées dans le README. Mention « pré-audit » à ajouter dans l'interface</td><td class="ko">non</td></tr>
+<tr><td>Pré-audit pris pour un avis juridique</td><td>Avertissement permanent dans l'interface (« pré-audit, à faire valider par un juriste ») ; abstention plutôt qu'un verdict incertain</td><td class="ok">oui (test UI)</td></tr>
 </table>
 <p><b>Limites et usages à éviter.</b> L'outil ne remplace pas un juriste et ne doit pas servir seul à décider d'une signature
 ou d'un licenciement. Les règles chiffrées ne couvrent que les sujets cités en section 5 ; ailleurs, sans LLM, la réponse
@@ -263,7 +263,7 @@ entre deux mesures : la mesure de la v3 a été refaite.</p>
 <h2>10. Conclusion et perspectives</h2>
 <p><b>Bilan.</b> L'objectif est atteint sur le périmètre couvert : une clause est auditée en moins d'une seconde, avec
 l'article cité, un F1 macro de 0,96 sur le jeu test et aucune clause illégale déclarée conforme. Le système est
-reproductible (<code>dvc repro</code>), suivi (MLflow), testé (136 tests, CI bloquante) et se déploie en une commande.</p>
+reproductible (<code>dvc repro</code>), suivi (MLflow), testé (137 tests, CI bloquante) et se déploie en une commande.</p>
 <p><b>Limites.</b> Le score est optimiste : les règles et le jeu d'évaluation ont été écrits par la même équipe. Le mode
 avec LLM n'est pas évalué. L'arabe est moins bien traité (87,5 % d'exactitude contre 100 % en français). Les fichiers
 scannés ne sont pas lus.</p>

@@ -14,7 +14,7 @@ Légende : ✅ conforme · ⚠️ partiel ou à faire par l'équipe · ❌ absen
 | A2 Application fonctionnelle | 7 | ✅ | API, UI, RAG, verdicts motivés par article |
 | A3 Qualité mesurée | 6 | ✅ | `data/eval/clauses_eval.csv` (68 clauses), `metrics/eval_metrics.json` : F1 test 0,96, 0 erreur grave |
 | A4 Limites et robustesse | 4 | ✅ | Section « Limites » du README, abstention, mode dégradé |
-| D1 Tests, couverture, typage | 6 | ✅ | 136 tests, couverture 75 %, mypy 0 erreur et bloquant en CI |
+| D1 Tests, couverture, typage | 6 | ✅ | 137 tests, couverture 75 %, mypy 0 erreur et bloquant en CI |
 | D2 Docker, CI, une commande, dépendances figées | 5 | ✅ | Dockerfile en deux étapes, `docker compose up --build --wait`, `requirements*.txt` en `==` |
 | D3 README, schéma, limites | 4 | ✅ | Schéma Mermaid, démarrage, MLOps, résultats, limites |
 | D4 Commits réguliers, PR relues | 5 | ⚠️ | Commits par étape, PR #1 et #2 avec CI verte ; **aucun commit ni relecture d'Imad** |
@@ -61,6 +61,5 @@ Légende : ✅ conforme · ⚠️ partiel ou à faire par l'équipe · ❌ absen
    une mesure indépendante. Les PR #1 et #2 ont été fusionnées sans sa relecture.
 2. Relire le compte rendu, en particulier la section 9 (rôles et contributions), et l'ajuster si besoin.
 3. Déplacer le tag `tp6` sur le dernier commit (`git tag -f -a tp6` puis `git push -f origin refs/tags/tp6`).
-4. Ajouter dans l'interface la mention « pré-audit, à faire valider par un juriste » (risque listé en section 8 du compte rendu).
-5. Répéter la démo de soutenance (20 minutes, démo conteneurisée en direct).
-6. Régénérer les clés d'API de `.env` avant la démo.
+4. Répéter la démo de soutenance (20 minutes, démo conteneurisée en direct).
+5. Régénérer les clés d'API de `.env` avant la démo.

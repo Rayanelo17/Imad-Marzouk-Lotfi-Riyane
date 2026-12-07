@@ -139,9 +139,13 @@ hors sujet, **0 clause illégale déclarée conforme**. Exactitude : 100 % en fr
 ```bash
 python -m venv .venv && .venv\Scripts\activate
 pip install -r requirements-dev.txt && pip install --no-deps -e .
-pytest -q --cov=src --cov=api --cov=ui        # 136 tests, couverture 75 %
+pytest -q --cov=src --cov=api --cov=ui        # 137 tests, couverture 75 %
 ruff check src api ui tests scripts && mypy --explicit-package-bases --ignore-missing-imports src api ui scripts
 ```
+
+Arrêter la pile Docker (`docker compose stop`) avant de lancer les tests : l'API conteneurisée et les tests
+ouvrent le même index `./chroma_db`, et deux processus qui l'écrivent en même temps peuvent le corrompre
+(`no such table: collections`). Réparation : `dvc checkout --force chroma_db`.
 
 La CI GitHub Actions exécute ruff, mypy (bloquant), les tests avec couverture, reconstruit l'index, évalue le jeu
 annoté et échoue si le F1 macro dev passe sous `promote.min_f1` ou si une clause illégale est déclarée conforme.

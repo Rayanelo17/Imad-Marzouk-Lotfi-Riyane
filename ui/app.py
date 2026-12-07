@@ -176,6 +176,13 @@ st.markdown(
     "de la **Protection des Données Personnelles (Loi 09-08)** et du **D.O.C**."
 )
 
+# Avertissement permanent : le résultat est un pré-audit, pas un avis juridique.
+AVERTISSEMENT_PRE_AUDIT = (
+    "**Pré-audit automatique.** LexiAudit ne remplace pas l'avis d'un juriste : faites valider le résultat "
+    "avant de signer ou de modifier un contrat."
+)
+st.warning(AVERTISSEMENT_PRE_AUDIT, icon="⚠️")
+
 st.markdown("##### 📌 Charger un exemple de test rapide :")
 col_p1, col_p2, col_p3, col_p4 = st.columns(4)
 

@@ -99,8 +99,8 @@ class TestLexiAuditStreamlitUI(unittest.TestCase):
         btn = [b for b in self.at.button if "Audit" in b.label][0]
         btn.click().run()
         # Doit afficher un avertissement st.warning sans crash
-        self.assertTrue(len(self.at.warning) >= 1)
-        self.assertIn("clause contractuelle", self.at.warning[0].value)
+        # L'avertissement « pré-audit » est toujours affiché : on cherche celui de la saisie vide.
+        self.assertTrue(any("clause contractuelle" in w.value for w in self.at.warning))
 
     # =====================================================================
     # SECTION 2 : TESTS DU CLIENT DÉDIÉ (STANDARD LARHLIMI)
@@ -134,6 +134,13 @@ class TestLexiAuditStreamlitUI(unittest.TestCase):
         self.at.run(timeout=10)
         preset_buttons = [b for b in self.at.button if any(k in b.label for k in ["SMIG", "CNDP", "Dol", "Sujet"])]
         self.assertEqual(len(preset_buttons), 4)
+
+    def test_15_pre_audit_disclaimer_displayed(self):
+        """Vérifie que l'avertissement « pré-audit, à faire valider par un juriste » est affiché."""
+        self.at.run(timeout=10)
+        avertissements = [w.value for w in self.at.warning if "Pré-audit" in w.value]
+        self.assertEqual(len(avertissements), 1)
+        self.assertIn("juriste", avertissements[0])
 
 
 if __name__ == "__main__":
