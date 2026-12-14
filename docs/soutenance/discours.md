@@ -148,7 +148,7 @@ Questions à préparer en priorité, selon qui a fait quoi :
 | Comment fonctionne la recherche multilingue ? | Comment avez-vous construit le jeu de 68 clauses ? |
 | Pourquoi l'image v3 est-elle plus grosse que la v2 ? | Pourquoi le F1 a-t-il baissé à l'étape 1 ? |
 | Comment l'API est-elle protégée ? | Pourquoi votre score est-il optimiste ? |
-| Que se passe-t-il si Ollama n'est pas lancé ? | Pourquoi l'arabe est-il moins bon ? |
+| Avez-vous utilisé un LLM ? (réponse : non, voir le déroulé) | Pourquoi l'arabe est-il moins bon ? |
 
 Si le jury demande pourquoi l'erreur arabe E064 n'est pas corrigée : elle l'a été après la mesure (PR #8), avec les
 nombres écrits en lettres. Mais comme cette erreur avait été vue sur le jeu test, le résultat honnête reste 0,96 ; seul
