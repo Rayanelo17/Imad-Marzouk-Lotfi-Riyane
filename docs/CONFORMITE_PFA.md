@@ -21,8 +21,8 @@ Légende : ✅ conforme · ⚠️ partiel ou à faire par l'équipe · ❌ absen
 | S1 Cadrage et squelette | 5 | ✅ | Fiche de cadrage, dossier de lancement |
 | S2 MVP mesuré | 10 | ✅ | Évaluation reproductible (`dvc repro`) |
 | S3 Déployé, évalué, soutenu | 10 | ⚠️ | Pile Docker vérifiée (smoke test 9/9), progression L2 → L3 mesurée (`docs/mesures/`) ; soutenance à faire |
-| Soutenance (démo conteneurisée) | 20 | ⚠️ | Diapositives `docs/soutenance/presentation.pdf` (S1 à S5) et déroulé minuté avec démo et questions probables (`deroule_soutenance.md`) ; démo à répéter |
-| Compte rendu (30 pages max) | 15 | ✅ | `Rapport_LexiAudit_Maroc.pdf` (24 pages, source `docs/rapport/rapport.html`) : R1 écarts avec la fiche de cadrage (ch. 3) et parcours d'une requête réelle (ch. 5), R2 choix comparés à une alternative écartée (ch. 6), R3 progression L2 → étape 1 → L3 chiffrée, matrices de confusion, résultats par catégorie et erreurs typiques de chaque version (ch. 11), R4 limites et pistes classées (ch. 13), R5 figures commentées et références. Synthèse de 6 pages : `Compte_rendu_LexiAudit_Maroc.pdf` |
+| Soutenance (démo conteneurisée) | 20 | ⚠️ | Diapositives `docs/soutenance/LexiAudit_Maroc_soutenance.pptx` et `.pdf` (8 diapositives, sommaire et remerciements inclus, S1 à S5), discours (`discours.md`) et déroulé minuté avec démo et questions probables (`deroule_soutenance.md`) ; démo à répéter |
+| Compte rendu (30 pages max) | 15 | ✅ | `Rapport_LexiAudit_Maroc.pdf` (21 pages, source `docs/rapport/rapport.html`) : R1 écarts avec la fiche de cadrage (ch. 3) et parcours d'une requête réelle (ch. 5), R2 choix comparés à une alternative écartée (ch. 6), R3 progression L2 → étape 1 → L3 chiffrée, matrices de confusion, résultats par catégorie et erreurs typiques de chaque version (ch. 11), R4 limites et pistes classées (ch. 13), R5 figures commentées et références |
 
 ## 2. TP5 : MLflow, DVC, MLOps
 

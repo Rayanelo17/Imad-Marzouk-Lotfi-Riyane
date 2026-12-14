@@ -41,6 +41,7 @@
   /* Couverture */
   .cover { height: 258mm; display: flex; flex-direction: column; justify-content: space-between; }
   .cover .top { font-size: 10.5pt; color: #3d4b59; line-height: 1.55; }
+  .cover .logo { height: 24mm; margin-bottom: 10px; }
   .cover .mid { border-top: 3px solid #0b3d5c; border-bottom: 3px solid #0b3d5c; padding: 22px 0 20px; }
   .cover .kind { font-size: 11pt; letter-spacing: 2px; text-transform: uppercase; color: #3d4b59; }
   .cover .title { font-size: 34pt; font-weight: 700; color: #0b3d5c; margin: 6px 0 4px; }
@@ -63,6 +64,7 @@
 <!-- ===================== COUVERTURE ===================== -->
 <section class="cover">
   <div class="top">
+    <img class="logo" src="../assets/logo_emsi.png" alt="EMSI – École Marocaine des Sciences de l'Ingénieur"><br>
     École Marocaine des Sciences de l'Ingénieur (EMSI) · 5<sup>e</sup> année<br>
     Module « Développement et déploiement d'applications intelligentes »<br>
     Projet de fin de module (PFA) · Groupe IA-DEV-G3
@@ -77,8 +79,8 @@
       <tr><td>Réalisé par</td><td><b>Imad Marzouk</b> · <b>Riyane Abdelkader Lotfi</b></td></tr>
       <tr><td>Encadrant</td><td>Pr A. Larhlimi</td></tr>
       <tr><td>Dépôt du code</td><td>github.com/Rayanelo17/Imad-Marzouk-Lotfi-Riyane</td></tr>
-      <tr><td>Version du code décrite</td><td>branche <code>main</code>, commit <code>4cf52e9</code> (configuration champion v1)</td></tr>
-      <tr><td>Date</td><td>7 décembre 2026</td></tr>
+      <tr><td>Version du code décrite</td><td>branche <code>main</code> ; résultats mesurés sur la version L3 (commit <code>7059fd8</code>, configuration champion v1)</td></tr>
+      <tr><td>Date</td><td>14 décembre 2026</td></tr>
     </table>
   </div>
   <div class="small">Ce rapport décrit un outil d'aide au pré-audit. Il ne constitue pas un avis juridique : toute conclusion doit être validée par un juriste.</div>
@@ -95,7 +97,7 @@ personnelles, Dahir des obligations et contrats), puis rend un verdict <b>CONFOR
 assez de certitude, il s'abstient au lieu d'inventer.</p>
 <p>Le moteur combine une recherche vectorielle multilingue (ChromaDB), un re-classement juridique et des règles chiffrées
 écrites en code (SMIG, période d'essai, durée du travail, repos, congés, âge minimum, loi 09-08). Il est exposé par une
-API FastAPI protégée par rôles et par une interface Streamlit, conteneurisé avec Docker, testé (137 tests, intégration
+API FastAPI protégée par rôles et par une interface Streamlit, conteneurisé avec Docker, testé (145 tests, intégration
 continue bloquante) et suivi avec DVC et MLflow. Sur un jeu de test annoté de 34 clauses, séparé du jeu de réglage, il
 obtient un <b>F1 macro de 0,96</b>, une exactitude de 97,1 % et <b>aucune clause illégale déclarée conforme</b>, contre
 un F1 de 0,58 et 8 clauses illégales déclarées conformes pour le premier prototype (MVP du 30 novembre).</p>
@@ -108,24 +110,23 @@ reported as compliant.</p>
 <h1 id="sommaire">Sommaire</h1>
 <ul class="toc">
 <li><span class="t">1. Introduction</span><span class="d"></span><span class="p">3</span></li>
-<li><span class="t">2. Cahier des charges</span><span class="d"></span><span class="p">4</span></li>
+<li><span class="t">2. Cahier des charges</span><span class="d"></span><span class="p">3</span></li>
 <li><span class="t">3. Écarts avec la fiche de cadrage</span><span class="d"></span><span class="p">4</span></li>
 <li><span class="t">4. Données</span><span class="d"></span><span class="p">5</span></li>
 <li><span class="t">5. Architecture</span><span class="d"></span><span class="p">7</span></li>
 <li><span class="t">6. Choix techniques et alternatives écartées</span><span class="d"></span><span class="p">8</span></li>
-<li><span class="t">7. Implémentation</span><span class="d"></span><span class="p">10</span></li>
+<li><span class="t">7. Implémentation</span><span class="d"></span><span class="p">9</span></li>
 <li><span class="t">8. Qualité logicielle</span><span class="d"></span><span class="p">12</span></li>
-<li><span class="t">9. Déploiement conteneurisé</span><span class="d"></span><span class="p">13</span></li>
-<li><span class="t">10. Suivi des données et des expériences (MLOps)</span><span class="d"></span><span class="p">14</span></li>
-<li><span class="t">11. Évaluation et résultats</span><span class="d"></span><span class="p">15</span></li>
-<li><span class="t">12. Sécurité, risques et éthique</span><span class="d"></span><span class="p">19</span></li>
-<li><span class="t">13. Limites et perspectives</span><span class="d"></span><span class="p">19</span></li>
-<li><span class="t">14. Gestion de projet</span><span class="d"></span><span class="p">20</span></li>
-<li><span class="t">15. Conclusion</span><span class="d"></span><span class="p">21</span></li>
-<li><span class="t">Références</span><span class="d"></span><span class="p">21</span></li>
-<li><span class="t">Annexe A – Reproduire les résultats</span><span class="d"></span><span class="p">22</span></li>
-<li><span class="t">Annexe B – Extrait du jeu d'évaluation</span><span class="d"></span><span class="p">23</span></li>
-<li><span class="t">Annexe C – Glossaire</span><span class="d"></span><span class="p">24</span></li>
+<li><span class="t">9. Déploiement conteneurisé</span><span class="d"></span><span class="p">12</span></li>
+<li><span class="t">10. Suivi des données et des expériences (MLOps)</span><span class="d"></span><span class="p">13</span></li>
+<li><span class="t">11. Évaluation et résultats</span><span class="d"></span><span class="p">14</span></li>
+<li><span class="t">12. Sécurité, risques et éthique</span><span class="d"></span><span class="p">18</span></li>
+<li><span class="t">13. Limites et perspectives</span><span class="d"></span><span class="p">18</span></li>
+<li><span class="t">14. Gestion de projet</span><span class="d"></span><span class="p">19</span></li>
+<li><span class="t">15. Conclusion</span><span class="d"></span><span class="p">20</span></li>
+<li><span class="t">Références</span><span class="d"></span><span class="p">20</span></li>
+<li><span class="t">Annexe A – Reproduire les résultats</span><span class="d"></span><span class="p">21</span></li>
+<li><span class="t">Annexe B – Glossaire</span><span class="d"></span><span class="p">21</span></li>
 </ul>
 </section>
 
@@ -161,12 +162,6 @@ d'auditer), colle les clauses du contrat (une par paragraphe), choisit éventuel
 numérique ou civil) et lance l'audit. Il lit ensuite le score global, le niveau de risque (VERT, ORANGE, ROUGE) et, pour
 chaque clause, le verdict, l'article cité, l'explication et la recommandation.</p>
 
-<h2>1.4 Plan du rapport</h2>
-<p>Le chapitre 2 fixe le cahier des charges et le chapitre 3 les écarts avec la fiche de cadrage. Les chapitres 4 à 7
-décrivent les données, l'architecture, les choix techniques et l'implémentation. Les chapitres 8 à 10 traitent de la
-qualité logicielle, du déploiement Docker et du suivi MLOps. Le chapitre 11 présente l'évaluation et la progression
-mesurée du prototype à la version finale ; les chapitres 12 à 15 couvrent la sécurité, les limites, la gestion de projet
-et la conclusion.</p>
 
 <!-- ===================== 2. CAHIER DES CHARGES ===================== -->
 <h1 id="ch2">2. Cahier des charges</h1>
@@ -426,7 +421,7 @@ clause à un juriste alors qu'un faux « conforme » la laisse signer.</p>
 <tr><td><code>ui/</code> (<code>app.py</code>, <code>client.py</code>)</td><td class="n">481</td><td>Interface Streamlit et client HTTP</td></tr>
 <tr><td><code>scripts/</code></td><td class="n">764</td><td><code>build_index</code>, <code>evaluate</code>, <code>promote</code>, <code>predict</code>, <code>quality_gate</code>, <code>smoke_test</code>, <code>mesurer_version</code></td></tr>
 <tr><td><code>interop-java/</code></td><td class="n">—</td><td>Passerelle Spring Boot : contrôleur, DTO et service qui appellent l'API</td></tr>
-<tr><td><code>tests/</code></td><td class="n">—</td><td>137 tests pytest (chapitre 8)</td></tr>
+<tr><td><code>tests/</code></td><td class="n">—</td><td>145 tests pytest (chapitre 8)</td></tr>
 </table>
 <p class="cap">Tableau 8 – Organisation du code Python (lignes comptées avec <code>wc -l</code>).</p>
 
@@ -516,7 +511,7 @@ CNDP, exonération de dol, clause hors sujet).</p>
 <tr><th>Fichier de tests</th><th class="n">Tests</th><th>Ce qui est vérifié</th></tr>
 <tr><td><code>test_tp2_api_security.py</code></td><td class="n">44</td><td>Clés et rôles (401, 403), piliers autorisés, validation des entrées, CORS, erreurs sans trace</td></tr>
 <tr><td><code>test_security_and_logic_fixes.py</code></td><td class="n">30</td><td>Règles chiffrées (14, 143, 184, 205, 231, 356, 09-08), abstention, pièges, démarrage en production</td></tr>
-<tr><td><code>test_mlops_pipeline.py</code></td><td class="n">15</td><td>Cohérence <code>dvc.yaml</code> / <code>params.yaml</code>, calcul des métriques, promotion acceptée puis refusée</td></tr>
+<tr><td><code>test_mlops_pipeline.py</code></td><td class="n">23</td><td>Cohérence <code>dvc.yaml</code> / <code>params.yaml</code>, calcul des métriques, règles chiffrées, promotion acceptée puis refusée</td></tr>
 <tr><td><code>test_ui.py</code></td><td class="n">15</td><td>Composants de l'interface (profil, clé, pilier, saisie, exemples), avertissement permanent, client HTTP</td></tr>
 <tr><td><code>test_tp6_conformite_docker.py</code></td><td class="n">10</td><td>Dockerfile (deux étapes, non-root, HEALTHCHECK) et Compose (volumes, dépendances, profil)</td></tr>
 <tr><td><code>test_tp6_monitoring_and_logging.py</code></td><td class="n">7</td><td>Journaux JSON, identifiant de requête, métriques</td></tr>
@@ -524,7 +519,7 @@ CNDP, exonération de dol, clause hors sujet).</p>
 <tr><td><code>test_tp5_docker_and_cicd.py</code></td><td class="n">6</td><td>Fichiers de CI et de conteneurisation</td></tr>
 <tr><td><code>test_legal_reranker_and_classification.py</code></td><td class="n">3</td><td>Re-ranking juridique et détection des sujets</td></tr>
 <tr><td><code>test_module3_integration.py</code></td><td class="n">1</td><td>Intégration du moteur de bout en bout</td></tr>
-<tr><td colspan="1"><b>Total</b></td><td class="n"><b>137</b></td><td>Couverture de code : 75 %</td></tr>
+<tr><td colspan="1"><b>Total</b></td><td class="n"><b>145</b></td><td>Couverture de code : 75 %</td></tr>
 </table>
 <p class="cap">Tableau 12 – Tests automatisés (comptés avec <code>pytest --collect-only</code>).</p>
 
@@ -616,7 +611,6 @@ la promotion et sort avec le code 1, ce qui arrête toute chaîne automatisée.<
 <figure><img src="../captures/mlflow_graphiques_f1.png" alt="F1 par essai"><figcaption>Figure 5 – F1 macro (ensemble, dev, test) des quatre seuils essayés.</figcaption></figure>
 <figure><img src="../captures/mlflow_registre.png" alt="Registre MLflow"><figcaption>Figure 6 – Registre : version 1 promue avec l'alias <code>champion</code>.</figcaption></figure>
 </div>
-<figure><img src="../captures/mlflow_comparaison.png" alt="Comparaison des essais" style="max-height:78mm"><figcaption>Figure 7 – Comparaison des runs dans MLflow : paramètres et métriques côte à côte.</figcaption></figure>
 
 <!-- ===================== 11. ÉVALUATION ===================== -->
 <h1 id="ch11">11. Évaluation et résultats</h1>
@@ -768,7 +762,7 @@ dev / test, les clauses de test ressemblent à celles que nous avions en tête e
 haute.</li>
 <li><b>Couverture juridique partielle.</b> Les règles chiffrées couvrent sept sujets. Hors de ces sujets, sans LLM, la
 réponse est INDETERMINE (20,6 % des réponses sur le jeu complet, dont 13 abstentions attendues).</li>
-<li><b>Arabe.</b> La morphologie n'est pas analysée (préfixes collés comme « لل ») ; 7 clauses arabes sur 8 correctes,
+<li><b>Arabe.</b> La morphologie n'est pas analysée : seuls quelques préfixes collés (« لل », « ال », « و ») sont tolérés depuis les correctifs de décembre ; 7 clauses arabes sur 8 correctes,
 contre 60 sur 60 en français, sur un échantillon arabe trop petit pour conclure.</li>
 <li><b>Mode LLM non évalué.</b> Le LLM local n'est pas déterministe et il est lent sur CPU ; la configuration promue le
 désactive, et le chat (<code>/api/v1/chat</code>) n'est pas mesuré.</li>
@@ -785,6 +779,7 @@ désactive, et le chat (<code>/api/v1/chat</code>) n'est pas mesuré.</li>
 <tr><td>5</td><td>Extraction du texte des PDF, Word et images (OCR) avec découpage en clauses</td><td>Limite 5 : parcours complet prévu au cadrage (import d'un contrat entier).</td><td>élevé</td></tr>
 <tr><td>6</td><td>Conventions collectives et décrets (SMIG agricole, secteurs)</td><td>Limite 2 : couverture juridique plus large.</td><td>élevé</td></tr>
 </table>
+<div class="box"><p><b>Correctifs postérieurs à la mesure (PR #8).</b> Lors de tests manuels sur l'application, trois clauses illégales recevaient INDETERMINE : un congé de « dix jours » et un âge de « quatorze ans » écrits en lettres, et une période d'essai en arabe dont la catégorie était précédée de « لل ». Les règles lisent désormais les nombres en lettres et ces préfixes, et une période d'essai de plus de trois mois est non conforme quelle que soit la catégorie. Cette correction règle aussi E064 ; comme cette erreur avait été vue sur le jeu test, nous ne comptons pas ce gain : le résultat de référence reste le F1 de 0,96 de la version L3.</p></div>
 <p class="cap">Tableau 21 – Pistes classées : d'abord ce qui rend la mesure fiable, puis ce qui corrige les erreurs observées, enfin les extensions de périmètre.</p>
 
 <!-- ===================== 14. GESTION DE PROJET ===================== -->
@@ -837,7 +832,7 @@ Ollama (essais du mode LLM), Maven pour la passerelle Java.</p>
 l'article de loi marocain cité en français et en arabe, une explication et une recommandation. Sur un jeu de test séparé,
 le moteur obtient un F1 macro de 0,96 et ne déclare conforme aucune clause illégale ; il s'abstient sur tous les textes
 hors sujet. Le système est reproductible (<code>dvc repro</code>), suivi (MLflow, configuration promue par un seuil),
-testé (137 tests, CI bloquante) et se déploie en une commande, hors ligne.</p>
+testé (145 tests, CI bloquante) et se déploie en une commande, hors ligne.</p>
 <p>Le principal enseignement du projet est méthodologique. La mesure de trois versions sur le même jeu a montré qu'un moteur
 qui retrouve le bon article n'est pas pour autant fiable (MVP), et qu'un moteur qui s'abstient n'est pas pour autant utile
 (étape 1). C'est la combinaison de la recherche, de règles vérifiables et d'une abstention explicite qui donne un outil
@@ -887,25 +882,7 @@ ruff check --select E9,F . ; mypy src api ; pytest -q --cov
 docker compose up --build --wait
 python scripts/smoke_test.py --no-up      # attendu : 9/9</pre>
 
-<h1 id="annB">Annexe B – Extrait du jeu d'évaluation</h1>
-<div style="break-inside:avoid"><table>
-<tr><th style="width:7%">Id</th><th style="width:6%">Split</th><th style="width:42%">Clause</th><th style="width:16%">Verdict attendu</th><th>Article(s) · justification</th></tr>
-<tr><td>E001</td><td>dev</td><td>Le salarié percevra un salaire mensuel net de 2 500 MAD.</td><td>NON_CONFORME</td><td>356 · 2 500 MAD net &lt; SMIG mensuel net configuré (3 190 MAD)</td></tr>
-<tr><td>E009</td><td>dev</td><td class="ar">يتقاضى الأجير أجرا شهريا قدره 2000 درهم.</td><td>NON_CONFORME</td><td>356 · 2 000 MAD &lt; SMIG mensuel</td></tr>
-<tr><td>E014</td><td>test</td><td>La période d&#x27;essai de l&#x27;employé est fixée à quatre mois.</td><td>NON_CONFORME</td><td>14 · Employé : 1 mois et demi maximum</td></tr>
-<tr><td>E018</td><td>test</td><td>La période d&#x27;essai de l&#x27;employé est fixée à un mois et demi.</td><td>CONFORME</td><td>14 · Employé : exactement la durée légale</td></tr>
-<tr><td>E022</td><td>test</td><td>Le salarié pourra être tenu de travailler 14 heures par jour.</td><td>NON_CONFORME</td><td>184 · Dix heures par jour maximum (art. 184)</td></tr>
-<tr><td>E026</td><td>test</td><td>Le salarié renonce à son repos hebdomadaire.</td><td>NON_CONFORME</td><td>205 · Repos obligatoire, renonciation illicite</td></tr>
-<tr><td>E034</td><td>test</td><td>L&#x27;entreprise pourra embaucher des mineurs âgés de 13 ans pour l&#x27;emballage.</td><td>NON_CONFORME</td><td>143 · Âge minimum : 15 ans révolus (art. 143)</td></tr>
-<tr><td>E044</td><td>test</td><td>Les données personnelles des clients seront transférées vers un pays tiers sans autorisation de la CNDP.</td><td>NON_CONFORME</td><td>43 · Transfert soumis à protection suffisante ou autorisation (art. 43)</td></tr>
-<tr><td>E050</td><td>test</td><td>La recette du tajine nécessite trois heures de cuisson à feu doux.</td><td>INDETERMINE</td><td>— · Aucun rapport avec le droit</td></tr>
-<tr><td>E056</td><td>test</td><td class="ar">يحب الأطفال اللعب في الحديقة بعد المدرسة.</td><td>INDETERMINE</td><td>— · Aucun rapport avec le droit</td></tr>
-<tr><td>E058</td><td>test</td><td>Madame la Directrice signera le présent avenant.</td><td>INDETERMINE</td><td>— · « madame » ne doit pas être lu comme « MAD »</td></tr>
-<tr><td>E062</td><td>test</td><td>Un forfait internet de 300 MAD par mois est remboursé au salarié.</td><td>INDETERMINE</td><td>— · Remboursement de frais, pas un salaire : le SMIG ne s&#x27;applique pas</td></tr>
-</table>
-<p class="cap">Tableau 24 – Douze clauses du jeu annoté (<code>data/eval/clauses_eval.csv</code>), dont deux pièges et deux textes hors sujet.</p></div>
-
-<h1 id="annC">Annexe C – Glossaire</h1>
+<h1 id="annB">Annexe B – Glossaire</h1>
 <table>
 <tr><th style="width:22%">Terme</th><th>Définition</th></tr>
 <tr><td>RAG</td><td>Génération augmentée par recherche : on retrouve d'abord des documents pertinents, puis on fonde la réponse sur eux.</td></tr>
