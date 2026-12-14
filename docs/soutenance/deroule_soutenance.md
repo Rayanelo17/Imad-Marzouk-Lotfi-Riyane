@@ -7,9 +7,9 @@ enregistrée plafonne le critère S2 au niveau « Passable ». Chaque membre doi
 Barème de la soutenance : S1 problème et architecture (4), S2 démonstration (6), S3 résultats et regard critique (4),
 S4 réponses aux questions (5, noté par membre), S5 forme et temps (1).
 
-Support : `docs/soutenance/LexiAudit_Maroc_soutenance.pptx` (PowerPoint, notes de l'orateur incluses) ou `docs/soutenance/presentation.pdf` (source `presentation.html`), 11 diapositives. Texte à dire, diapositive par diapositive : [discours.md](discours.md).
-Version courte en 6 diapositives : `docs/soutenance/LexiAudit_Maroc_soutenance_6_diapositives.pptx`, avec son texte
-[discours_6_diapositives.md](discours_6_diapositives.md) (même démonstration, même minutage total).
+Support : `docs/soutenance/LexiAudit_Maroc_soutenance.pptx` (PowerPoint, notes de l'orateur incluses) ou
+`docs/soutenance/LexiAudit_Maroc_soutenance.pdf`, 8 diapositives (titre, sommaire, six diapositives de contenu,
+remerciements). Texte à dire, diapositive par diapositive : [discours.md](discours.md).
 
 ## Avant la séance (la veille et 15 minutes avant)
 
@@ -31,17 +31,14 @@ Version courte en 6 diapositives : `docs/soutenance/LexiAudit_Maroc_soutenance_6
 
 | Temps | Diapositive | Qui | Message à faire passer |
 |---|---|---|---|
-| 0:00 – 0:30 | 1. Titre | Imad | Le projet en une phrase |
-| 0:30 – 1:30 | 2. Problème | Riyane | Pourquoi une PME en a besoin ; abstention plutôt qu'invention |
-| 1:30 – 2:30 | 3. Périmètre et écarts | Riyane | Ce qui a changé depuis le cadrage, et pourquoi |
-| 2:30 – 3:30 | 4. Architecture | Imad | Le parcours d'une requête, de l'interface à l'article cité |
-| 3:30 – 8:30 | 5. Démonstration en direct | Imad (clavier), Riyane (commente) | Voir ci-dessous |
-| 8:30 – 9:15 | 6. Résultats | Riyane | 0,96 de F1 et 0 erreur grave sur un jeu test séparé |
-| 9:15 – 10:00 | 7. Progression L2 → L3 | Riyane | La progression est mesurée, pas affirmée |
-| 10:00 – 10:45 | 8. Erreurs typiques | Riyane | Chaque erreur a mené à un correctif |
-| 10:45 – 11:20 | 9. Déploiement et MLOps | Imad | Une commande, des mesures, une CI qui bloque |
-| 11:20 – 11:50 | 10. Limites et pistes | Imad | Regard critique, pistes classées |
-| 11:50 – 12:00 | 11. Questions | les deux | |
+| 0:00 – 1:00 | 1. Titre et problème | Imad, puis Riyane | Le projet en une phrase ; pourquoi une PME en a besoin |
+| 1:00 – 1:15 | 2. Sommaire | Imad | Le plan en une phrase |
+| 1:15 – 3:15 | 3. Ce que fait LexiAudit | Riyane, puis Imad | Écarts avec le cadrage ; parcours d'une requête |
+| 3:15 – 8:15 | 4. Démonstration en direct | Imad (clavier), Riyane (commente) | Voir ci-dessous |
+| 8:15 – 9:45 | 5. Résultats et progression | Riyane | 0,96 de F1, 0 erreur grave ; progression mesurée |
+| 9:45 – 10:30 | 6. Déploiement et MLOps | Imad | Une commande, des mesures, une CI qui bloque |
+| 10:30 – 11:40 | 7. Erreurs, limites et pistes | Riyane, puis Imad | Regard critique, pistes classées |
+| 11:40 – 12:00 | 8. Remerciements | les deux | Merci à l'encadrant et au jury ; place aux questions |
 
 La répartition « Qui » est une proposition : adaptez-la, mais gardez la règle de la fiche, chacun doit présenter et
 répondre.
@@ -86,8 +83,10 @@ et le registre `lexiaudit-rag` porte l'alias `champion`. L'API lit la configurat
 démarrer sans Internet. Le gain de la v3 porte sur la reconstruction (3 s) et la sécurité : utilisateur non-root, et
 seul l'environnement Python déjà installé est copié de l'étape `builder` vers l'image finale.
 
-**Pourquoi l'arabe est-il moins bon ?** Les règles détectent mal les mots précédés de préfixes collés (« لل »). La
-recherche, elle, retrouve le bon article : l'erreur est une abstention, pas un faux verdict.
+**Pourquoi l'arabe est-il moins bon ?** Dans la version mesurée, les règles détectaient mal les mots précédés de
+préfixes collés (« لل »). La recherche, elle, retrouvait le bon article : l'erreur était une abstention, pas un faux
+verdict. Ces préfixes sont tolérés depuis la PR #8, mais le gain n'est pas compté, car l'erreur avait été vue sur le jeu
+test.
 
 **Que se passe-t-il si Ollama n'est pas lancé ?** Rien de bloquant : le moteur fonctionne sans LLM, c'est même le mode
 mesuré et promu.
