@@ -136,7 +136,8 @@ class LegalClauseClassifier:
             topics.append(LegalTopicEnum.TRAVAIL_NUIT)
 
         # 4. Congés payés
-        keywords_conges = ["congé annuel", "congés payés", "indemnité de congé", "jours ouvrables de congé", "العطلة السنوية", "رخصة سنوية"]
+        keywords_conges = ["congé annuel", "congés annuels", "congés payés", "congé payé", "indemnité de congé",
+                           "jours ouvrables de congé", "jours de congé", "العطلة السنوية", "رخصة سنوية"]
         if any(k in t_lower for k in keywords_conges):
             topics.append(LegalTopicEnum.CONGES_PAYES)
 
@@ -153,7 +154,8 @@ class LegalClauseClassifier:
             topics.append(LegalTopicEnum.DUREE_TRAVAIL)
 
         # 4 quater. Âge minimum d'admission à l'emploi (article 143)
-        if _has_any_word(text, ["mineur", "mineurs"]) or re.search(r"âgée?s?\s+de\s+\d+\s+ans", t_lower):
+        # L'âge peut être écrit en chiffres ou en lettres ("âgés de 14 ans", "âgés de quatorze ans").
+        if _has_any_word(text, ["mineur", "mineurs"]) or re.search(r"âgée?s?\s+de\s+[\w-]+\s+ans", t_lower):
             topics.append(LegalTopicEnum.AGE_MINIMUM)
 
         # 5. Période d'essai

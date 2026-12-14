@@ -82,14 +82,34 @@ def test_f1_macro_et_erreurs_graves():
     ("Le salarié a droit à un congé annuel payé de 10 jours par an.", "NON_CONFORME", 231),
     ("L'entreprise pourra embaucher des mineurs âgés de 13 ans.", "NON_CONFORME", 143),
     ("Les données sont traitées avec leur consentement préalable.", "CONFORME", 4),
+    # Nombres écrits en lettres
+    ("Le salarié bénéficie de dix jours de congé payé par an.", "NON_CONFORME", 231),
+    ("Le salarié bénéficie de vingt jours de congé payé par an.", "CONFORME", 231),
+    ("L'entreprise peut embaucher des mineurs âgés de quatorze ans pour les travaux de nuit.", "NON_CONFORME", 143),
+    # Arabe : catégorie précédée d'un préfixe collé (« لل »)
+    ("حددت مدة الاختبار في ستة أشهر بالنسبة للعامل.", "NON_CONFORME", 14),
+    ("تحدد مدة الاختبار بالنسبة للأطر في ثلاثة أشهر.", "CONFORME", 14),
+    # Sans catégorie : au-delà de 3 mois, aucune catégorie n'est conforme
+    ("La période d'essai est fixée à six mois.", "NON_CONFORME", 14),
 ])
 def test_regles_chiffrees(clause, verdict, article):
     res = appliquer_regles(clause)
     assert res is not None and res["verdict"] == verdict and res["article"] == article
 
 
+@pytest.mark.parametrize("clause,sujet", [
+    ("Le salarié bénéficie de dix jours de congé payé par an.", "conges_payes"),
+    ("L'entreprise peut embaucher des jeunes âgés de quatorze ans.", "age_minimum"),
+])
+def test_sujets_reconnus_pour_le_reclassement(clause, sujet):
+    from src.legal_classifier import LegalClauseClassifier
+    assert sujet in LegalClauseClassifier.classify_topics(clause)
+
+
 def test_regle_sans_information_ne_conclut_pas():
     assert appliquer_regles("La période d'essai sera précisée ultérieurement.") is None
+    # Deux mois sans catégorie : conforme pour un cadre, non conforme pour un ouvrier, donc pas de conclusion
+    assert appliquer_regles("La période d'essai est fixée à deux mois.") is None
     assert appliquer_regles("La recette du tajine nécessite trois heures de cuisson.") is None
 
 
