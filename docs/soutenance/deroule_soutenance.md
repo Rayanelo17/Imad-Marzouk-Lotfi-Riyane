@@ -61,8 +61,8 @@ vidéo : elle plafonne la note de démonstration.
 ## Questions probables et éléments de réponse
 
 **Pourquoi ne pas utiliser un LLM pour décider ?** Un LLM seul peut inventer un article ou rendre un verdict différent
-d'une exécution à l'autre. Les plafonds légaux (SMIG, 45 jours d'essai, 44 heures…) se vérifient mieux en code. Le LLM
-local reste disponible, mais il est désactivé dans la configuration promue.
+d'une exécution à l'autre. Les plafonds légaux (SMIG, 45 jours d'essai, 44 heures…) se vérifient mieux en code. Nous
+n'avons donc utilisé aucun LLM.
 
 **Comment être sûr qu'il n'invente pas d'article ?** L'article cité vient toujours de la base de 1 896 articles,
 jamais d'un texte généré. Si le meilleur score est sous 0,45, la réponse est `INDETERMINE`.
@@ -88,8 +88,10 @@ préfixes collés (« لل »). La recherche, elle, retrouvait le bon article : 
 verdict. Ces préfixes sont tolérés depuis la PR #8, mais le gain n'est pas compté, car l'erreur avait été vue sur le jeu
 test.
 
-**Que se passe-t-il si Ollama n'est pas lancé ?** Rien de bloquant : le moteur fonctionne sans LLM, c'est même le mode
-mesuré et promu.
+**Avez-vous utilisé un LLM, par exemple avec Ollama ?** Non. Le code contient un branchement facultatif vers un LLM
+local, mais nous ne l'avons pas utilisé : il est désactivé (`use_llm: false`), et tous nos résultats sont mesurés sans
+lui. Nous avons choisi des règles chiffrées parce qu'elles donnent toujours le même verdict et ne peuvent pas inventer
+d'article.
 
 **Comment l'API est-elle protégée ?** Clés par rôle (4 rôles), refus de démarrer en production sans quatre clés
 distinctes d'au moins 24 caractères, `.env` absent de Git et de l'image, CORS sans « * ».

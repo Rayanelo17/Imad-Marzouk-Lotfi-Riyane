@@ -200,7 +200,7 @@ montant du SMIG (paramétré), conseil juridique engageant la responsabilité de
 Le tableau 3 compare ce qui était prévu à ce qui a été livré, et donne la raison de chaque écart.</p>
 <table class="long">
 <tr><th style="width:17%">Point</th><th style="width:26%">Prévu au cadrage</th><th style="width:25%">Livré</th><th>Raison de l'écart</th></tr>
-<tr><td>Moteur de décision</td><td>Chaîne LangChain + GPT-4o-mini (API OpenAI), sortie Pydantic</td><td>Recherche vectorielle locale + re-ranking + règles chiffrées ; LLM local (Ollama) facultatif, désactivé dans la configuration promue</td><td>Un LLM peut rendre un verdict différent d'une exécution à l'autre et citer un article inexistant ; les plafonds légaux se vérifient mieux en code. Aucun contrat ne quitte la machine, la CI n'a besoin d'aucune clé, coût nul.</td></tr>
+<tr><td>Moteur de décision</td><td>Chaîne LangChain + GPT-4o-mini (API OpenAI), sortie Pydantic</td><td>Recherche vectorielle locale + re-ranking + règles chiffrées ; aucun LLM utilisé (le code garde un branchement facultatif vers un LLM local, désactivé)</td><td>Un LLM peut rendre un verdict différent d'une exécution à l'autre et citer un article inexistant ; les plafonds légaux se vérifient mieux en code. Aucun contrat ne quitte la machine, la CI n'a besoin d'aucune clé, coût nul.</td></tr>
 <tr><td>Coût par audit</td><td>≈ 0,01 $ (API OpenAI)</td><td>0 (tout est local)</td><td>Conséquence du point précédent.</td></tr>
 <tr><td>Entrée</td><td>Import PDF/Word, découpage automatique en clauses, OCR des scans</td><td>Saisie des clauses (une par paragraphe) ; pièce jointe affichée mais non extraite</td><td>Priorité donnée à la fiabilité du verdict, mesurable, plutôt qu'à l'extraction ; l'OCR reste une piste (chapitre 13).</td></tr>
 <tr><td>Corpus</td><td>≈ 600 articles (Code du travail, loi 09-08), en JSON</td><td>1 896 articles : Code du travail (589), loi 09-08 (67), D.O.C. (1 240), texte FR et AR</td><td>Le D.O.C. couvre les clauses civiles (dol, responsabilité) ; le texte arabe officiel permet de citer l'article dans les deux langues.</td></tr>
@@ -211,8 +211,9 @@ Le tableau 3 compare ce qui était prévu à ce qui a été livré, et donne la 
 <tr><td>Ajouts non prévus</td><td>—</td><td>RBAC 4 rôles, DVC + MLflow, registre et alias champion, passerelle Java, porte de qualité en CI</td><td>Exigences des TP du module (TP2 à TP6) intégrées au projet.</td></tr>
 </table>
 <p class="cap">Tableau 3 – Écarts entre la fiche de cadrage et la version livrée.</p>
-<p>L'écart principal est l'abandon d'un LLM comme juge. Le MVP du 30 novembre utilisait déjà un modèle local (Ollama),
-avec un repli sur des mots-clés ; en constatant qu'il déclarait conformes des clauses manifestement illégales, comme une
+<p>L'écart principal est l'abandon d'un LLM comme juge : nous n'en avons utilisé aucun. Le code du MVP du 30 novembre
+prévoyait un branchement facultatif vers un LLM local, que nous n'avons pas activé ; la décision reposait donc sur des
+mots-clés. En constatant que cette version déclarait conformes des clauses manifestement illégales, comme une
 période d'essai de quatre mois, nous avons confié la décision à des règles chiffrées. La mesure rétrospective du MVP
 (section 11.3) chiffre ce constat : 8 clauses illégales sur 17 déclarées conformes dans le jeu de test.</p>
 
@@ -388,7 +389,7 @@ puis la confidentialité et la reproductibilité.</p>
 <tr><th style="width:13%">Composant</th><th style="width:20%">Choix retenu</th><th style="width:16%">Alternative écartée</th><th>Justification</th></tr>
 <tr><td>Embeddings</td><td><code>paraphrase-multilingual-MiniLM-L12-v2</code> (local, 384 dimensions)</td><td>OpenAI <code>text-embedding-3-small</code> ; CamemBERT</td><td>Français et arabe dans le même espace vectoriel : une clause arabe retrouve l'article même si la requête et le titre diffèrent de langue. Gratuit, hors ligne (480 Mo embarqués dans l'image). CamemBERT ne couvre pas l'arabe.</td></tr>
 <tr><td>Base vectorielle</td><td>ChromaDB persistante, cosinus</td><td>FAISS ; pgvector</td><td>Métadonnées (pilier, numéro, ordre public) stockées avec les vecteurs : filtrage par pilier et par habilitation sans code supplémentaire. FAISS n'a pas de métadonnées ; pgvector impose un serveur PostgreSQL.</td></tr>
-<tr><td>Décision</td><td>Règles chiffrées + seuil d'abstention</td><td>LLM seul (GPT-4o-mini prévu, Mistral local via Ollama)</td><td>Verdicts identiques d'une exécution à l'autre, vérifiables ligne par ligne ; aucun article inventé, puisque l'article cité vient toujours de la base. Le LLM reste branché en option, limité à l'article fourni.</td></tr>
+<tr><td>Décision</td><td>Règles chiffrées + seuil d'abstention</td><td>LLM seul (GPT-4o-mini prévu dans la fiche de cadrage)</td><td>Verdicts identiques d'une exécution à l'autre, vérifiables ligne par ligne ; aucun article inventé, puisque l'article cité vient toujours de la base. Le branchement facultatif vers un LLM local, resté dans le code, n'a pas été utilisé.</td></tr>
 <tr><td>Re-classement</td><td>Re-ranker juridique par sujet (règles)</td><td>Cross-encoder neuronal</td><td>La similarité brute confond des articles voisins (ex. article 363 au lieu de 356 pour le SMIG en arabe) ; injecter l'article de référence du sujet corrige ces cas sans modèle supplémentaire ni latence.</td></tr>
 <tr><td>Abstention</td><td>Seuil sur le score (0,45), choisi par essais MLflow</td><td>Toujours répondre</td><td>Un texte hors sujet obtient au plus 0,37 et une clause juridique au moins 0,73 après re-ranking : le seuil sépare nettement les deux (section 11.6).</td></tr>
 <tr><td>API</td><td>FastAPI, versionnée <code>/api/v1</code></td><td>Flask ; Django REST</td><td>Validation Pydantic, documentation OpenAPI et dépendances de sécurité (clé d'API) natives ; asynchrone.</td></tr>
@@ -741,7 +742,7 @@ nettement plus lent et n'a pas été mesuré.</p>
 <tr><td>Clause illégale déclarée conforme</td><td>Pas de « CONFORME » par défaut ; porte de qualité en CI qui échoue à la première erreur grave</td><td class="ok">CI</td></tr>
 <tr><td>Accès non autorisé</td><td>RBAC par clé (4 rôles) ; refus de démarrer en production sans 4 clés distinctes d'au moins 24 caractères ; comparaison à temps constant ; CORS sans « * »</td><td class="ok">44 tests</td></tr>
 <tr><td>Fuite de secrets</td><td><code>.env</code> hors de Git et de l'image ; clés fournies à l'exécution ; aucun secret dans le Dockerfile</td><td class="ok">smoke 9/9</td></tr>
-<tr><td>Fuite d'un contrat confidentiel</td><td>Traitement entièrement local (embeddings et LLM locaux) ; journaux HTTP limités à la méthode, au chemin, au code et à la durée</td><td>conception</td></tr>
+<tr><td>Fuite d'un contrat confidentiel</td><td>Traitement entièrement local (modèle d'embedding local, aucune API externe) ; journaux HTTP limités à la méthode, au chemin, au code et à la durée</td><td>conception</td></tr>
 <tr><td>Pré-audit pris pour un avis juridique</td><td>Avertissement permanent dans l'interface ; abstention plutôt qu'un verdict incertain ; recommandation « faire examiner par un juriste » sur chaque INDETERMINE</td><td class="ok">test UI</td></tr>
 <tr><td>SMIG obsolète</td><td>Montants en paramètres, documentés comme à vérifier au Bulletin officiel</td><td>documentation</td></tr>
 </table>
@@ -764,8 +765,8 @@ haute.</li>
 réponse est INDETERMINE (20,6 % des réponses sur le jeu complet, dont 13 abstentions attendues).</li>
 <li><b>Arabe.</b> La morphologie n'est pas analysée : seuls quelques préfixes collés (« لل », « ال », « و ») sont tolérés depuis les correctifs de décembre ; 7 clauses arabes sur 8 correctes,
 contre 60 sur 60 en français, sur un échantillon arabe trop petit pour conclure.</li>
-<li><b>Mode LLM non évalué.</b> Le LLM local n'est pas déterministe et il est lent sur CPU ; la configuration promue le
-désactive, et le chat (<code>/api/v1/chat</code>) n'est pas mesuré.</li>
+<li><b>Mode LLM non utilisé.</b> Le branchement vers un LLM local présent dans le code n'a été ni utilisé ni évalué ;
+la configuration promue le désactive, et le chat (<code>/api/v1/chat</code>) n'est pas mesuré.</li>
 <li><b>Entrée.</b> Les contrats scannés ou Word ne sont pas lus : les clauses doivent être collées.</li>
 <li><b>Base légale.</b> Deux articles voisins sont parfois confondus (E036, E042) quand aucun article prioritaire n'est défini.</li>
 </ol>
@@ -824,7 +825,7 @@ INDETERMINE à 70 % des clauses ; il a fallu ajouter des règles capables de con
 
 <h2>14.4 Outils</h2>
 <p>Git et GitHub (branches, pull requests, Actions), Python 3.12, VS Code, Docker Desktop, DVC, MLflow, pytest, ruff, mypy,
-Ollama (essais du mode LLM), Maven pour la passerelle Java.</p>
+Maven pour la passerelle Java.</p>
 
 <!-- ===================== 15. CONCLUSION ===================== -->
 <h1 id="ch15">15. Conclusion</h1>
