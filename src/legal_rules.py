@@ -22,10 +22,12 @@ Verdict = Dict[str, Any]
 
 _NOMBRES = {
     "un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7,
-    "huit": 8, "neuf": 9, "dix": 10, "onze": 11, "douze": 12, "quinze": 15, "seize": 16,
+    "huit": 8, "neuf": 9, "dix": 10, "onze": 11, "douze": 12, "treize": 13, "quatorze": 14,
+    "quinze": 15, "seize": 16, "dix-sept": 17, "dix-huit": 18, "dix-neuf": 19,
     "vingt": 20, "vingt-quatre": 24, "trente": 30,
     # Arabe
     "شهر": 1, "شهرين": 2, "ثلاثة": 3, "أربعة": 4, "خمسة": 5, "ستة": 6,
+    "سبعة": 7, "ثمانية": 8, "تسعة": 9, "عشرة": 10,
 }
 _NB = r"(\d+(?:[.,]\d+)?|vingt-quatre|" + "|".join(sorted((k for k in _NOMBRES if k != "vingt-quatre"), key=len, reverse=True)) + r")"
 
@@ -50,6 +52,13 @@ def _resultat(verdict: str, article: int, explication: str, recommandation: str,
 # --- Article 14 : période d'essai -----------------------------------------------------------
 
 _ESSAI_MAX_JOURS = {"cadre": 90, "employé": 45, "ouvrier": 15}
+_ESSAI_PLAFOND = max(_ESSAI_MAX_JOURS.values())  # aucune catégorie ne dépasse 3 mois
+
+# Catégories en arabe : préfixes collés tolérés (و، ف، ب، ل، لل، ال), par exemple « للأطر » ou « والعمال ».
+_AR_PREFIXE = r"(?<![ء-ي])[وفبل]{0,2}(?:ال)?"
+_AR_CADRE = re.compile(_AR_PREFIXE + r"(?:أطر|إطار)")
+_AR_EMPLOYE = re.compile(_AR_PREFIXE + r"مستخدم")
+_AR_OUVRIER = re.compile(_AR_PREFIXE + r"(?:عامل|عمال)")
 
 
 def regle_periode_essai(texte: str) -> Optional[Verdict]:
@@ -60,11 +69,11 @@ def regle_periode_essai(texte: str) -> Optional[Verdict]:
         return None  # règles différentes pour les CDD (non couvertes ici)
 
     categorie = None
-    if re.search(r"(?<!\w)(cadres?|assimilés?|الأطر)(?!\w)", t):
+    if re.search(r"(?<!\w)(cadres?|assimilés?)(?!\w)", t) or _AR_CADRE.search(t):
         categorie = "cadre"
-    elif re.search(r"(?<!\w)employée?s?(?!\w)", t):
+    elif re.search(r"(?<!\w)employée?s?(?!\w)", t) or _AR_EMPLOYE.search(t):
         categorie = "employé"
-    elif re.search(r"(?<!\w)ouvri(er|ère|ers|ères)(?!\w)", t):
+    elif re.search(r"(?<!\w)ouvri(er|ère|ers|ères)(?!\w)", t) or _AR_OUVRIER.search(t):
         categorie = "ouvrier"
 
     renouv = re.search(r"renouvel\w*\s+(deux|trois|plusieurs|\d+)\s+fois", t)
@@ -78,12 +87,10 @@ def regle_periode_essai(texte: str) -> Optional[Verdict]:
     m = re.search(_NB + r"\s+(mois|jours?|semaines?|أشهر|شهر|يوما|أيام)(\s+et\s+demie?)?", t)
     if not m:
         m_ar = re.search(r"(شهرين|شهر)", t)
-        if not m_ar or not categorie:
+        if not m_ar:
             return None
         jours = 30.0 * _nombre(m_ar.group(1))
     else:
-        if not categorie:
-            return None
         valeur = _nombre(m.group(1)) + (0.5 if m.group(3) else 0.0)
         unite = m.group(2)
         if unite.startswith("mois") or unite in ("أشهر", "شهر"):
@@ -92,6 +99,17 @@ def regle_periode_essai(texte: str) -> Optional[Verdict]:
             jours = valeur * 7
         else:
             jours = valeur
+
+    if not categorie:
+        # Sans catégorie, on ne conclut que si la durée dépasse le plafond de toutes les catégories.
+        if jours > _ESSAI_PLAFOND:
+            return _resultat(
+                "NON_CONFORME", 14,
+                f"La période d'essai stipulée (environ {jours:.0f} jours) dépasse le maximum légal de toutes les "
+                f"catégories ({_ESSAI_PLAFOND} jours pour les cadres) fixé par l'article 14 du Code du travail.",
+                "Ramener la période d'essai au maximum prévu pour la catégorie du salarié (15 jours, 45 jours ou 3 mois).",
+            )
+        return None
 
     limite = _ESSAI_MAX_JOURS[categorie]
     if jours > limite:
@@ -185,16 +203,16 @@ def regle_conge_annuel(texte: str) -> Optional[Verdict]:
                 "Accorder au moins un jour et demi de congé par mois de service.",
             )
         return _resultat("CONFORME", 231, f"{j:g} jour(s) par mois : au moins le minimum légal (article 231).", "")
-    annuel = re.search(r"(\d+)\s+jours?[^.]*?par\s+an", t)
+    annuel = re.search(_NB + r"\s+jours?[^.]*?par\s+an", t)
     if annuel:
-        j = int(annuel.group(1))
+        j = _nombre(annuel.group(1))
         if j < 18:
             return _resultat(
                 "NON_CONFORME", 231,
-                f"{j} jours par an est inférieur aux 18 jours (1,5 jour par mois) prévus par l'article 231.",
+                f"{j:g} jours par an est inférieur aux 18 jours (1,5 jour par mois) prévus par l'article 231.",
                 "Accorder au moins 18 jours ouvrables de congé annuel payé.",
             )
-        return _resultat("CONFORME", 231, f"{j} jours par an : au moins 18 jours (article 231).", "")
+        return _resultat("CONFORME", 231, f"{j:g} jours par an : au moins 18 jours (article 231).", "")
     return None
 
 
@@ -202,10 +220,10 @@ def regle_conge_annuel(texte: str) -> Optional[Verdict]:
 
 def regle_age_minimum(texte: str) -> Optional[Verdict]:
     t = texte.lower()
-    m = re.search(r"(?<!moins )âgée?s?\s+de\s+(\d+)\s+ans", t)
+    m = re.search(r"(?<!moins )âgée?s?\s+de\s+" + _NB + r"\s+ans", t)
     if not m or not re.search(r"embauch|employ|engag|salarié|mineur|recrut", t):
         return None
-    age = int(m.group(1))
+    age = int(_nombre(m.group(1)))
     if age < 15:
         return _resultat(
             "NON_CONFORME", 143,
