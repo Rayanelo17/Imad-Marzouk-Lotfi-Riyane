@@ -8,6 +8,8 @@ Barème de la soutenance : S1 problème et architecture (4), S2 démonstration (
 S4 réponses aux questions (5, noté par membre), S5 forme et temps (1).
 
 Support : `docs/soutenance/LexiAudit_Maroc_soutenance.pptx` (PowerPoint, notes de l'orateur incluses) ou `docs/soutenance/presentation.pdf` (source `presentation.html`), 11 diapositives. Texte à dire, diapositive par diapositive : [discours.md](discours.md).
+Version courte en 6 diapositives : `docs/soutenance/LexiAudit_Maroc_soutenance_6_diapositives.pptx`, avec son texte
+[discours_6_diapositives.md](discours_6_diapositives.md) (même démonstration, même minutage total).
 
 ## Avant la séance (la veille et 15 minutes avant)
 
